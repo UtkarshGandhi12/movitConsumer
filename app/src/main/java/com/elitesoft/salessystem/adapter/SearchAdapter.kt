@@ -1,0 +1,123 @@
+package com.elitesoft.salessystem.adapter
+
+import android.content.Context
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.widget.Filter
+import android.widget.Filterable
+import androidx.recyclerview.widget.RecyclerView
+import com.elitesoft.salessystem.databinding.RowCustomerListBinding
+import com.elitesoft.salessystem.fragment.CustomerFragment
+import com.elitesoft.salessystem.interfaces.OnItemClickListener
+import com.elitesoft.salessystem.interfaces.OnMapItemClickListener
+import com.elitesoft.salessystem.model.CustomerData
+
+class SearchAdapter (
+    var context: Context,
+    var allCustomerList: ArrayList<CustomerData.Data>,
+) : RecyclerView.Adapter<SearchAdapter.ViewHolder>(), Filterable {
+
+    private var contactListFiltered: MutableList<CustomerData.Data> = allCustomerList
+
+//    val onItemClickListener = context as OnItemClickListener
+//    val onItemMapClickListener = context as OnMapItemClickListener
+
+
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
+        val binding = RowCustomerListBinding.inflate(
+            LayoutInflater.from(context),
+            parent,
+            false
+        )
+        return ViewHolder(binding)
+    }
+
+    override fun getItemCount(): Int {
+        return contactListFiltered.size
+    }
+
+    override fun onBindViewHolder(holder: ViewHolder, position: Int) {
+
+        val mItem = contactListFiltered[position]
+        holder.binding.item = mItem
+
+//        if (mItem.customerType == "3") {
+//            holder.binding.tvType.text = "Customer Type: Cash"
+//        } else {
+//            holder.binding.tvType.text = "Customer Type: Credit"
+//        }
+
+//        holder.binding.tvLimit.text = "Credit Limit: " + mItem.credit_limit
+//        holder.binding.tvPending.text = "Pending: " + mItem.amount_outstanding
+//        if (  mItem!!.latitude != null && mItem!!.latitude.isNotEmpty() ){
+//            holder.binding.btnMap.visibility = View.VISIBLE
+//        }else{
+//            holder.binding.btnMap.visibility = View.GONE
+//        }
+
+        holder.binding.btnMap.setOnClickListener {
+//            onItemMapClickListener.onMapItemsClick(
+//                contactListFiltered[holder.adapterPosition].customerId,
+//                "dialog"
+//            )
+
+        }
+        holder.itemView.setOnClickListener {
+//            onItemClickListener.onItemsClick(
+//                contactListFiltered[holder.adapterPosition].customerId,
+//                "dialog"
+//            )
+        }
+
+        holder.binding.executePendingBindings()
+
+    }
+
+    inner class ViewHolder(val binding: RowCustomerListBinding) :
+        RecyclerView.ViewHolder(binding.root) {
+    }
+
+    override fun getFilter(): Filter {
+        return object : Filter() {
+            override fun performFiltering(charSequence: CharSequence): FilterResults {
+                val charString = charSequence.toString()
+                if (charString.isEmpty()) {
+                    contactListFiltered = allCustomerList
+                } else {
+
+                    var mSplit = charString.split(" ")
+
+                    val filteredList: MutableList<CustomerData.Data> =
+                        java.util.ArrayList<CustomerData.Data>()
+                    for (row in allCustomerList) {
+
+                        var isContain = true
+                        var name = row.customerCode + " " + row.customerName
+                        for (mSpW in mSplit) {
+                            if (!name.contains(mSpW, true)) {
+                                isContain = false
+                            }
+                        }
+
+                        if (isContain) {
+                            filteredList.add(row)
+                        }
+                    }
+                    contactListFiltered = filteredList
+                }
+                val filterResults = FilterResults()
+                filterResults.values = contactListFiltered
+                return filterResults
+            }
+
+            override fun publishResults(
+                charSequence: CharSequence,
+                filterResults: FilterResults
+            ) {
+                contactListFiltered = filterResults.values as java.util.ArrayList<CustomerData.Data>
+                notifyDataSetChanged()
+            }
+        }
+    }
+}

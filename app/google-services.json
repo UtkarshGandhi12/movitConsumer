@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "914822621350",
+    "project_id": "vansales-ecf1a",
+    "storage_bucket": "vansales-ecf1a.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:914822621350:android:200af3865c0e11e459ac67",
+        "android_client_info": {
+          "package_name": "com.elitesoft.salessystem"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyARqjoF-g-vkkA2kBq3cuez8GE-7suwlI4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

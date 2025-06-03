@@ -1,0 +1,145 @@
+plugins {
+    id 'com.android.application'
+    id 'org.jetbrains.kotlin.android'
+    id 'com.google.gms.google-services'
+    id 'com.google.firebase.crashlytics'
+}
+
+android {
+    compileSdk 31
+
+    defaultConfig {
+        applicationId "com.elitesoft.salessystem"
+        minSdk 23
+        targetSdk 31
+        versionCode 12
+        versionName "1.2"
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+        multiDexEnabled true
+        ndk {
+            abiFilters "armeabi","armeabi-v7a","arm64-v8a"
+        }
+        packagingOptions {
+            exclude 'META-INF/LICENSE.txt'
+            exclude 'META-INF/NOTICE.txt'
+            exclude 'META-INF/DEPENDENCIES'
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+
+    sourceSets {
+        main {
+            jniLibs.srcDirs = ['src/main/jniLibs']
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+    kotlinOptions {
+        jvmTarget = '1.8'
+    }
+
+    dataBinding {
+        enabled = true
+    }
+    buildFeatures {
+        viewBinding true
+    }
+    lint {
+        abortOnError false
+        checkReleaseBuilds false
+    }
+
+
+}
+
+
+dependencies {
+    implementation fileTree(include: ['*.jar'], dir: 'libs')
+    implementation 'androidx.core:core-ktx:1.7.0'
+    implementation 'androidx.appcompat:appcompat:1.4.1'
+    implementation 'com.google.android.material:material:1.5.0'
+    implementation 'androidx.constraintlayout:constraintlayout:2.1.3'
+    implementation 'androidx.legacy:legacy-support-v4:1.0.0'
+    implementation 'androidx.navigation:navigation-fragment-ktx:2.3.5'
+    implementation 'androidx.navigation:navigation-ui-ktx:2.3.5'
+    implementation 'com.google.android.gms:play-services-location:20.0.0'
+    implementation files('libs/afinal_0.5_bin.jar')
+    implementation files('libs\\printersdkv5.3.jar')
+
+    task copyJniLibs(type: Copy) {
+        from 'libs/armeabi'
+        into 'src/main/jniLibs/armeabi'
+    }
+    tasks.withType(JavaCompile) {
+        compileTask -> compileTask.dependsOn(copyJniLibs)
+    }
+
+    clean.dependsOn 'cleanCopyJniLibs'
+    implementation files('libs/core-3.1.0.jar')
+    implementation files('libs/SmartCardLib.jar')
+    implementation files('libs/telpo_api.jar')
+    implementation files('libs/zkandroidcore.jar')
+    implementation files('libs/zkandroidnidfpsensor.jar')
+    implementation files('libs/acssmc-1.1.1.jar')
+    testImplementation 'junit:junit:4.13.2'
+    androidTestImplementation 'androidx.test.ext:junit:1.1.3'
+    androidTestImplementation 'androidx.test.espresso:espresso-core:3.4.0'
+
+    implementation 'com.google.android.material:material:1.2.0-beta01'
+
+    implementation 'io.github.inflationx:calligraphy3:3.1.1'
+    implementation 'io.github.inflationx:viewpump:2.0.3'
+    implementation 'com.intuit.sdp:sdp-android:1.0.6'
+    implementation 'de.hdodenhof:circleimageview:3.0.1'
+    implementation 'com.karumi:dexter:4.2.0'
+    implementation "io.reactivex.rxjava2:rxjava:2.1.9"
+    implementation "io.reactivex.rxjava2:rxandroid:2.1.1"
+    /*dependencies for Retrofit*/
+    implementation "com.squareup.retrofit2:retrofit:2.4.0"
+    implementation "com.squareup.retrofit2:converter-gson:2.4.0"
+    implementation "com.squareup.okhttp3:logging-interceptor:3.12.0"
+    implementation "com.google.code.gson:gson:2.8.2"
+    implementation 'com.github.bumptech.glide:glide:4.1.1'
+    implementation "androidx.coordinatorlayout:coordinatorlayout:1.2.0"
+    implementation 'com.google.android.material:material:1.6.1'
+    implementation 'com.github.PhilJay:MPAndroidChart:v3.1.0'
+    //implementation 'com.wang.avi:library:2.1.3'
+    // implementation("com.wang.avi:library:2.1.3")
+    implementation('com.github.gcacace:signature-pad:1.3.1') {
+        exclude group: 'com.android.support', module: 'support-compat'
+    }
+    /** Location Library */
+    def location_service_version = '17.0.0'
+    implementation "com.google.android.gms:play-services-location:$location_service_version"
+    implementation 'com.mikhaellopez:circularprogressbar:3.1.0'
+    /*  implementation ('com.amulyakhare:com.amulyakhare.textdrawable:1.0.1'){
+          exclude group: 'com.android.support', module: 'support-compat'
+      }*/
+    implementation 'com.github.alvinhkh:TextDrawable:f9f516c43b'
+    implementation 'com.google.android.gms:play-services-maps:17.0.0'
+    implementation 'com.itextpdf:itextg:5.5.10'
+    implementation 'com.karumi:dexter:5.0.0'
+    implementation 'com.github.ChickenHook:RestrictionBypass:2.2'
+
+    //implementation 'com.tbuonomo.andrui:viewpagerdotsindicator:3.0.3'
+    implementation 'com.github.dewinjm:monthyear-picker:1.0.2'
+    implementation 'com.squareup.okhttp3:logging-interceptor:3.6.0'
+
+    implementation platform('com.google.firebase:firebase-bom:30.3.2')
+    implementation 'com.google.firebase:firebase-analytics'
+    implementation 'com.google.firebase:firebase-crashlytics'
+//    implementation 'com.shuhart.stepview:stepview:1.5.1'
+    implementation project(':stepView')
+    implementation project(':avi')
+    implementation("com.tbuonomo:dotsindicator:4.3")
+    // implementation 'me.dm7.barcodescanner:zxing:1.9.8'
+}

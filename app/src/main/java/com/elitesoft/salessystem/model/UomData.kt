@@ -1,0 +1,25 @@
+package com.elitesoft.salessystem.model
+
+data class UomData(
+    var itemId: String = "",
+    var itemCode: String = "",
+    var itemName: String = "",
+    var uomId: String = "",
+    var uomType: String = "",
+    var uomUPC: String = "",
+    var uomQty: String = "",
+    var uomPrice: String = "",
+    var grossPrice: String = "",
+    var discountPer: String = "",
+    var discountAmt: String = "",
+    var netAmt: String = "",
+    var vatAmt: String = "",
+    var totalAmt: String = "",
+    var promotion_Id: String = "",
+    var discount_Id: String = "",
+    var reason: String = "",
+    var expiryDate: String = "",
+    var baseQty: String = "",
+    var sampleItem: String = "",
+    var isFocusable: String = "",
+)

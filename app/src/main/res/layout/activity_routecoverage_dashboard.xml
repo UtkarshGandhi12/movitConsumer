@@ -1,0 +1,833 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    tools:context=".fragment.DashboardFragment">
+
+    <RelativeLayout
+        android:layout_width="match_parent"
+        android:layout_height="fill_parent"
+        android:background="@color/colorWhite"
+        android:orientation="vertical">
+
+        <LinearLayout
+            android:id="@+id/lay_date"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginLeft="@dimen/_10sdp"
+            android:layout_marginTop="@dimen/_5sdp"
+            android:layout_marginRight="@dimen/_10sdp"
+            android:background="@drawable/picker_bg"
+            android:orientation="vertical">
+            <!--Rigion-->
+            <TextView
+                android:id="@+id/titleRigion"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginLeft="@dimen/_10sdp"
+                android:layout_marginTop="@dimen/_10sdp"
+                android:layout_marginRight="@dimen/_10sdp"
+                android:text="Warehouse :"
+                android:textColor="@color/colorBlack"
+                android:textSize="@dimen/_12sdp" />
+
+            <RelativeLayout
+                android:id="@+id/layRigion"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginLeft="@dimen/_10sdp"
+                android:layout_marginTop="@dimen/_5sdp"
+                android:layout_marginRight="@dimen/_10sdp"
+                android:background="@drawable/editdate_bg"
+                android:visibility="visible">
+
+                <TextView
+                    android:id="@+id/spRigionSelect"
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/_36sdp"
+                    android:drawableRight="@drawable/baseline_arrow_drop_down_24"
+                    android:gravity="center_vertical"
+                    android:hint="Select Warehouse"
+                    android:paddingLeft="@dimen/_8sdp"
+                    android:spinnerMode="dropdown" />
+            </RelativeLayout>
+
+            <TextView
+                android:id="@+id/titlePrice"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginLeft="@dimen/_10sdp"
+                android:layout_marginTop="@dimen/_10sdp"
+                android:layout_marginRight="@dimen/_10sdp"
+                android:text="Route :"
+                android:textColor="@color/colorBlack"
+                android:textSize="@dimen/_12sdp" />
+
+            <RelativeLayout
+                android:id="@+id/layRoute"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginLeft="@dimen/_10sdp"
+                android:layout_marginTop="@dimen/_5sdp"
+                android:layout_marginRight="@dimen/_10sdp"
+                android:layout_marginBottom="@dimen/_5sdp"
+                android:background="@drawable/editdate_bg"
+                android:visibility="visible">
+
+                <TextView
+                    android:id="@+id/spRouteSelect"
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/_36sdp"
+                    android:drawableRight="@drawable/baseline_arrow_drop_down_24"
+                    android:gravity="center_vertical"
+                    android:hint="Select Route"
+                    android:paddingLeft="@dimen/_8sdp"
+                    android:spinnerMode="dropdown" />
+            </RelativeLayout>
+
+
+            <TextView
+                android:id="@+id/titleMonth"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginLeft="@dimen/_10sdp"
+                android:layout_marginTop="@dimen/_10sdp"
+                android:layout_marginRight="@dimen/_10sdp"
+                android:text="Select Month and Year :"
+                android:textColor="@color/colorBlack"
+                android:textSize="@dimen/_12sdp" />
+
+            <RelativeLayout
+                android:id="@+id/lay_month_year"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginLeft="@dimen/_10sdp"
+                android:layout_marginTop="@dimen/_5sdp"
+                android:layout_marginRight="@dimen/_10sdp"
+                android:layout_marginBottom="@dimen/_5sdp"
+                android:background="@drawable/editdate_bg"
+                android:visibility="visible">
+
+                <TextView
+                    android:id="@+id/spMonthYear"
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/_36sdp"
+                    android:drawableRight="@drawable/baseline_arrow_drop_down_24"
+                    android:gravity="center_vertical"
+                    android:hint="Select Month and year"
+                    android:paddingLeft="@dimen/_8sdp"
+                    android:spinnerMode="dropdown" />
+            </RelativeLayout>
+
+            <LinearLayout
+                android:id="@+id/layRadioButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="right"
+                android:layout_marginTop="@dimen/_2sdp"
+                android:layout_marginRight="@dimen/_8sdp"
+                android:orientation="horizontal">
+
+                <RadioGroup
+                    android:id="@+id/radio_group"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center_vertical"
+                    android:layout_marginLeft="@dimen/_5sdp"
+                    android:orientation="horizontal">
+
+                    <RadioButton
+                        android:id="@+id/rgYes"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:checked="true"
+                        android:text="Yearly" />
+
+                    <RadioButton
+                        android:id="@+id/rgNo"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Monthly" />
+
+                    <RadioButton
+                        android:id="@+id/rgWeekly"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Weekly" />
+
+                    <RadioButton
+                        android:visibility="gone"
+                        android:id="@+id/rgDaily"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Daily" />
+                </RadioGroup>
+
+
+            </LinearLayout>
+
+
+        </LinearLayout>
+
+
+        <com.google.android.material.floatingactionbutton.FloatingActionButton
+            android:id="@+id/btnSync"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_alignParentEnd="true"
+            android:layout_alignParentBottom="true"
+            android:layout_marginStart="@dimen/_16sdp"
+            android:layout_marginTop="@dimen/_16sdp"
+            android:layout_marginEnd="@dimen/_16sdp"
+            android:layout_marginBottom="@dimen/_16sdp"
+            android:backgroundTint="@color/colorPrimary"
+            android:visibility="gone"
+            app:srcCompat="@drawable/ic_baseline_sync"
+            app:tint="@color/colorWhite" />
+
+        <ScrollView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_below="@+id/lay_date">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:orientation="vertical"
+                android:paddingLeft="@dimen/_5sdp"
+                android:paddingTop="@dimen/_5sdp"
+                android:paddingRight="@dimen/_5sdp">
+
+                <LinearLayout
+                    android:id="@+id/viewPlan"
+                    android:layout_width="match_parent"
+                    android:layout_height="fill_parent"
+                    android:orientation="vertical"
+                    android:visibility="visible">
+
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical">
+
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/_15sdp"
+                            android:text="Route Visit Summary"
+                            android:textColor="@color/black"
+                            android:textSize="15dp"
+                            android:visibility="gone" />
+
+                        <View
+                            android:layout_width="@dimen/_66sdp"
+                            android:layout_height="@dimen/_3sdp"
+                            android:layout_marginTop="@dimen/_3sdp"
+                            android:background="#4D87AF"
+                            android:visibility="gone" />
+
+
+
+                        <!--Graph-->
+
+                        <androidx.cardview.widget.CardView
+                            android:id="@+id/layPro"
+                            android:layout_width="fill_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginBottom="@dimen/_10sdp"
+                            android:visibility="visible"
+                            app:cardBackgroundColor="@color/colorBG"
+                            app:cardCornerRadius="6dp"
+                            app:cardElevation="2dp">
+
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="match_parent"
+                                android:orientation="vertical"
+                                android:padding="@dimen/_5sdp">
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="Productivity (In Percentage) "
+                                    android:textColor="@color/black"
+                                    android:textSize="15dp" />
+
+                                <View
+                                    android:layout_width="@dimen/_48sdp"
+                                    android:layout_height="@dimen/_3sdp"
+                                    android:layout_marginTop="@dimen/_3sdp"
+                                    android:background="#4D87AF" />
+
+                                <!--   <LinearLayout
+                                       android:id="@+id/layRadioButton"
+                                       android:layout_width="wrap_content"
+                                       android:layout_height="wrap_content"
+                                       android:layout_gravity="right"
+                                       android:layout_marginTop="@dimen/_2sdp"
+                                       android:orientation="horizontal">
+
+                                       <RadioGroup
+                                           android:id="@+id/radio_group"
+                                           android:layout_width="wrap_content"
+                                           android:layout_height="wrap_content"
+                                           android:layout_gravity="center_vertical"
+                                           android:layout_marginLeft="@dimen/_5sdp"
+                                           android:orientation="horizontal">
+
+                                           <RadioButton
+                                               android:id="@+id/rgYes"
+                                               android:layout_width="wrap_content"
+                                               android:layout_height="wrap_content"
+                                               android:checked="true"
+                                               android:text="Yearly" />
+
+                                           <RadioButton
+                                               android:id="@+id/rgNo"
+                                               android:layout_width="wrap_content"
+                                               android:layout_height="wrap_content"
+                                               android:text="Monthly" />
+                                       </RadioGroup>
+
+
+                                   </LinearLayout>-->
+
+                                <LinearLayout
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="@dimen/_5sdp"
+                                    android:orientation="vertical">
+
+                                    <com.github.mikephil.charting.charts.HorizontalBarChart
+                                        android:id="@+id/chartProductivity"
+                                        android:layout_width="match_parent"
+                                        android:layout_height="@dimen/_218sdp" />
+
+                                    <com.github.mikephil.charting.charts.PieChart
+                                        android:id="@+id/chartMonthlyProductivity"
+                                        android:layout_width="match_parent"
+                                        android:layout_height="@dimen/_168sdp"
+                                        android:visibility="gone" />
+
+                                    <androidx.cardview.widget.CardView
+                                        android:id="@+id/layMonthlProduct"
+                                        android:layout_width="fill_parent"
+                                        android:layout_height="@dimen/_160sdp"
+                                        android:layout_marginTop="@dimen/_5sdp"
+                                        android:visibility="gone"
+                                        app:cardCornerRadius="6dp"
+                                        app:cardElevation="2dp">
+
+                                        <LinearLayout
+                                            android:layout_width="match_parent"
+                                            android:layout_height="match_parent"
+                                            android:orientation="horizontal">
+
+                                            <LinearLayout
+                                                android:layout_width="0dp"
+                                                android:layout_height="fill_parent"
+                                                android:layout_weight="1"
+                                                android:gravity="center"
+                                                android:orientation="vertical">
+
+                                                <TextView
+                                                    android:layout_width="wrap_content"
+                                                    android:layout_height="wrap_content"
+                                                    android:gravity="center"
+                                                    android:text="Route Productivity Rate"
+                                                    android:textColor="@color/black"
+                                                    android:textSize="12dp" />
+
+                                                <FrameLayout
+                                                    android:layout_width="wrap_content"
+                                                    android:layout_height="wrap_content"
+                                                    android:layout_marginTop="@dimen/_15sdp">
+
+                                                    <com.mikhaellopez.circularprogressbar.CircularProgressBar
+                                                        android:id="@+id/circularProgressBar"
+                                                        android:layout_width="@dimen/_100sdp"
+                                                        android:layout_height="@dimen/_100sdp"
+                                                        android:layout_below="@id/calenderView"
+                                                        android:layout_centerHorizontal="true"
+                                                        app:cpb_background_progressbar_color="#D9D9D9"
+                                                        app:cpb_background_progressbar_width="15dp"
+                                                        app:cpb_progress_direction="to_right"
+                                                        app:cpb_progressbar_color="#DF8142"
+                                                        app:cpb_progressbar_width="15dp"
+                                                        app:cpb_round_border="false" />
+
+                                                    <TextView
+                                                        android:id="@+id/txtPRate"
+                                                        android:layout_width="wrap_content"
+                                                        android:layout_height="wrap_content"
+                                                        android:layout_gravity="center"
+                                                        android:text="0%"
+                                                        android:textColor="@color/colorComp"
+                                                        android:textSize="18dp"
+                                                        android:textStyle="bold" />
+                                                </FrameLayout>
+                                            </LinearLayout>
+
+                                            <View
+                                                android:layout_width="1dp"
+                                                android:layout_height="fill_parent"
+                                                android:background="#4D87AF" />
+
+                                            <LinearLayout
+                                                android:layout_width="0dp"
+                                                android:layout_height="fill_parent"
+                                                android:layout_weight="1"
+                                                android:gravity="center"
+                                                android:orientation="vertical">
+
+                                                <TextView
+                                                    android:layout_width="wrap_content"
+                                                    android:layout_height="wrap_content"
+                                                    android:gravity="center"
+                                                    android:text="Route Success Rate"
+                                                    android:textColor="@color/black"
+                                                    android:textSize="12dp" />
+
+                                                <FrameLayout
+                                                    android:layout_width="wrap_content"
+                                                    android:layout_height="wrap_content"
+                                                    android:layout_marginTop="@dimen/_15sdp">
+
+                                                    <com.mikhaellopez.circularprogressbar.CircularProgressBar
+                                                        android:id="@+id/circularProgressBar1"
+                                                        android:layout_width="@dimen/_100sdp"
+                                                        android:layout_height="@dimen/_100sdp"
+                                                        android:layout_below="@id/calenderView"
+                                                        android:layout_centerHorizontal="true"
+                                                        app:cpb_background_progressbar_color="#D9D9D9"
+                                                        app:cpb_background_progressbar_width="15dp"
+                                                        app:cpb_progress_direction="to_right"
+                                                        app:cpb_progressbar_color="#A0D063"
+                                                        app:cpb_progressbar_width="15dp"
+                                                        app:cpb_round_border="false" />
+
+                                                    <TextView
+                                                        android:id="@+id/txtSRate"
+                                                        android:layout_width="wrap_content"
+                                                        android:layout_height="wrap_content"
+                                                        android:layout_gravity="center"
+                                                        android:text="0%"
+                                                        android:textColor="@color/colorscc"
+                                                        android:textSize="18dp"
+                                                        android:textStyle="bold" />
+                                                </FrameLayout>
+                                            </LinearLayout>
+                                        </LinearLayout>
+                                    </androidx.cardview.widget.CardView>
+
+                                    <androidx.cardview.widget.CardView
+                                        android:id="@+id/layMonthlProduct1"
+                                        android:layout_width="fill_parent"
+                                        android:layout_height="@dimen/_160sdp"
+                                        android:visibility="gone"
+                                        app:cardCornerRadius="6dp"
+                                        android:layout_marginTop="@dimen/_5sdp"
+                                        app:cardElevation="2dp">
+
+
+                                        <LinearLayout
+                                            android:layout_width="match_parent"
+                                            android:layout_height="match_parent"
+                                            android:orientation="horizontal">
+
+                                            <LinearLayout
+                                                android:layout_width="0dp"
+                                                android:layout_height="fill_parent"
+                                                android:layout_weight="1"
+                                                android:gravity="center"
+                                                android:orientation="vertical">
+
+                                                <TextView
+                                                    android:layout_width="wrap_content"
+                                                    android:layout_height="wrap_content"
+                                                    android:gravity="center"
+                                                    android:text="Route Incompletion Rate"
+                                                    android:textColor="@color/black"
+                                                    android:textSize="12dp" />
+
+                                                <FrameLayout
+                                                    android:layout_width="wrap_content"
+                                                    android:layout_height="wrap_content"
+                                                    android:layout_marginTop="@dimen/_15sdp">
+
+                                                    <com.mikhaellopez.circularprogressbar.CircularProgressBar
+                                                        android:id="@+id/circularProgressIncompletion"
+                                                        android:layout_width="@dimen/_100sdp"
+                                                        android:layout_height="@dimen/_100sdp"
+                                                        android:layout_below="@id/calenderView"
+                                                        android:layout_centerHorizontal="true"
+                                                        app:cpb_background_progressbar_color="#D9D9D9"
+                                                        app:cpb_background_progressbar_width="15dp"
+                                                        app:cpb_progress_direction="to_right"
+                                                        app:cpb_progressbar_color="#DF8142"
+                                                        app:cpb_progressbar_width="15dp"
+                                                        app:cpb_round_border="false" />
+
+                                                    <TextView
+                                                        android:id="@+id/txtIncompletionRate"
+                                                        android:layout_width="wrap_content"
+                                                        android:layout_height="wrap_content"
+                                                        android:layout_gravity="center"
+                                                        android:text="0%"
+                                                        android:textColor="@color/colorGraphCust"
+                                                        android:textSize="18dp"
+                                                        android:textStyle="bold" />
+                                                </FrameLayout>
+                                            </LinearLayout>
+
+                                            <View
+                                                android:layout_width="1dp"
+                                                android:layout_height="fill_parent"
+                                                android:background="#4D87AF" />
+
+                                            <LinearLayout
+                                                android:layout_width="0dp"
+                                                android:layout_height="fill_parent"
+                                                android:layout_weight="1"
+                                                android:gravity="center"
+                                                android:orientation="vertical">
+
+                                                <TextView
+                                                    android:layout_width="wrap_content"
+                                                    android:layout_height="wrap_content"
+                                                    android:gravity="center"
+                                                    android:text="Route Closure Rate"
+                                                    android:textColor="@color/black"
+                                                    android:textSize="12dp" />
+
+                                                <FrameLayout
+                                                    android:layout_width="wrap_content"
+                                                    android:layout_height="wrap_content"
+                                                    android:layout_marginTop="@dimen/_15sdp">
+
+                                                    <com.mikhaellopez.circularprogressbar.CircularProgressBar
+                                                        android:id="@+id/circularClosureRate"
+                                                        android:layout_width="@dimen/_100sdp"
+                                                        android:layout_height="@dimen/_100sdp"
+                                                        android:layout_below="@id/calenderView"
+                                                        android:layout_centerHorizontal="true"
+                                                        app:cpb_background_progressbar_color="#D9D9D9"
+                                                        app:cpb_background_progressbar_width="15dp"
+                                                        app:cpb_progress_direction="to_right"
+                                                        app:cpb_progressbar_color="#A0D063"
+                                                        app:cpb_progressbar_width="15dp"
+                                                        app:cpb_round_border="false" />
+
+                                                    <TextView
+                                                        android:id="@+id/txtClosureRate"
+                                                        android:layout_width="wrap_content"
+                                                        android:layout_height="wrap_content"
+                                                        android:layout_gravity="center"
+                                                        android:text="0%"
+                                                        android:textColor="@color/colorlightPurple"
+                                                        android:textSize="18dp"
+                                                        android:textStyle="bold" />
+                                                </FrameLayout>
+                                            </LinearLayout>
+                                        </LinearLayout>
+                                    </androidx.cardview.widget.CardView>
+
+
+                                </LinearLayout>
+                            </LinearLayout>
+                        </androidx.cardview.widget.CardView>
+
+
+
+                        <LinearLayout
+                            android:visibility="gone"
+                            android:id="@+id/layPlan"
+                            android:layout_width="match_parent"
+                            android:layout_height="@dimen/_70sdp"
+                            android:layout_marginBottom="@dimen/_10sdp"
+                            android:background="@drawable/box_rectangle"
+                            android:orientation="vertical">
+
+                            <LinearLayout
+                                android:layout_width="fill_parent"
+                                android:layout_height="0dp"
+                                android:layout_weight="6"
+                                android:background="@color/colorTitleBG"
+                                android:orientation="horizontal">
+
+                                <LinearLayout
+                                    android:layout_width="0dp"
+                                    android:layout_height="fill_parent"
+                                    android:layout_weight="1"
+                                    android:gravity="center">
+
+                                    <TextView
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:gravity="center"
+                                        android:text="Planned\nOutlet"
+                                        android:textColor="@color/white"
+                                        android:textSize="@dimen/_12sdp" />
+                                </LinearLayout>
+
+                                <View
+                                    android:layout_width="1dp"
+                                    android:layout_height="fill_parent"
+                                    android:background="@color/black" />
+
+                                <LinearLayout
+                                    android:layout_width="0dp"
+                                    android:layout_height="fill_parent"
+                                    android:layout_weight="1"
+                                    android:gravity="center">
+
+                                    <TextView
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:gravity="center"
+                                        android:text="Planned\nVisit"
+                                        android:textColor="@color/white"
+                                        android:textSize="@dimen/_12sdp" />
+                                </LinearLayout>
+
+                                <View
+                                    android:layout_width="1dp"
+                                    android:layout_height="fill_parent"
+                                    android:background="@color/black" />
+
+                                <LinearLayout
+                                    android:layout_width="0dp"
+                                    android:layout_height="fill_parent"
+                                    android:layout_weight="1"
+                                    android:gravity="center">
+
+                                    <TextView
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:gravity="center"
+                                        android:text="Pending\nVisit"
+                                        android:textColor="@color/colorWhite"
+                                        android:textSize="@dimen/_12sdp" />
+                                </LinearLayout>
+
+                                <View
+                                    android:layout_width="1dp"
+                                    android:layout_height="fill_parent"
+                                    android:background="@color/black" />
+
+                                <LinearLayout
+                                    android:layout_width="0dp"
+                                    android:layout_height="fill_parent"
+                                    android:layout_weight="1"
+                                    android:gravity="center">
+
+                                    <TextView
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:gravity="center"
+                                        android:text="Outlet\nClosed"
+                                        android:textColor="@color/colorWhite"
+                                        android:textSize="@dimen/_12sdp" />
+                                </LinearLayout>
+
+                                <View
+                                    android:layout_width="1dp"
+                                    android:layout_height="fill_parent"
+                                    android:background="@color/black" />
+
+                                <LinearLayout
+                                    android:layout_width="0dp"
+                                    android:layout_height="fill_parent"
+                                    android:layout_weight="1"
+                                    android:gravity="center">
+
+                                    <TextView
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:gravity="center"
+                                        android:text="Outlet\nSold"
+                                        android:textColor="@color/colorWhite"
+                                        android:textSize="@dimen/_12sdp" />
+                                </LinearLayout>
+                            </LinearLayout>
+
+                            <LinearLayout
+                                android:layout_width="fill_parent"
+                                android:layout_height="0dp"
+                                android:layout_weight="4"
+                                android:orientation="horizontal">
+
+                                <LinearLayout
+                                    android:layout_width="0dp"
+                                    android:layout_height="fill_parent"
+                                    android:layout_weight="1"
+                                    android:gravity="center">
+
+                                    <TextView
+                                        android:id="@+id/txtTotalPlan"
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:gravity="center"
+                                        android:text="40"
+                                        android:textColor="@color/black"
+                                        android:textSize="@dimen/_12sdp"
+                                        android:textStyle="bold" />
+                                </LinearLayout>
+
+                                <View
+                                    android:layout_width="1dp"
+                                    android:layout_height="fill_parent"
+                                    android:background="@color/black" />
+
+                                <LinearLayout
+                                    android:layout_width="0dp"
+                                    android:layout_height="fill_parent"
+                                    android:layout_weight="1"
+                                    android:gravity="center">
+
+                                    <TextView
+                                        android:id="@+id/txtPlanVisit"
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:gravity="center"
+                                        android:text="20"
+                                        android:textColor="@color/black"
+                                        android:textSize="@dimen/_12sdp"
+                                        android:textStyle="bold" />
+                                </LinearLayout>
+
+                                <View
+                                    android:layout_width="1dp"
+                                    android:layout_height="fill_parent"
+                                    android:background="@color/black" />
+
+                                <LinearLayout
+                                    android:layout_width="0dp"
+                                    android:layout_height="fill_parent"
+                                    android:layout_weight="1"
+                                    android:gravity="center">
+
+                                    <TextView
+                                        android:id="@+id/txtPendingVisit"
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:gravity="center"
+                                        android:text="5"
+                                        android:textColor="@color/black"
+                                        android:textSize="@dimen/_12sdp"
+                                        android:textStyle="bold" />
+                                </LinearLayout>
+
+                                <View
+                                    android:layout_width="1dp"
+                                    android:layout_height="fill_parent"
+                                    android:background="@color/black" />
+
+                                <LinearLayout
+                                    android:layout_width="0dp"
+                                    android:layout_height="fill_parent"
+                                    android:layout_weight="1"
+                                    android:gravity="center">
+
+                                    <TextView
+                                        android:id="@+id/txtClosedVisit"
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:gravity="center"
+                                        android:text="5"
+                                        android:textColor="@color/black"
+                                        android:textSize="@dimen/_12sdp"
+                                        android:textStyle="bold" />
+                                </LinearLayout>
+
+                                <View
+                                    android:layout_width="1dp"
+                                    android:layout_height="fill_parent"
+                                    android:background="@color/black" />
+
+                                <LinearLayout
+                                    android:layout_width="0dp"
+                                    android:layout_height="fill_parent"
+                                    android:layout_weight="1"
+                                    android:gravity="center">
+
+                                    <TextView
+                                        android:id="@+id/txtSold"
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:gravity="center"
+                                        android:text="15"
+                                        android:textColor="@color/black"
+                                        android:textSize="@dimen/_12sdp"
+                                        android:textStyle="bold" />
+                                </LinearLayout>
+                            </LinearLayout>
+                        </LinearLayout>
+
+                      <!--  <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:background="@color/colorBG"
+                            android:orientation="vertical"
+                            android:padding="@dimen/_5sdp">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Materialwise  "
+                                android:textColor="@color/black"
+                                android:textSize="15dp" />
+
+                            <View
+                                android:layout_width="@dimen/_46sdp"
+                                android:layout_height="@dimen/_3sdp"
+                                android:layout_marginTop="@dimen/_3sdp"
+                                android:background="#4D87AF" />
+                        </LinearLayout>-->
+
+
+                        <!--<androidx.cardview.widget.CardView
+                            android:layout_width="fill_parent"
+                            android:layout_height="@dimen/_250sdp"
+                            android:layout_marginBottom="@dimen/_5sdp"
+                            app:cardBackgroundColor="@color/colorBG"
+                            app:cardCornerRadius="6dp"
+                            app:cardElevation="2dp">
+
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="match_parent"
+                                android:orientation="vertical">
+
+
+
+                                <LinearLayout
+                                    android:layout_width="match_parent"
+                                    android:layout_height="match_parent"
+                                    android:layout_marginTop="@dimen/_4sdp"
+                                    android:orientation="vertical">
+
+                                    <com.github.mikephil.charting.charts.BarChart
+                                        android:id="@+id/chartBrandwise"
+                                        android:layout_width="match_parent"
+                                        android:layout_height="@dimen/_208sdp" />
+
+                                </LinearLayout>
+                            </LinearLayout>
+                        </androidx.cardview.widget.CardView>-->
+
+
+
+                    </LinearLayout>
+
+                </LinearLayout>
+
+
+            </LinearLayout>
+        </ScrollView>
+
+    </RelativeLayout>
+
+</layout>

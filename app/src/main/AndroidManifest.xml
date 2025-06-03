@@ -1,0 +1,406 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    package="com.elitesoft.salessystem">
+
+    <uses-sdk android:maxSdkVersion="23" />
+
+    <uses-feature
+        android:name="android.hardware.usb.host"
+        android:required="false" />
+
+    <uses-feature
+        android:name="android.hardware.nfc"
+        android:required="false" />
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/>
+
+
+    <uses-permission android:name="android.permission.BLUETOOTH" />
+    <uses-permission android:name="android.permission.BLUETOOTH_SCAN" />
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+    <uses-permission android:name="android.permission.NFC" />
+
+    <uses-permission android:name="android.permission.CAMERA" />
+
+    <uses-feature android:name="android.hardware.camera" />
+
+    <uses-feature android:name="android.hardware.camera.front" android:required="false" />
+
+    <uses-feature
+        android:name="android.hardware.camera.autofocus"
+        android:required="false" />
+
+    <uses-permission android:name="android.permission.BLUETOOTH" />
+    <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" />
+
+    <uses-feature
+        android:name="android.hardware.bluetooth_le"
+        android:required="true" />
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.CHANGE_NETWORK_STATE" />
+
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+    <uses-permission android:name="android.permission.CHANGE_WIFI_STATE" />
+
+    <uses-permission android:name="android.permission.ACCESS_DOWNLOAD_MANAGER" />
+
+    <uses-permission android:name="android.permission.READ_PHONE_STATE" />
+
+    <uses-permission android:name="android.permission.READ_PRIVILEGED_PHONE_STATE" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
+
+    <uses-permission android:name="android.permission.READ_LOGS" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+
+    <application
+        android:name=".common.MyApplication"
+        android:allowBackup="false"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher"
+        android:supportsRtl="true"
+        android:theme="@style/AppTheme"
+        android:usesCleartextTraffic="true">
+        <activity
+            android:name=".activity.PrinterActivity"
+            android:exported="false" />
+        <activity
+            android:name=".activity.SearchActivity"
+            android:exported="false">
+            <meta-data
+                android:name="android.app.lib_name"
+                android:value="" />
+        </activity>
+
+        <meta-data
+            android:name="com.google.android.geo.API_KEY"
+            android:value="AIzaSyC7bof8l0pG6C8JgtBsYufajuOm5iqqUXc" />
+
+        <activity
+            android:name=".activity.EditCustomerActivity"
+            android:exported="false" />
+        <activity android:name=".activity.DirectPaymentDetailActivity"
+            android:exported="false"/>
+        <activity android:name=".activity.EDSCustomer.EDSCustomerRouteSelection"
+            android:exported="false"/>
+        <activity android:name=".activity.EDSCustomer.EDSDashboardActivity"/>
+        <activity android:name=".activity.MasterOutstandingActivity"/>
+        <activity android:name=".activity.CollectionPaidListActivity"/>
+        <activity android:name=".activity.SalesDraftActivity"/>
+        <activity android:name=".activity.PartialCollectionDetailsActivity"/>
+        <activity android:name=".activity.ReturnWithFdnActivity"/>
+        <activity android:name=".activity.BankingReportListActivity"/>
+
+
+        <activity
+            android:name=".activity.Complain.ComplainActivity"
+            android:exported="false" />
+        <activity android:name=".activity.MasterBankListActivity"
+            android:exported="false"/>
+        <activity android:name=".activity.MasterPaymentTermActivity"
+            android:exported="false"/>
+        <activity android:name=".activity.EditEdsCustomerActivity"/>
+        <activity android:name=".activity.CashDepositListActivity"/>
+
+        <activity
+            android:name=".activity.Complain.AddComplainActivity"
+            android:exported="false" />
+        <activity android:name=".activity.MasterSubCategoryListActivity"/>
+        <activity
+            android:name=".activity.ViewCustomerShopMapActivity"
+            android:exported="false" />
+        <activity android:name=".activity.TripExpensesActivity"
+            android:exported="false"/>
+        <activity android:name=".activity.MasterDiscountDetailsActivity"/>
+        <activity
+            android:name=".activity.AllDeliveryListActivity"
+            android:exported="false" />
+        <activity android:name=".fragment.ManagmentOrderDashboardFragment" />
+        <activity android:name=".directorRole.AdminTransectionDashboardActivity"/>
+        <activity android:name=".directorRole.AdminMasterDashboardActivity"/>
+        <activity android:name=".directorRole.SalesmenList.SalesmenDetailsActivity"/>
+        <activity android:name=".directorRole.CustomerList.CustomerDetailsActivity"/>
+        <activity android:name=".directorRole.RouteExpenses.RouteExpenseDetailsActivity"/>
+        <activity
+            android:name=".activity.sample.SampleListActivity"
+            android:exported="false" />
+        <activity android:name=".activity.EdsCustomerActivity"/>
+        <activity
+            android:name=".activity.sample.SampleSaleActivity"
+            android:exported="false" />
+        <activity
+            android:name=".activity.managmentDashboard.CustomerDashboardActivity"
+            android:exported="false" />
+        <activity
+            android:name=".activity.managmentDashboard.SalesReportDashboardActivity"
+            android:exported="false" />
+        <activity android:name=".activity.AllPaymentCollectionListActivity"
+            android:exported="false"/>
+        <activity android:name=".activity.ReturnAgainstInvoiceListActivity"
+            android:exported="false"/>
+        <activity android:name=".activity.ReturnWithInvoiceItemActivity"
+            android:exported="false"/>
+        <activity android:name=".directorRole.PricingList.PricingDetailsActivity"
+            android:exported="false"/>
+        <activity
+            android:name=".activity.managmentDashboard.RouteCoverageDashboardActivity"
+            android:exported="false" />
+        <activity android:name=".activity.managmentDashboard.RouteActivity"></activity>
+        <activity android:name=".directorRole.CustomerList.CustomerListActivity"/>
+        <activity android:name=".directorRole.SalesmenList.SalesmenListActivity"/>
+        <activity android:name=".directorRole.VehicleList.VehicleListActivity"/>
+        <activity android:name=".directorRole.PricingList.PricingListActivity"/>
+        <activity android:name=".directorRole.DiscountList.DiscountListActivity"/>
+        <activity
+            android:name=".activity.ViewAttendanceMapActivity"
+            android:exported="false" />
+
+        <activity android:name=".activity.SalesRouteSelectActivity"
+            android:exported="false"/>
+        <activity
+            android:name=".merchandiser.PlanogramListActivity"
+            android:exported="false" />
+        <activity
+            android:name=".merchandiser.AssetListActivity"
+            android:exported="false" />
+        <activity
+            android:name=".merchandiser.ViewCustomerDetailActivity"
+            android:exported="false" />
+        <activity
+            android:name=".merchandiser.MechandiserDashboardActivity"
+            android:exported="false" />
+        <activity
+            android:name=".merchandiser.JourneyPlanActivity"
+            android:exported="false" />
+        <activity
+            android:name=".merchandiser.CompetitorInfoActivity"
+            android:exported="false" />
+        <activity
+            android:name=".merchandiser.SensorySurveyActivity"
+            android:exported="false" />
+        <activity
+            android:name=".activity.CashDepositActivity"
+            android:exported="false" />
+        <activity
+            android:name=".activity.CompetitorActivity"
+            android:exported="false" />
+        <activity
+            android:name=".activity.CustomerDetailActivity"
+            android:exported="false" />
+        <activity
+            android:name=".activity.VanStockSheetActivity"
+            android:exported="false" />
+        <activity
+            android:name=".activity.RouteSettlementSheetActivity"
+            android:exported="false" />
+        <activity
+            android:name=".activity.DailyReportActivity"
+            android:exported="false" />
+        <activity
+            android:name=".activity.ViewCustomerMapActivity"
+            android:exported="false" />
+        <activity
+            android:name=".activity.AllCustomerMapActivity"
+            android:exported="false" />
+        <activity
+            android:name=".activity.DeliveryListActivity"
+            android:exported="false" />
+        <activity
+            android:name=".activity.SurveyQuestionActivity"
+            android:exported="false" />
+        <activity
+            android:name=".merchandiser.selfDisplay.StoreCheckActivity"
+            android:exported="false" />
+        <activity
+            android:name=".merchandiser.DataPostingActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".merchandiser.TaskActivity"
+            android:exported="false" />
+        <activity android:name=".activity.MasterDataActivity"/>
+        <activity android:name=".activity.MasterPricingListActivity"/>
+        <activity android:name=".activity.MasterDiscountListActivity"/>
+        <activity
+            android:name=".merchandiser.PlanogramDetailActivity"
+            android:exported="false" />
+        <activity android:name=".activity.MasterBrandListActivity"/>
+        <activity android:name=".activity.MasterItemListActivity"/>
+        <activity
+            android:name=".activity.SurveyListActivity"
+            android:exported="false" />
+        <activity
+            android:name=".merchandiser.selfDisplay.BrandActivity"
+            android:exported="false" />
+        <activity
+            android:name=".merchandiser.selfDisplay.ShelfDisplayActivity"
+            android:exported="false" />
+        <activity
+            android:name=".activity.PaymentDetailActivity"
+            android:exported="false" />
+        <activity
+            android:name=".activity.ExpenseAddActivity"
+            android:exported="false" />
+        <activity
+            android:name=".activity.ExpenseListActivity"
+            android:exported="false" />
+        <activity
+            android:name=".activity.AddCustomerActivity"
+            android:exported="false" />
+        <activity
+            android:name=".activity.InvoiceDetailActivity"
+            android:exported="false" />
+        <activity
+            android:name=".activity.CollectionListActivity"
+            android:exported="false" />
+        <activity
+            android:name=".activity.ReturnListActivity"
+            android:exported="false" />
+        <activity
+            android:name=".activity.OrderListActivity"
+            android:exported="false" />
+        <activity android:name=".activity.ReportWarehouseStockActivity"/>
+        <activity android:name=".activity.ReportOutstandingActivity"/>
+        <activity android:name=".activity.MasterExpenseTypeListActivity"/>
+        <activity android:name=".activity.MasterLanguageListActivity"/>
+        <activity android:name=".activity.MasterCategoryListActivity"/>
+        <activity android:name=".activity.MasterTradingCenterListActivity"/>
+        <activity android:name=".activity.MasterComplaintTypeActivity"/>
+        <activity
+            android:name=".activity.SalesActivity"
+            android:exported="false" />
+        <activity
+            android:name=".activity.InvoiceListActivity"
+            android:exported="false" />
+        <activity
+            android:name=".activity.StockRequestDetailActivity"
+            android:exported="false" />
+        <activity
+            android:name=".activity.DownloadingActivity"
+            android:exported="false" />
+        <activity
+            android:name=".activity.OrderConfirmActivity"
+            android:exported="false" />
+        <activity
+            android:name=".activity.InputOrderQtyDialogActivity"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            android:theme="@style/dialogTheme" />
+        <activity
+            android:name=".activity.AddStockActivity"
+            android:exported="false" />
+        <activity
+            android:name=".activity.UnloadStockActivity"
+            android:exported="false" />
+        <activity
+            android:name=".activity.DepoSupplyActivity"
+            android:exported="false" />
+        <activity
+            android:name=".activity.VanInventoryActivity"
+            android:exported="false" />
+        <activity
+            android:name=".activity.StockRequestActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+        <activity
+            android:name=".activity.DashboardActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+        <activity
+            android:name=".activity.LoginActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+        <activity
+            android:name=".activity.SplashActivity"
+            android:exported="true"
+            android:screenOrientation="portrait">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <activity
+            android:name=".common.BaseActivity"
+            android:exported="false" />
+        <activity
+            android:name=".activity.ExchangeListActivity"
+            android:exported="false" />
+        <activity
+            android:name=".activity.exchange.AddExchangeActivity"
+            android:exported="false" />
+        <activity
+            android:name=".activity.exchange.ExchangeConfirmActivity"
+            android:exported="false" />
+        <activity
+            android:name=".activity.exchange.ExchangeSalesActivity"
+            android:exported="false" />
+        <activity
+            android:name=".activity.sample.SampleDetailActivity"
+            android:exported="false" />
+        <activity android:name=".activity.Complain.ComplainDetailsActivity"
+            android:exported="false"/>
+        <activity
+            android:name=".activity.managmentDashboard.MaterialAnalysisActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".activity.managmentDashboard.SalesDashboardActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".activity.managmentDashboard.OrdersDashboardActivity"
+            android:exported="false" />
+        <activity android:name=".directorRole.AdminDashboardActivity"
+            android:exported="false"/>
+        <activity android:name=".directorRole.RouteOrderActivity"
+            android:exported="false"/>
+        <activity android:name=".directorRole.RouteOrderDetailsActivity"
+            android:exported="false"/>
+
+        <activity android:name=".directorRole.RouteInvoice.RouteInvoiceActivity"
+            android:exported="false"/>
+        <activity android:name=".directorRole.RouteCollection.RouteCollectionActivity"
+            android:exported="false"/>
+
+        <activity android:name=".directorRole.RouteCollection.RouteCollectionDetailsActivity"
+            android:exported="false"/>
+        <activity android:name=".directorRole.RouteExpenses.RouteExpensesActivity"
+            android:exported="false"/>
+
+        <service android:name=".sync.SyncData" />
+        <service
+            android:name=".sync.BackgroundJob"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
+        <service android:name=".sync.BackgroundSync" />
+
+        <receiver
+            android:name=".sync.ConnectionChangeReceiver"
+            android:exported="false"
+            android:label="NetworkChangeReceiver">
+            <intent-filter>
+                <action android:name="android.net.conn.CONNECTIVITY_CHANGE" />
+                <action android:name="android.net.wifi.WIFI_STATE_CHANGED" />
+            </intent-filter>
+        </receiver>
+
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.provider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/provider_paths" />
+        </provider>
+    </application>
+
+</manifest>

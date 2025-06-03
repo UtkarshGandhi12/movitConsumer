@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/action_home"
+        android:icon="@drawable/stock_request"
+        android:title="Stock Request" />
+    <item
+        android:id="@+id/action_customer"
+        android:icon="@drawable/customer"
+        android:title="Customer" />
+    <item
+        android:id="@+id/action_stock"
+        android:icon="@drawable/report"
+        android:title="Van Stock" />
+
+    <item
+        android:id="@+id/action_activity"
+        android:icon="@drawable/profile"
+        android:title="Activity Trail" />
+
+</menu>
