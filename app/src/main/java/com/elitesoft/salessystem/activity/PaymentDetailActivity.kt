@@ -116,6 +116,7 @@ class PaymentDetailActivity : BaseActivity() {
             "1",
             mInvNo,
             "",
+            "",
             ""
         )
 

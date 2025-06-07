@@ -1443,6 +1443,7 @@ class DataPostingFragment : Fragment() {
             jObj.addProperty("mobile_money_name", mOrder.mobileName)
             jObj.addProperty("account_no", "")
             jObj.addProperty("branch_name", "")
+            jObj.addProperty("images", mOrder.image)
 
 
             if (mOrder.collectionFrom == "1") {
@@ -1547,6 +1548,7 @@ class DataPostingFragment : Fragment() {
 
         try {
             jObj.addProperty("unload_code", mOrder.orderNo)
+            jObj.addProperty("unload_sing", mOrder.signature)
             jObj.addProperty("route_id", mPreferenceManager!!.getString(Constants.ROUTEID))
             jObj.addProperty("trip_id", mPreferenceManager!!.getString(Constants.TRIPID))
             jObj.addProperty("salesman_id", mPreferenceManager!!.getUserId())

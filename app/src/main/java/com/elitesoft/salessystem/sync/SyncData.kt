@@ -336,7 +336,7 @@ class SyncData : IntentService(TAG) {
             }
         }
 
-        // Post Unload 
+        // Post Unload
         if (getSyncCount(Constants.UNLOAD_REQUEST) > 0) {
             if (!Constants.isUnloadRequestSync) {
                 Constants.isUnloadRequestSync = true
@@ -926,7 +926,7 @@ class SyncData : IntentService(TAG) {
 
         try {
             jObj.addProperty("unload_code", mOrder.orderNo)
-            jObj.addProperty("singnature", mOrder.signature)
+            jObj.addProperty("unload_sing", mOrder.signature)
             jObj.addProperty("route_id", mPreferenceManager!!.getString(Constants.ROUTEID))
             jObj.addProperty("trip_id", mPreferenceManager!!.getString(Constants.TRIPID))
             jObj.addProperty("salesman_id", mPreferenceManager!!.getUserId())
@@ -1474,7 +1474,7 @@ class SyncData : IntentService(TAG) {
             jObj = db!!.getPostCustomerDetail()
             // jObj.addProperty("route_id", mPreferenceManager!!.getString(Constants.ROUTEID))
             jObj.addProperty("trip_id", mPreferenceManager!!.getString(Constants.TRIPID))
-           // jObj.addProperty("warehouse", mPreferenceManager!!.getString(Constants.WAREHOUSE_ID))
+            // jObj.addProperty("warehouse", mPreferenceManager!!.getString(Constants.WAREHOUSE_ID))
             jObj.addProperty("salesman_id", mPreferenceManager!!.getUserId())
             jObj.addProperty(
                 "distributor_id", mPreferenceManager!!.getString(Constants.DISTRIBUTORID)
@@ -1495,7 +1495,7 @@ class SyncData : IntentService(TAG) {
             jObj = db!!.getPostCustomerDetail()
             // jObj.addProperty("route_id", mPreferenceManager!!.getString(Constants.ROUTEID))
             jObj.addProperty("trip_id", mPreferenceManager!!.getString(Constants.TRIPID))
-          //  jObj.addProperty("warehouse", mPreferenceManager!!.getString(Constants.WAREHOUSE_ID))
+            //  jObj.addProperty("warehouse", mPreferenceManager!!.getString(Constants.WAREHOUSE_ID))
             jObj.addProperty("salesman_id", mPreferenceManager!!.getUserId())
             jObj.addProperty(
                 "distributor_id", mPreferenceManager!!.getString(Constants.DISTRIBUTORID)
@@ -1609,6 +1609,7 @@ class SyncData : IntentService(TAG) {
             jObj.addProperty("mobile_money_name", mOrder.mobileName)
             jObj.addProperty("account_no", "")
             jObj.addProperty("branch_name", "")
+            jObj.addProperty("images", mOrder.image)
 
 
             if (mOrder.collectionFrom == "1") {
@@ -2356,7 +2357,6 @@ class SyncData : IntentService(TAG) {
                     call: Call<JsonObject>,
                     response: Response<JsonObject>
                 ) {
-
                     if (response.isSuccessful) {
                         if (response.body() != null) {
                             if (response.body()!!["API_Status"].asInt == 1) {

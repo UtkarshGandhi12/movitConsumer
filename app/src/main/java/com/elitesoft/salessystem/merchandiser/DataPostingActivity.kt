@@ -1521,6 +1521,7 @@ class DataPostingActivity : BaseActivity() {
             jObj.addProperty("mobile_money_name", mOrder.mobileName)
             jObj.addProperty("account_no", "")
             jObj.addProperty("branch_name", "")
+            jObj.addProperty("images", mOrder.image)
 
 
             if (mOrder.collectionFrom == "1") {

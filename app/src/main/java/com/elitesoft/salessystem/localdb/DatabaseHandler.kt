@@ -1068,6 +1068,7 @@ class DatabaseHandler(var context: Context) :
                     + KEY_PAID_AMT + " TEXT," + KEY_COL_TYPE + " TEXT," + KEY_COL_FROM + " TEXT,"
                     + KEY_CHEQUE_NO + " TEXT," + KEY_CHEQUE_DATE + " TEXT," + KEY_BANK + " TEXT,"
                     + KEY_MOBILE_NUMBER + " TEXT," + KEY_MOBILE_NAME + " TEXT,"
+                    + KEY_IMAGES + " TEXT,"
                     + KEY_IS_POSTED + " TEXT,"
                     + DATA_MARK_POST + " TEXT" + ")")
 
@@ -5467,7 +5468,8 @@ class DatabaseHandler(var context: Context) :
         mColFrom: String,
         mInvId: String,
         mobile_name: String,
-        mobile_number: String
+        mobile_number: String,
+        str_images:String
     ) {
         val db = this.writableDatabase
 
@@ -5485,6 +5487,7 @@ class DatabaseHandler(var context: Context) :
         contentValue.put(KEY_BANK, mBank)
         contentValue.put(KEY_MOBILE_NUMBER, mobile_number)
         contentValue.put(KEY_MOBILE_NAME, mobile_name)
+        contentValue.put(KEY_IMAGES, str_images)
         contentValue.put(KEY_IS_POSTED, "0")
         contentValue.put(DATA_MARK_POST, "M")
 
@@ -17618,6 +17621,7 @@ class DatabaseHandler(var context: Context) :
                     mOrder = Order()
                     //only one column
                     mOrder.orderNo = cursor.getString(cursor.getColumnIndex(KEY_UNLOAD_NO))
+                    mOrder.signature = cursor.getString(cursor.getColumnIndex(KEY_IMAGES))
 
                 }
             } finally {
@@ -17658,6 +17662,7 @@ class DatabaseHandler(var context: Context) :
                     mOrder.collectionType = cursor.getString(cursor.getColumnIndex(KEY_COL_TYPE))
                     mOrder.mobileName = cursor.getString(cursor.getColumnIndex(KEY_MOBILE_NAME))
                     mOrder.mobileNumber = cursor.getString(cursor.getColumnIndex(KEY_MOBILE_NUMBER))
+                    mOrder.image = cursor.getString(cursor.getColumnIndex(KEY_IMAGES))
 
                 }
             } finally {
@@ -17698,6 +17703,7 @@ class DatabaseHandler(var context: Context) :
                     mOrder.collectionType = cursor.getString(cursor.getColumnIndex(KEY_COL_TYPE))
                     mOrder.mobileName = cursor.getString(cursor.getColumnIndex(KEY_MOBILE_NAME))
                     mOrder.mobileNumber = cursor.getString(cursor.getColumnIndex(KEY_MOBILE_NUMBER))
+                    mOrder.image = cursor.getString(cursor.getColumnIndex(KEY_IMAGES))
 
                 }
             } finally {

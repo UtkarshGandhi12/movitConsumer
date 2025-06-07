@@ -1,10 +1,16 @@
 package com.elitesoft.salessystem.activity
 
+import android.app.Dialog
 import android.content.DialogInterface
+import android.graphics.Bitmap
 import android.os.Bundle
+import android.util.Base64
 import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
+import android.view.Window
+import android.view.WindowManager
+import android.widget.Button
 import androidx.appcompat.app.AlertDialog
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.elitesoft.salessystem.R
@@ -21,9 +27,11 @@ import com.elitesoft.salessystem.model.Transaction
 import com.elitesoft.salessystem.printer.PrintLog
 import com.elitesoft.salessystem.printer.TanzaniaPrintLog
 import com.elitesoft.salessystem.utils.Utils
+import com.github.gcacace.signaturepad.views.SignaturePad
 import com.google.gson.Gson
 import org.json.JSONArray
 import org.json.JSONObject
+import java.io.ByteArrayOutputStream
 import java.util.Calendar
 import java.util.Date
 
@@ -48,6 +56,9 @@ class CollectionListActivity : BaseActivity() {
     var mobile_number = ""
     private var jsonArray: JSONArray? = null
     var printer_configue:String=""
+    var str_image_bit=""
+    var bmpSign: Bitmap? = null
+    var strDigitSign = ""
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -113,7 +124,8 @@ class CollectionListActivity : BaseActivity() {
                     .setPositiveButton("Yes",
                         DialogInterface.OnClickListener { dialog, which ->
                             dialog.dismiss()
-                            addCollection()
+                            // addCollection()
+                            showCustomerSignCapture()
                         })
                     .setNegativeButton("No",
                         DialogInterface.OnClickListener { dialog, which -> dialog.dismiss() })
@@ -205,7 +217,8 @@ class CollectionListActivity : BaseActivity() {
             "2",
             "",
             mobile_name,
-            mobile_number
+            mobile_number,
+            str_image_bit
         )
 
         var data: JSONObject? = null
@@ -243,12 +256,10 @@ class CollectionListActivity : BaseActivity() {
                 }
             }
 
-
         }
 
         //set Order Last Number
         mPreferenceManager!!.setString(Constants.COLLECTION_FROM_LAST, collectionNo)
-
 
 
         val transaction = Transaction()
@@ -449,8 +460,8 @@ class CollectionListActivity : BaseActivity() {
 
                 if (paidPrint.toFloat() != 0f) {
                     if (itm.remainingAmt!!.toFloat() == paidPrint.toFloat()) {
-                       // db!!.deleteOutStading(itm.invoiceNo!!)
-                      //  paidAmt = "0"
+                        // db!!.deleteOutStading(itm.invoiceNo!!)
+                        //  paidAmt = "0"
 
                         var outstanding = Utils.getCurrencyFormate2(this, paidPrint.toDouble()).split('.')
 
@@ -461,7 +472,7 @@ class CollectionListActivity : BaseActivity() {
                         data.put(
                             "" + outstanding[0]
                         )
-                       // jData.put(data)
+                        // jData.put(data)
 
                     } else if (paidPrint.toFloat() > itm.remainingAmt!!.toFloat()) {
                         outStandAmount = paidPrint.toFloat() - itm.remainingAmt!!.toFloat()
@@ -486,13 +497,13 @@ class CollectionListActivity : BaseActivity() {
                         var credit = itm.remainingAmt!!.toFloat()
 
 
-                      /*  db!!.updatePaidAmountOutStand(
-                            rem.toString(),
-                            itm.invoiceNo!!,
-                            remaining.toString()
-                        )*/
+                        /*  db!!.updatePaidAmountOutStand(
+                              rem.toString(),
+                              itm.invoiceNo!!,
+                              remaining.toString()
+                          )*/
 
-                       // System.out.println("Check--> "+rem+"remaing--> "+remaining)
+                        // System.out.println("Check--> "+rem+"remaing--> "+remaining)
 
                         var outstanding = Utils.getCurrencyFormate2(this, remaining.toDouble()).split('.')
                         var remain = Utils.getCurrencyFormate2(this, paidremainingamt.toDouble()).split('.')
@@ -516,15 +527,15 @@ class CollectionListActivity : BaseActivity() {
                 jData.put(data)
             }
 
-           /* val data = JSONArray()
-            data.put(invNum) // DESC
-            data.put(Utils.parseDateToddMMyyyy(Utils.getCurrentDate())) //  QTY
-            var paidAmountt = Utils.getCurrencyFormate2(this, outStand.toDouble()).split('.')
+            /* val data = JSONArray()
+             data.put(invNum) // DESC
+             data.put(Utils.parseDateToddMMyyyy(Utils.getCurrentDate())) //  QTY
+             var paidAmountt = Utils.getCurrencyFormate2(this, outStand.toDouble()).split('.')
 
-            data.put(
-                "" + paidAmountt[0]
-            )
-         */
+             data.put(
+                 "" + paidAmountt[0]
+             )
+          */
             var paid=binding.edtAmount.text.toString()
             var paidAmountt1 = Utils.getCurrencyFormate2(this, paid.toDouble()).split('.')
             /*data.put(
@@ -546,6 +557,63 @@ class CollectionListActivity : BaseActivity() {
 
     fun callbackFunctionExchange() {
         finish()
+    }
+
+    fun showCustomerSignCapture() {
+
+        val dialog = Dialog(this@CollectionListActivity)
+        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE)
+        dialog.setContentView(R.layout.dialog_cust_sign)
+
+        val manager = getSystemService(WINDOW_SERVICE) as WindowManager
+        val width: Int
+        width = manager.defaultDisplay.width
+        val lp = WindowManager.LayoutParams()
+        lp.copyFrom(dialog.window!!.attributes)
+        lp.width = width
+        dialog.window!!.attributes = lp
+        dialog.setCancelable(false)
+        dialog.show()
+        val btn_save = dialog.findViewById<View>(R.id.btn_save) as Button
+        val btn_cancel = dialog.findViewById<View>(R.id.btn_Cancel) as Button
+        val viewSign: SignaturePad = dialog.findViewById(R.id.signature)
+
+        btn_cancel.setOnClickListener {
+            dialog.dismiss()
+        }
+
+        btn_save.setOnClickListener {
+            dialog.dismiss()
+
+            if (!viewSign.isEmpty()) {
+
+                bmpSign = viewSign.signatureBitmap
+                str_image_bit = bitmapToBase64(bmpSign!!)
+                System.out.println("bit-->"+str_image_bit)
+                //showOnlyProgressDialog()
+                addCollection()
+
+            } else {
+                val alertDialogBuilder = android.app.AlertDialog.Builder(this@CollectionListActivity)
+                alertDialogBuilder
+                    .setMessage("Please add signature before proceed!")
+                    .setCancelable(false)
+                    .setPositiveButton("OK",
+                        DialogInterface.OnClickListener { dialog, which -> dialog.dismiss() })
+                // create alert dialog
+                // create alert dialog
+                val alertDialog = alertDialogBuilder.create()
+                // show it
+                // show it
+                alertDialog.show()
+            }
+        }
+    }
+    fun bitmapToBase64(bitmap: Bitmap): String {
+        val byteArrayOutputStream = ByteArrayOutputStream()
+        bitmap.compress(Bitmap.CompressFormat.PNG, 100, byteArrayOutputStream)
+        val byteArray = byteArrayOutputStream.toByteArray()
+        return Base64.encodeToString(byteArray, Base64.NO_WRAP)
     }
 
 }
