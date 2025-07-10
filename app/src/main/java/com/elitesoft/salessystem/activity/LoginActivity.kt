@@ -119,6 +119,7 @@ class LoginActivity : BaseActivity(), View.OnClickListener {
         var mURL = MyApplication.LOGIN + binding.edtEmail.text.trim()
             .toString() + "/" + binding.edtPassword.text!!.trim().toString() + "/" + app_version
 
+        System.out.println("loginurl--> "+mURL)
 //        val requestBody: MutableMap<String, String> = HashMap()
 //        requestBody["username"] = binding.edtEmail.text.trim().toString()
 //        requestBody["password"] = binding.edtPassword.text.trim().toString()

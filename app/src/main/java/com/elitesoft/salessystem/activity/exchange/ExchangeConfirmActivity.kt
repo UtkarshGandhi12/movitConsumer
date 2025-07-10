@@ -778,6 +778,7 @@ class ExchangeConfirmActivity : BaseActivity() {
         mOrder.net = netAmt.toString()
         mOrder.vat = vatAmt.toString()
         mOrder.total = totalAmt.toString()
+        mOrder.trip_id = mPreferenceManager!!.getString(Constants.TRIPID)
 
 
         db!!.insertStockRequest(mOrder, orderItemsList)

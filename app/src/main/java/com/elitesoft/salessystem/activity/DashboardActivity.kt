@@ -124,6 +124,7 @@ class DashboardActivity : BaseActivity() {
 
     fun callbackFunctionExchange() {
         hideMapButton()
+        hideQRButton()
         setToolbarTitle("Activity Trail")
         setFragment(DataPostingFragment())
     }
@@ -167,11 +168,13 @@ class DashboardActivity : BaseActivity() {
                 binding.navigation.menu.getItem(0).isCheckable = false
                 setFragment(CustomerFragment())
                 showMapButton()
+                showQRButton()
             } else if (intent.getStringExtra("Type") == "Activity Trail") {
                 if (mPreferenceManager!!.getString(AppConstants.IS_STARTDAY)
                         .equals("1", ignoreCase = true)
                 ) {
                     hideMapButton()
+                    hideQRButton()
                     setToolbarTitle("Activity Trail")
                     setFragment(DataPostingFragment())
                 }
@@ -186,6 +189,7 @@ class DashboardActivity : BaseActivity() {
                     setFragment(DashboardFragment())
                 }
                 hideMapButton()
+                hideQRButton()
             }
         } else {
             binding.navigation.menu.getItem(0).isCheckable = true
@@ -199,6 +203,7 @@ class DashboardActivity : BaseActivity() {
             }
             //
             hideMapButton()
+            hideQRButton()
         }
 
         binding.navigation.setOnNavigationItemSelectedListener { menu ->
@@ -207,6 +212,7 @@ class DashboardActivity : BaseActivity() {
 
                 R.id.action_home -> {
                     hideMapButton()
+                    hideQRButton()
                     setToolbarTitle("Dashboard")
                     /* setFragment(DashboardFragment())*/
                     if (mPreferenceManager!!.getUserInfo()!!.data.salesman_type_id.equals("26")) {
@@ -224,6 +230,7 @@ class DashboardActivity : BaseActivity() {
                     ) {
                         if (mPreferenceManager!!.getString(AppConstants.APP_NEW_VERSION) == BuildConfig.VERSION_NAME) {
                             showMapButton()
+                            showQRButton()
                             setToolbarTitle("Customer")
                             setFragment(CustomerFragment())
                         } else {
@@ -243,6 +250,7 @@ class DashboardActivity : BaseActivity() {
                             .equals("1", ignoreCase = true)
                     ) {
                         hideMapButton()
+                        hideQRButton()
                         setToolbarTitle("Van Stock")
                         setFragment(VanStockFragment())
                     }
@@ -254,6 +262,7 @@ class DashboardActivity : BaseActivity() {
                             .equals("1", ignoreCase = true)
                     ) {
                         hideMapButton()
+                        hideQRButton()
                         setToolbarTitle("Activity Trail")
                         setFragment(DataPostingFragment())
                     }

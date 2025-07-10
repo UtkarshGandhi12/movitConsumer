@@ -8,7 +8,6 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleObserver
 import androidx.lifecycle.OnLifecycleEvent
 import androidx.lifecycle.ProcessLifecycleOwner
-import com.elitesoft.salessystem.model.Complaint
 import com.google.firebase.FirebaseApp
 import com.google.firebase.crashlytics.FirebaseCrashlytics
 import io.github.inflationx.calligraphy3.CalligraphyConfig
@@ -160,9 +159,13 @@ class MyApplication : Application(), LifecycleObserver {
         const val EDS_ROUTE_PLAN_CUSTOMER_LIST = COMMON_URL + "get_plancustomer_for_EDS/"
         const val EDS_ROUTE_ALL_CUSTOMER_LIST = COMMON_URL + "get_allcustomer_details_for_EDS/"
 
+        const val ROUTE_COLLECTION_LIST = COMMON_URL + "get_collection_list/"
+        const val ROUTE_COLLECTION_DETAILS = COMMON_URL + "collection_details/"
+
 
         const val LOAD_LIST = COMMON_URL + "load_request_list/"
         const val REASON_LIST = COMMON_URL + "reason_type_good_and_bad"
+        const val SHOP_CLOSE_REASON_LIST = COMMON_URL + "get_exit_reson"
         const val EXPENSETYPE_LIST = COMMON_URL + "expence_type_details"
         const val OUTSTANDING_LIST = COMMON_URL + "route_outstanding_details/"
         const val BANKING_REPORT = COMMON_URL + "get_cash_deposit/"
@@ -266,6 +269,7 @@ class MyApplication : Application(), LifecycleObserver {
         const val SALES_SUMMERY_REQUEST = "SalesSummeryRequest"
         const val DEPOSIT_SUMMERY_REQUEST = "DepositSummeryRequest"
         const val CASH_DEPOSIT_SUMMERY_REQUEST = "CashDepositSummeryRequest"
+        const val CREDIT_REQUEST = "CreditRequest"
 
         fun getInstance(): MyApplication? {
             return mInstance

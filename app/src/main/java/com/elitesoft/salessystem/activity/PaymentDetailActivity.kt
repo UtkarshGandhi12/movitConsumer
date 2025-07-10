@@ -117,7 +117,8 @@ class PaymentDetailActivity : BaseActivity() {
             mInvNo,
             "",
             "",
-            ""
+            "",
+            mPreferenceManager!!.getString(Constants.TRIPID).toString()
         )
 
         //set Order Last Number

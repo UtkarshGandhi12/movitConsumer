@@ -315,10 +315,40 @@ class DownloadingActivity : BaseActivity() {
                         }
                     }
 
-                    getExpenseTypeList()
+                    getShopCloseReasonList()
                 }
 
                 override fun onFailure(call: Call<ReasonData>, error: Throwable) {
+                    //Utils.logData(this@DownloadingDataActivity, "Order Type Failed")
+                    getShopCloseReasonList()
+                }
+            })
+    }
+
+    private fun getShopCloseReasonList() {
+
+        Log.e("API CALL", "ShopResaon Call")
+
+        var mURL = MyApplication.SHOP_CLOSE_REASON_LIST
+
+        ApiClient.getClient(this).getShopCloseReasonList(mURL)
+            .enqueue(object : Callback<ShopCloseReasonData> {
+                override fun onResponse(
+                    call: Call<ShopCloseReasonData>,
+                    response: Response<ShopCloseReasonData>
+                ) {
+                    if (response.isSuccessful) {
+                        Log.e("API CALL", "ShopClose res")
+
+                        if (response.body()!!.status == true) {
+                            db!!.insertShopReason(response.body()!!.data)
+                        }
+                    }
+
+                    getExpenseTypeList()
+                }
+
+                override fun onFailure(call: Call<ShopCloseReasonData>, error: Throwable) {
                     //Utils.logData(this@DownloadingDataActivity, "Order Type Failed")
                     getExpenseTypeList()
                 }

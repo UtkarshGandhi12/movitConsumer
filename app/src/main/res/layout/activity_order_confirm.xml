@@ -53,7 +53,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="UOM"
-                      android:textAppearance="@style/Base.TextAppearance.AppCompat.Small"
+                    android:textAppearance="@style/Base.TextAppearance.AppCompat.Small"
                     android:textColor="@color/white" />
             </LinearLayout>
 
@@ -67,7 +67,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Qty"
-                      android:textAppearance="@style/Base.TextAppearance.AppCompat.Small"
+                    android:textAppearance="@style/Base.TextAppearance.AppCompat.Small"
                     android:textColor="@color/white" />
 
             </LinearLayout>
@@ -82,7 +82,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Price"
-                      android:textAppearance="@style/Base.TextAppearance.AppCompat.Small"
+                    android:textAppearance="@style/Base.TextAppearance.AppCompat.Small"
                     android:textColor="@color/white" />
 
             </LinearLayout>
@@ -99,7 +99,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Total"
-                      android:textAppearance="@style/Base.TextAppearance.AppCompat.Small"
+                    android:textAppearance="@style/Base.TextAppearance.AppCompat.Small"
                     android:textColor="@color/white" />
 
             </LinearLayout>
@@ -467,7 +467,6 @@
 
                         <TextView
                             android:id="@+id/txt_GrandTotal"
-
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_gravity="right"
@@ -484,14 +483,84 @@
                 android:layout_height="2.5dp"
                 android:background="#F7F9F8" />
 
+            <LinearLayout
+                android:id="@+id/lytTotal"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:gravity="center"
+                android:orientation="horizontal"
+                android:visibility="visible"
+                android:layout_marginTop="@dimen/_4sdp"
+                android:layout_marginLeft="@dimen/_10sdp"
+                android:layout_marginRight="@dimen/_10sdp"
+                android:weightSum="3">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1.5"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="left"
+                        android:gravity="right"
+                        android:text="Total Amount"
+                        android:textAppearance="@style/Base.TextAppearance.AppCompat.Small"
+                        android:textColor="@color/black" />
+
+                </LinearLayout>
+
+               <!-- <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Total Amount"
+                    android:layout_weight="1.5"
+                    android:textAppearance="@style/TextAppearance.AppCompat.Small"
+                    android:textColor="@color/black" />-->
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1.5"
+                    android:orientation="vertical"
+                    android:paddingRight="@dimen/_15sdp">
+
+                    <TextView
+                        android:id="@+id/tvTotal"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="right"
+                        android:gravity="right"
+                        android:textAppearance="@style/Base.TextAppearance.AppCompat.Small"
+                        android:textColor="@color/black"
+                        tools:text="56523" />
+                </LinearLayout>
+
+            <!--    <TextView
+                    android:id="@+id/tvTotal"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="1000 AED"
+                    android:layout_gravity="right"
+                    android:gravity="right"
+                    android:layout_weight="1.5"
+                    android:paddingRight="@dimen/_18sdp"
+                    android:textAppearance="@style/TextAppearance.AppCompat.Small"
+                    android:textColor="@color/black" />-->
+            </LinearLayout>
+
             <RelativeLayout
                 android:layout_width="match_parent"
                 android:layout_height="@dimen/_46sdp"
                 android:background="@color/colorWhite"
+                android:layout_marginTop="@dimen/_4sdp"
                 android:paddingTop="@dimen/_6sdp"
                 android:paddingBottom="@dimen/_6sdp">
 
-                <LinearLayout
+                <!--<LinearLayout
                     android:id="@+id/lytTotal"
                     android:layout_width="wrap_content"
                     android:layout_height="match_parent"
@@ -514,7 +583,7 @@
                         android:text="1000 AED"
                         android:textAppearance="@style/TextAppearance.AppCompat.Small"
                         android:textColor="@color/black" />
-                </LinearLayout>
+                </LinearLayout>-->
 
                 <LinearLayout
                     android:layout_width="wrap_content"
@@ -523,24 +592,44 @@
                     android:layout_marginEnd="@dimen/_98sdp"
                     android:orientation="horizontal">
 
+                    <LinearLayout
+                        android:visibility="gone"
+                        android:id="@+id/btnDraft"
+                        android:layout_width="@dimen/_108sdp"
+                        android:layout_height="fill_parent"
+                        android:padding="@dimen/_5sdp"
+                        android:layout_marginRight="@dimen/_4sdp"
+                        android:background="@drawable/btn_rectangle"
+                        android:gravity="center">
 
-                <LinearLayout
-                    android:visibility="gone"
-                    android:id="@+id/btnPrint"
-                    android:layout_width="@dimen/_80sdp"
-                    android:layout_height="fill_parent"
-                    android:padding="@dimen/_5sdp"
-                    android:background="@drawable/btn_rectangle"
-                    android:gravity="center">
+                        <TextView
+                            android:id="@+id/txt_draft"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Save as Draft"
+                            android:textAppearance="@style/TextAppearance.AppCompat.Subhead"
+                            android:textColor="@color/colorWhite" />
+                    </LinearLayout>
 
-                    <TextView
-                        android:id="@+id/txt_print"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Print"
-                        android:textAppearance="@style/TextAppearance.AppCompat.Subhead"
-                        android:textColor="@color/colorWhite" />
-                </LinearLayout>
+
+                    <LinearLayout
+                        android:visibility="gone"
+                        android:id="@+id/btnPrint"
+                        android:layout_width="@dimen/_80sdp"
+                        android:layout_height="fill_parent"
+                        android:padding="@dimen/_5sdp"
+                        android:layout_marginRight="@dimen/_2sdp"
+                        android:background="@drawable/btn_rectangle"
+                        android:gravity="center">
+
+                        <TextView
+                            android:id="@+id/txt_print"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Print"
+                            android:textAppearance="@style/TextAppearance.AppCompat.Subhead"
+                            android:textColor="@color/colorWhite" />
+                    </LinearLayout>
 
                     <LinearLayout
                         android:visibility="gone"

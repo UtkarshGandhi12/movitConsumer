@@ -529,6 +529,7 @@ class DataPostingFragment : Fragment() {
 
                     (holder.binding).layShareJson.setOnClickListener {
 
+                        System.out.println("pp->"+item.tr_invoice_id)
                         val jObj = getDirectInvoiceForPost(item.tr_invoice_id!!)
                         Log.d("responseBodyss", "Body: ${jObj}")
                         //renderPdf(jObj.toString())
@@ -857,7 +858,11 @@ class DataPostingFragment : Fragment() {
 
                             if (selection.equals("yes", ignoreCase = true)) {
                                 if (printer_configue == "movit") {
-                                    val printObject = PrintLog(
+                                  /*  val printObject = PrintLog(
+                                        requireContext(),
+                                        activity!!
+                                    )*/
+                                    val printObject = TanzaniaPrintLog(
                                         requireContext(),
                                         activity!!
                                     )
@@ -1140,7 +1145,7 @@ class DataPostingFragment : Fragment() {
             jObj.addProperty("route_id", mPreferenceManager!!.getString(Constants.ROUTEID))
             jObj.addProperty("load_date", mOrder.orderDate)
             /*  jObj.addProperty("trip_id", "1")*/
-            jObj.addProperty("trip_id", mPreferenceManager!!.getString(Constants.TRIPID))
+            jObj.addProperty("trip_id", mOrder.trip_id)
             jObj.addProperty("salesman_id", mPreferenceManager!!.getUserId())
             jObj.addProperty("warehouse_id", mPreferenceManager!!.getString(Constants.WAREHOUSE_ID))
             jObj.addProperty("currency", mPreferenceManager!!.getUserInfo()!!.data.currency_id)
@@ -1184,7 +1189,7 @@ class DataPostingFragment : Fragment() {
                 mPreferenceManager!!.getString(Constants.DISTRIBUTORID)
             )
             jObj.addProperty("status", "confirm")
-            jObj.addProperty("trip_id", mPreferenceManager!!.getString(Constants.TRIPID))
+            jObj.addProperty("trip_id", mOrder.trip_id)
             jObj.addProperty("sign", mOrder.signature)
 
             var jsonFile = writeJsonToFile(
@@ -1213,7 +1218,7 @@ class DataPostingFragment : Fragment() {
         try {
             jObj.addProperty("invoice_number", mOrder.orderNo)
             jObj.addProperty("route_id", mPreferenceManager!!.getString(Constants.ROUTEID))
-            jObj.addProperty("trip_id", mPreferenceManager!!.getString(Constants.TRIPID))
+            jObj.addProperty("trip_id", mOrder.trip_id)
             jObj.addProperty("salesman", mPreferenceManager!!.getUserId())
             jObj.addProperty("warehouse", mPreferenceManager!!.getString(Constants.WAREHOUSE_ID))
             jObj.addProperty("customer_name", mOrder.customerId.toString())
@@ -1283,7 +1288,7 @@ class DataPostingFragment : Fragment() {
             jObj.addProperty("salesman", mPreferenceManager!!.getUserId())
             jObj.addProperty("warehouse", mPreferenceManager!!.getString(Constants.WAREHOUSE_ID))
             jObj.addProperty("currency", mPreferenceManager!!.getUserInfo()!!.data.currency_id)
-            jObj.addProperty("trip_id", mPreferenceManager!!.getString(Constants.TRIPID))
+            jObj.addProperty("trip_id", mOrder.trip_id)
 
             jObj.add("items", jsonArray)
         } catch (e: JsonIOException) {
@@ -1313,7 +1318,7 @@ class DataPostingFragment : Fragment() {
             jObj.addProperty("salesman_id", mPreferenceManager!!.getUserId())
             jObj.addProperty("warehouse_id", mPreferenceManager!!.getString(Constants.WAREHOUSE_ID))
             jObj.addProperty("route_id", mPreferenceManager!!.getString(Constants.ROUTEID))
-            jObj.addProperty("trip_id", mPreferenceManager!!.getString(Constants.TRIPID))
+            jObj.addProperty("trip_id", mOrder.trip_id)
 
             jObj.add("Invoice", jsonArray)
         } catch (e: JsonIOException) {
@@ -1334,7 +1339,7 @@ class DataPostingFragment : Fragment() {
         try {
             jObj.addProperty("order_number", mOrder.orderNo)
             jObj.addProperty("route_id", mPreferenceManager!!.getString(Constants.ROUTEID))
-            jObj.addProperty("trip_id", mPreferenceManager!!.getString(Constants.TRIPID))
+            jObj.addProperty("trip_id", mOrder.trip_id)
             jObj.addProperty("salesman_id", mPreferenceManager!!.getUserId())
             jObj.addProperty("order_date", mOrder.orderDate)
             jObj.addProperty("route_delivery_date", mOrder.deliveryDate)
@@ -1381,7 +1386,7 @@ class DataPostingFragment : Fragment() {
 
             jObj.addProperty("return_number", mOrder.orderNo)
             jObj.addProperty("route_id", mPreferenceManager!!.getString(Constants.ROUTEID))
-            jObj.addProperty("trip_id", mPreferenceManager!!.getString(Constants.TRIPID))
+            jObj.addProperty("trip_id", mOrder.trip_id)
             jObj.addProperty("salesman", mPreferenceManager!!.getUserId())
             jObj.addProperty("order_date", mOrder.orderDate)
             jObj.addProperty("warehouse", mPreferenceManager!!.getString(Constants.WAREHOUSE_ID))
@@ -1425,7 +1430,7 @@ class DataPostingFragment : Fragment() {
         try {
             jObj.addProperty("collection_number", mOrder.collectionNo)
             jObj.addProperty("route_id", mPreferenceManager!!.getString(Constants.ROUTEID))
-            jObj.addProperty("trip_id", mPreferenceManager!!.getString(Constants.TRIPID))
+            jObj.addProperty("trip_id",mOrder.tripId)
             jObj.addProperty("salesman_id", mPreferenceManager!!.getUserId())
             jObj.addProperty("salesman", mPreferenceManager!!.getUserId())
             jObj.addProperty("warehouse_id", mPreferenceManager!!.getString(Constants.WAREHOUSE_ID))
@@ -1477,12 +1482,12 @@ class DataPostingFragment : Fragment() {
 
         val jObj = JsonObject()
 
-        val jsonArray = db!!.getPostInvoiceItem(mOrder.orderNo!!)
+        val jsonArray = db!!.getPostInvoiceItem(trOrderId)
 
         try {
             jObj.addProperty("invoice_number", mOrder.orderNo)
             jObj.addProperty("route_id", mPreferenceManager!!.getString(Constants.ROUTEID))
-            jObj.addProperty("trip_id", mPreferenceManager!!.getString(Constants.TRIPID))
+            jObj.addProperty("trip_id", mOrder.trip_id)
             jObj.addProperty("salesman", mPreferenceManager!!.getUserId())
             jObj.addProperty("warehouse", mPreferenceManager!!.getString(Constants.WAREHOUSE_ID))
             jObj.addProperty("customer_name", mOrder.customerId.toString())
@@ -1550,7 +1555,7 @@ class DataPostingFragment : Fragment() {
             jObj.addProperty("unload_code", mOrder.orderNo)
             jObj.addProperty("unload_sing", mOrder.signature)
             jObj.addProperty("route_id", mPreferenceManager!!.getString(Constants.ROUTEID))
-            jObj.addProperty("trip_id", mPreferenceManager!!.getString(Constants.TRIPID))
+            jObj.addProperty("trip_id", mOrder.trip_id)
             jObj.addProperty("salesman_id", mPreferenceManager!!.getUserId())
             jObj.addProperty("warehouse_id", mPreferenceManager!!.getString(Constants.WAREHOUSE_ID))
             jObj.add("items", jsonItemArray)
@@ -1602,7 +1607,7 @@ class DataPostingFragment : Fragment() {
             jObj.addProperty("expense_no", mOrder.expenseNo)
             jObj.addProperty("salesman_name", mPreferenceManager!!.getUserId())
             jObj.addProperty("expense_type", mOrder.expenseTypeId)
-            jObj.addProperty("trip_id", mPreferenceManager!!.getString(Constants.TRIPID))
+            jObj.addProperty("trip_id", mOrder.tripId)
             jObj.addProperty("expense_date", mOrder.date)
             jObj.addProperty("expense_amount", mOrder.amount)
             jObj.addProperty("route_id", mPreferenceManager!!.getString(Constants.ROUTEID))
@@ -1754,7 +1759,7 @@ class DataPostingFragment : Fragment() {
 
         try {
             jObj = db!!.getPostCashDepositSync(trOrderId)
-            jObj.addProperty("trip_id", mPreferenceManager!!.getString(Constants.TRIPID))
+          //  jObj.addProperty("trip_id", mPreferenceManager!!.getString(Constants.TRIPID))
             jObj.addProperty("route_id", mPreferenceManager!!.getString(Constants.ROUTEID))
             jObj.addProperty("region_id", mPreferenceManager!!.getString(Constants.REGIONID))
             jObj.addProperty(

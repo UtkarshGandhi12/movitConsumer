@@ -86,6 +86,8 @@ class SalesDraftActivity : BaseActivity(), OnItemClickListener {
             for (alldraft in allDraftItem) {
                 if (item.itemId.toString() == alldraft.itemId.toString()) {
                     Log.d("Price", alldraft.itemPrice ?: "0")
+                    Log.d("itemUOMUPC", alldraft.itemUOMUPC ?: "0")
+
 
                     val uomData = UomData(
                         item.itemId.toString(),
@@ -157,6 +159,7 @@ class SalesDraftActivity : BaseActivity(), OnItemClickListener {
 
         binding.btnProceed.setOnClickListener {
 
+
             orderItemList!!.clear()
 
             for (i in allItemList!!) {
@@ -167,19 +170,71 @@ class SalesDraftActivity : BaseActivity(), OnItemClickListener {
                 }
             }
 
-            if (orderItemList!!.isNotEmpty()) {
-                startActivity(Intent(this, OrderConfirmActivity::class.java).apply {
-                    this.putExtra("orderItemList", Gson().toJson(orderItemList))
-                    this.putExtra("Type", "Sale")
-                    this.putExtra("customerCode", customerCode)
-                    this.putExtra("orderNo", mInvoiceNo)
-                    this.putExtra("invoiceType", "Draft")
-                })
-            } else {
-                Toast.makeText(this, "Please Add Item!", Toast.LENGTH_SHORT).show()
+
+var flag=0
+            for (order_in in orderItemList) {
+                var uomLowerQty = "0"
+                for (qty in order_in.itemSelectUOM) {
+
+                    if (qty.uomId == db!!.getItemLowerUOM(qty!!.itemId.toString())) {
+                        uomLowerQty = qty.uomQty.toString()
+                    } else {
+                        var mUPC =
+                            db!!.getItemUOMUPC(qty.itemId.toString(), qty.uomId.toString())
+
+                        uomLowerQty =
+                            Utils.getUOMLowerQty(mUPC, qty.uomQty.toString())
+                    }
+                    var existLowerQty = getExistUOMQTY()
+                    var totalUOMQty = uomLowerQty.toDouble() + existLowerQty
+                    var mAvailableQty = db!!.getItemVanQty(qty!!.itemId.toString(), "Remaining")
+
+
+                    if (uomLowerQty.toDouble() > mAvailableQty.toDouble()) {
+                        flag=1
+
+                    }
+                }
+            }
+
+            if (flag==1){
+                Toast.makeText(
+                    this,
+                    "Some item inventory not in stock!",
+                    Toast.LENGTH_SHORT
+                )
+                    .show()
+            }else {
+                if (orderItemList!!.isNotEmpty()) {
+                    startActivity(Intent(this, OrderConfirmActivity::class.java).apply {
+                        this.putExtra("orderItemList", Gson().toJson(orderItemList))
+                        this.putExtra("Type", "Sale")
+                        this.putExtra("customerCode", customerCode)
+                        this.putExtra("orderNo", mInvoiceNo)
+                        this.putExtra("invoiceType", "Draft")
+                    })
+                } else {
+                    Toast.makeText(this, "Please Add Item!", Toast.LENGTH_SHORT).show()
+                }
+            }
+
+        }
+
+    }
+
+    private fun getExistUOMQTY(): Double {
+
+        var totalQty = 0.0
+        for (order_in in orderItemList) {
+            for (mUOM in order_in.itemSelectUOM) {
+                var mUPC =
+                    db!!.getItemUOMUPC(mUOM.itemId.toString(), mUOM.uomId.toString())
+
+                totalQty += Utils.getUOMLowerQty(mUPC, mUOM.uomQty).toDouble()
             }
         }
 
+        return totalQty
     }
 
     fun setBrandData() {

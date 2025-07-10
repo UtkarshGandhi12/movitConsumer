@@ -26,6 +26,10 @@ import com.elitesoft.salessystem.utils.FileCompressor
 import com.elitesoft.salessystem.utils.Utils
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.gson.Gson
+import com.google.mlkit.vision.barcode.common.Barcode
+import com.google.mlkit.vision.codescanner.GmsBarcodeScanner
+import com.google.mlkit.vision.codescanner.GmsBarcodeScannerOptions
+import com.google.mlkit.vision.codescanner.GmsBarcodeScanning
 import com.karumi.dexter.Dexter
 import com.karumi.dexter.MultiplePermissionsReport
 import com.karumi.dexter.PermissionToken
@@ -87,6 +91,7 @@ class EditEdsCustomerActivity : BaseActivity() {
     var arrSubCategoryData: ArrayList<SubCategoryData.Data> = ArrayList()
     var arrSubCategory = arrayOfNulls<String>(0)
     var mSubCategoryId = ""
+    private lateinit var scanner: GmsBarcodeScanner
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -232,6 +237,16 @@ class EditEdsCustomerActivity : BaseActivity() {
 
 
         System.out.println("name-->"+customerObj!!.outlet_manager_name!!.toString())
+
+        val options = GmsBarcodeScannerOptions.Builder()
+            .setBarcodeFormats(Barcode.FORMAT_QR_CODE)
+            .build()
+
+        scanner = GmsBarcodeScanning.getClient(this, options)
+
+        binding.txtScanCode.setOnClickListener {
+            startScanning()
+        }
 
         binding.lytImg1.setOnClickListener {
             isImage1 = true
@@ -972,6 +987,23 @@ class EditEdsCustomerActivity : BaseActivity() {
         val uri = Uri.fromParts("package", packageName, null)
         intent.data = uri
         startActivityForResult(intent, 101)
+    }
+
+    private fun startScanning() {
+        scanner.startScan()
+            .addOnSuccessListener { barcode ->
+                val rawValue = barcode.rawValue
+                binding.edtEdsCustCode.setText(rawValue.toString())
+                binding.edtEdsCustCode.isFocusable=false
+                binding.edtEdsCustCode.isClickable=false
+
+            }
+            .addOnCanceledListener {
+                Toast.makeText(this, "Scanning canceled", Toast.LENGTH_SHORT).show()
+            }
+            .addOnFailureListener { e ->
+                Toast.makeText(this, "Scanning failed: ${e.message}", Toast.LENGTH_SHORT).show()
+            }
     }
 
 

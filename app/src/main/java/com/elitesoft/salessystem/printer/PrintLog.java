@@ -611,6 +611,11 @@ public class PrintLog {
                         System.out.println("collection--> " + jsnData.toString());
                     }
 
+                    if (request.equals(MyApplication.CREDIT_REQUEST)) {
+                        parseCreditResponse(jsnData, address);
+                        System.out.println("Credit--> " + jsnData.toString());
+                    }
+
                     if (request.equals(MyApplication.EXPENSE_REQUEST)) {
                         parseSalesExpenseResponse(jsnData, address);
                         System.out.println("Expense--> " + jsnData.toString());
@@ -672,6 +677,11 @@ public class PrintLog {
 
                     if (request.equals(MyApplication.COLLECTION_REQUEST)) {
                         parseCollectionResponse(jsnData, address);
+                    }
+
+                    if (request.equals(MyApplication.CREDIT_REQUEST)) {
+                        parseCreditResponse(jsnData, address);
+                        System.out.println("Credit--> " + jsnData.toString());
                     }
 
                     if (request.equals(MyApplication.EXPENSE_REQUEST)) {
@@ -1606,6 +1616,103 @@ public class PrintLog {
         }
     }
 
+    //Credit Recipt Print
+    void parseCreditResponse(JSONObject object, String args) {
+
+        try {
+
+            int i = 1;
+            myPrinter.initPrinter();
+            myPrinter.setLeftMargin(4);
+            myPrinter.setFont(0, 0, 0, 0, 0);
+            myPrinter.setPrinter(PrinterConstants.Command.ALIGN, PrinterConstants.Command.ALIGN_LEFT);
+
+            //   {"ROUTE":"WA1","OrderDate":"15-Jun-2024","TIME":"10:41","SALESMAN":"VAN SALE","DOCUMENT NO":"SMC3350021","COMPANY":"XYZ Sales Enterprises","C_ADDRESS":"Nankonge Kajansi","C_TIN":"10045454345","C_EMAIL":"info@xyzsales.com","CUSTOMER":"A AND B SHOPERS ","ADDRESS":"Kampala","PHONE":"775872694","HEADERS":["Invoice#","Invoice Date","Due Amount","Amount Paid"],"totalPaidAmt":"829.83","data":[["SMC3350021","15-Jun-2024","829.83","829.83"]]}
+
+            //Print Header
+            printInvoiceHeaderNewTime(myPrinter, "Collection", object.getString("DOCUMENT NO"), object.getString("OrderDate"),
+                    object.getString("TIME"));
+
+            StringBuffer sb;
+
+            myPrinter.setPrinter(PrinterConstants.Command.PRINT_AND_WAKE_PAPER_BY_LINE, i++);
+            myPrinter.setFont(0, 1, 0, 0, 0);
+            myPrinter.setPrinter(PrinterConstants.Command.ALIGN, PrinterConstants.Command.ALIGN_CENTER);
+            sb = new StringBuffer();
+            sb.append("CREDIT RECEIPT");
+            // sb.append(customerType);
+
+            myPrinter.printText(sb.toString());
+            myPrinter.setPrinter(PrinterConstants.Command.PRINT_AND_WAKE_PAPER_BY_LINE, i++);
+            myPrinter.setFont(0, 0, 0, 0, 0);
+
+            myPrinter.setPrinter(PrinterConstants.Command.ALIGN, PrinterConstants.Command.ALIGN_LEFT);
+            sb = new StringBuffer();
+            sb.append(object.getString("COMPANY") + "\nAddress: " + object.getString("C_ADDRESS") + "\nTIN Number: " + object.getString("C_TIN") + "\nEmail:" + object.getString("C_EMAIL") + "\n\n");
+
+            sb.append("Customer:" + object.getString("CUSTOMER") + "\n" +
+                    object.getString("ADDRESS") + "\n" + "Phone No:" + object.getString("PHONE") + "\n"
+                    + "\n");
+
+            sb.append("Salesman Name:" + object.getString("SALESMAN") + "\n" + "Salesman No:" + object.getString("SALESMANNo") + "\n"
+                    + "Route:" + object.getString("ROUTE") + "\nContact No:" + object.getString("SALESMAN_CON") + "\n\n");
+
+
+            myPrinter.printText(sb.toString());
+
+            String mAddress = object.getString("C_ADDRESS");
+            String mTin = "Tin No: " + object.getString("C_TIN");
+
+
+
+            sb = new StringBuffer();
+            sb.append("===============================================\n");
+            myPrinter.printText(sb.toString());
+
+            JSONArray jData = object.getJSONArray(JsonRpcUtil.PARAM_DATA);
+            printTableCreditNew(myPrinter, jData); // Print Data in Table Body
+
+            sb = new StringBuffer();
+            sb.append("-----------------------------------------------\n");
+            myPrinter.printText(sb.toString());
+
+            myPrinter.setFont(0, 0, 0, 1, 0);
+            sb = new StringBuffer();
+            sb.append("Total Credit Amount:" + object.getString("totalPaidAmt") + "\n");
+            myPrinter.printText(sb.toString());
+
+
+            sb = new StringBuffer();
+            sb.append("===============================================\n");
+            myPrinter.printText(sb.toString());
+
+            myPrinter.setFont(0, 0, 0, 0, 0);
+
+
+            myPrinter.setFont(0, 0, 0, 0, 0);
+            myPrinter.setPrinter(PrinterConstants.Command.ALIGN, PrinterConstants.Command.ALIGN_LEFT);
+            sb = new StringBuffer();
+            sb.append("-----------------              ---------------\n");
+            sb.append("Salesman Signature            Depot Signature\n");
+            myPrinter.printText(sb.toString());
+
+
+            myPrinter.setPrinter(PrinterConstants.Command.PRINT_AND_WAKE_PAPER_BY_LINE, i++);
+
+            if (context instanceof OrderConfirmActivity) {
+                ((OrderConfirmActivity) context).callbackFunction();
+            }
+
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            if (context instanceof OrderConfirmActivity) {
+                ((OrderConfirmActivity) context).callbackFunction();
+            }
+
+        }
+    }
+
     void parseDirectCollectionResponse(JSONObject object, String args) {
 
         try {
@@ -2094,7 +2201,7 @@ public class PrintLog {
     }
 
     //Invoice Summary Print
-    void parseSalesInvoiceResponse(JSONObject object, String args) {
+    void parseSalesInvoiceResponse1(JSONObject object, String args) {
         System.out.println("Sals--> " + object.toString());
         try {
 
@@ -2351,6 +2458,223 @@ public class PrintLog {
         }
     }
 
+    //Invoice Summary Print
+    void parseSalesInvoiceResponse(JSONObject object, String args) {
+        System.out.println("Sals--> " + object.toString());
+        try {
+
+            int i = 1;
+            myPrinter.initPrinter();
+            myPrinter.setLeftMargin(4);
+            myPrinter.setFont(0, 0, 0, 0, 0);
+            myPrinter.setPrinter(PrinterConstants.Command.ALIGN, PrinterConstants.Command.ALIGN_LEFT);
+
+            String mFasialInvNp = "", mVerification = "", mQRCode = "";
+            String FDNCheck = "";
+            if (object.has("FDN Number")) {
+                mFasialInvNp = object.getString("FDN Number");
+            }
+
+            if (object.has("Verification")) {
+                mVerification = object.getString("Verification");
+            }
+
+            if (object.has("QR")) {
+                mQRCode = object.getString("QR");
+            }
+
+            try {
+                if (object.has("FDNCheck")) {
+                    FDNCheck = object.getString("FDNCheck");
+                }
+            } catch (Exception e) {
+
+            }
+
+
+            //Print Header
+            printInvoiceHeaderNewTime(myPrinter, "Invoice", object.getString("DOCUMENT NO"), object.getString("OrderDate"),
+                    object.getString("TIME"));
+
+            StringBuffer sb;
+//            String customerType = "Cash Sale";
+//            if (object.getString("customertype").equals("1")) {
+//                customerType = "(Cash Sale)";
+//            } else if (object.getString("customertype").equals("2")) {
+//                customerType = "(Credit Sale)";
+//            } else if (object.getString("customertype").equals("3")) {
+//                customerType = "(Credit Sale)";
+//            }
+
+            myPrinter.setPrinter(PrinterConstants.Command.PRINT_AND_WAKE_PAPER_BY_LINE, i++);
+            myPrinter.setFont(0, 1, 0, 0, 0);
+            myPrinter.setPrinter(PrinterConstants.Command.ALIGN, PrinterConstants.Command.ALIGN_CENTER);
+            sb = new StringBuffer();
+            sb.append("Tax Invoice");
+
+            myPrinter.printText(sb.toString());
+            myPrinter.setPrinter(PrinterConstants.Command.PRINT_AND_WAKE_PAPER_BY_LINE, i++);
+            myPrinter.setFont(0, 0, 0, 0, 0);
+
+            myPrinter.setPrinter(PrinterConstants.Command.ALIGN, PrinterConstants.Command.ALIGN_LEFT);
+            sb = new StringBuffer();
+         /*   sb.append(object.getString("COMPANY") + "\nAddress: " + object.getString("C_ADDRESS") + "\nEmail:" + object.getString("C_EMAIL") + "\n");
+
+            sb.append("Salesman Name:" + object.getString("SALESMAN") + "\n" + "Salesman No:" + object.getString("SALESMANNo") + "\n"
+                    + "Route:" + object.getString("ROUTE") + "\n\n");*/
+
+            sb.append(object.getString("COMPANY") + "\nAddress: " + object.getString("C_ADDRESS") + "\nTIN Number: " + object.getString("C_TIN") + "\nEmail:" + object.getString("C_EMAIL") + "\n\n");
+
+
+            sb.append("Customer:" + object.getString("CUSTOMER") + "\n" +
+                    object.getString("ADDRESS") + "\n" + "Phone No:" + object.getString("PHONE") + "\n"
+                    + "\n");
+
+            sb.append("Salesman Name:" + object.getString("SALESMAN") + "\n" + "Salesman No:" + object.getString("SALESMANNo") + "\n"
+                    + "Route:" + object.getString("ROUTE") + "\nContact No:" + object.getString("SALESMAN_CON") + "\n\n");
+
+
+//            sb.append("Issued to: " + object.getString("CUSTOMERID") + "              Sold By: " + Settings.getString(App.SALESMANINO) + " - "
+//                    + Settings.getString(App.SALESMANNAME) + "\n");
+            //sb.append(object.getString("CUSTOMER") + "\n");
+            myPrinter.printText(sb.toString());
+
+            //  String mAddress = object.getString("C_ADDRESS");
+            // String mTin = "Tin No: " + object.getString("C_TIN");
+            String mFiscal = "", mCode = "";
+            String presaler = "PreSaler Name: " + object.getString("SALESMAN") + "\n" + "Salesman No:" + object.getString("SALESMANNo") + "\n"
+                    + "Route:" + object.getString("ROUTE");
+
+
+            mFiscal = mFasialInvNp;
+            mCode = mVerification;
+
+           /* String column = "" + ";" + mTin;
+            Table table = null;
+            table = new Table(column, ";", new int[]{30, 36});
+            table.setColumnAlignRight(false);
+            myPrinter.printTable(table);*/
+
+            try {
+                if (object.getString("FDNCheck").equals("1")) {
+                    System.out.println("pp--> " + object.getString("FDNCheck"));
+                    String column = "" + ";" + "Fiscal No: " + mFiscal;
+                    Table table = null;
+                    table = new Table(column, ";", new int[]{14, 36});
+                    table.setColumnAlignRight(false);
+                    myPrinter.printTable(table);
+
+                    column = "" + ";" + "V.Code: " + mCode;
+                    table = new Table(column, ";", new int[]{14, 36});
+                    table.setColumnAlignRight(false);
+                    myPrinter.printTable(table);
+                }
+            } catch (Exception e) {
+
+            }
+
+
+            sb = new StringBuffer();
+            sb.append("===============================================\n");
+            myPrinter.printText(sb.toString());
+
+            JSONArray jData = object.getJSONArray(JsonRpcUtil.PARAM_DATA);
+            printTableInvoiceNew(myPrinter, jData); // Print Data in Table Body
+
+            sb = new StringBuffer();
+            sb.append("-----------------------------------------------\n");
+            myPrinter.printText(sb.toString());
+
+
+            String columnfinal = "";
+            Table table1 = null;
+            String mTotal = object.getString("totalAmount");
+            String mDiscount = object.getString("totalDiscount");
+            String vat = object.getString("totalVat");
+            String total_invoice = object.getString("totalGross");
+            String mTotal_inc_vat = object.getString("totalAmountIncVat");
+
+            myPrinter.setFont(0, 0, 0, 1, 0);
+
+            table1 = new Table(columnfinal, ";", new int[]{24, 36});
+            table1.setColumnAlignRight(false);
+            myPrinter.printTable(table1);
+
+
+            columnfinal = "" + ";" + "Total (Vat Incl): " + mTotal_inc_vat;
+            /*  table1 = new Table(columnfinal, ";", new int[]{30, 36});*/
+            table1 = new Table(columnfinal, ";", new int[]{20, 36});
+            table1.setColumnAlignRight(false);
+            myPrinter.printTable(table1);
+
+            columnfinal = "" + ";" + "Sub Total: " + mTotal;
+            /*  table1 = new Table(columnfinal, ";", new int[]{30, 36});*/
+            table1 = new Table(columnfinal, ";", new int[]{24, 36});
+            table1.setColumnAlignRight(false);
+            myPrinter.printTable(table1);
+
+            columnfinal = "" + ";" + "Discount: " + mDiscount;
+            table1 = new Table(columnfinal, ";", new int[]{24, 36});
+            table1.setColumnAlignRight(false);
+            myPrinter.printTable(table1);
+
+            columnfinal = "" + ";" + "VAT: " + vat;
+            table1 = new Table(columnfinal, ";", new int[]{24, 36});
+            table1.setColumnAlignRight(false);
+            myPrinter.printTable(table1);
+
+            columnfinal = "" + ";" + "Total Amount: " + total_invoice;
+            table1 = new Table(columnfinal, ";", new int[]{24, 36});
+            table1.setColumnAlignRight(false);
+            myPrinter.printTable(table1);
+
+            sb = new StringBuffer();
+            sb.append("===============================================\n");
+            myPrinter.printText(sb.toString());
+
+            myPrinter.setFont(0, 0, 0, 0, 0);
+
+            //  if (isEfric.equals("1")) {
+            myPrinter.setPrinter(PrinterConstants.Command.ALIGN, PrinterConstants.Command.ALIGN_CENTER);
+            /*if (object.getString("FDNCheck").equals("1")) {
+            *//*Barcode mBarCode = new Barcode(PrinterConstants.BarcodeType.QRCODE, 150, 150, 6);
+            mBarCode.setBarcodeContent(mQRCode);
+            myPrinter.printBarCode(mBarCode);
+            myPrinter.sendBytesData(new byte[]{0x1D, 0x28, 0x6B, 0x04, 0x00, 0x31, 0x41, 0x32, 0x00}); // ASCII 13 (CR) + ASCII 10 (LF)
+*//*
+                printQRCodeESC(mQRCode);
+
+            }
+*/
+            if (object.getString("FDNCheck").equals("1")) {
+                Barcode mBarCode = new Barcode(PrinterConstants.BarcodeType.QRCODE, 150, 150, 150);
+                mBarCode.setBarcodeContent(mQRCode);
+                myPrinter.printBarCode(mBarCode);
+            }
+            //}
+
+            myPrinter.setFont(0, 0, 0, 0, 0);
+            myPrinter.setPrinter(PrinterConstants.Command.ALIGN, PrinterConstants.Command.ALIGN_CENTER);
+            myPrinter.setFont(0, 0, 0, 0, 0);
+            myPrinter.setPrinter(PrinterConstants.Command.ALIGN, PrinterConstants.Command.ALIGN_CENTER);
+            sb = new StringBuffer();
+            sb.append("This is a system generated Invoice\n" +
+                    "Thank you for purchasing Movit Products\n" +
+                    "Any Inquiry, contact us on Toll free line:\n" +
+                    "0800 203 011" + "\n\n");
+            myPrinter.printText(sb.toString());
+
+            myPrinter.setPrinter(PrinterConstants.Command.PRINT_AND_WAKE_PAPER_BY_LINE, i++);
+
+            if (context instanceof OrderConfirmActivity) {
+                ((OrderConfirmActivity) context).callback();
+            }
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
     //Delivery
     void parseDeliveryResponse(JSONObject object, String args) {
         //  System.out.println("Sals--> " + object.toString());
@@ -2569,6 +2893,47 @@ public class PrintLog {
                 tableRow.setColumnAlignRight(false);
 
                 mPrinter.printTable(tableRow);
+
+            }
+        } catch (Exception e2) {
+            e2.printStackTrace();
+        }
+    }
+
+    public static void printTableInvoiceNew(PrinterInstance mPrinter, JSONArray jData) {
+        String column = "S/N; Description;Qty;Price;|;Total Amt";
+        Table table = null;
+        // table = new Table(column, ";", new int[]{5, 28, 5, 5, 9, 17});
+        //table = new Table(column, ";", new int[]{3, 34, 7, 9, 3, 17});
+        table = new Table(column, ";", new int[]{3, 18, 6, 9, 2, 24});
+        table.setColumnAlignRight(false);
+        mPrinter.printTable(table);
+
+        StringBuffer sb = new StringBuffer();
+        sb.append("===============================================\n");
+        mPrinter.printText(sb.toString());
+
+        try {
+            for (int i = 0; i < jData.length(); i++) {
+                JSONArray jArr = jData.getJSONArray(i);
+                String srNo = String.valueOf((i + 1));
+                String name = jArr.getString(1);
+                String qty = jArr.getString(2);
+                // String UOM = jArr.getString(2);
+                String price = jArr.getString(3);
+                String Total = jArr.getString(4);
+
+//                String columnRow = "" + srNo + ";" + name + ";" + qty + ";" + UOM + ";" + price
+//                        + ";" + Total;
+                String columnRow = "" + srNo + ";" + name + ";" + qty + ";" + price
+                        + ";" + " | " + Total;
+
+                Table tableRow = null;
+                tableRow = new Table(columnRow, ";", new int[]{3, 18, 6, 9, 2, 24});
+                tableRow.setColumnAlignRight(false);
+
+                mPrinter.printTable(tableRow);
+
 
             }
         } catch (Exception e2) {
@@ -2805,11 +3170,49 @@ public class PrintLog {
         }
     }
 
+    public static void printTableCreditNew(PrinterInstance mPrinter, JSONArray jData) {
+        String column = "Invoice#;Invoice Date;Amount";
+        Table table = null;
+        // table = new Table(column, ";", new int[]{34, 5, 5, 9, 12});
+        table = new Table(column, ";", new int[]{14, 14, 13, 4});
+        table.setColumnAlignRight(false);
+        mPrinter.printTable(table);
+
+        StringBuffer sb = new StringBuffer();
+        sb.append("===============================================\n");
+        mPrinter.printText(sb.toString());
+
+        try {
+            for (int i = 0; i < jData.length(); i++) {
+                JSONArray jArr = jData.getJSONArray(i);
+
+                String invNo = jArr.getString(0);
+                String date = jArr.getString(1);
+                String paid = jArr.getString(2);
+
+
+                String columnRow = "" + invNo + ";" + date + ";" + paid;
+                Table tableRow = null;
+                tableRow = new Table(columnRow, ";", new int[]{14, 14, 13, 4});
+                // tableRow = new Table(columnRow, ";", new int[]{34, 5, 5, 9, 12});
+                tableRow.setColumnAlignRight(false);
+
+                mPrinter.printTable(tableRow);
+
+            }
+        } catch (Exception e2) {
+            e2.printStackTrace();
+        }
+    }
+
+
+
     public static void printTableCollectionNew(PrinterInstance mPrinter, JSONArray jData) {
         String column = "Invoice#;Invoice Date;Due Amount;Amount Paid";
         Table table = null;
         // table = new Table(column, ";", new int[]{34, 5, 5, 9, 12});
-        table = new Table(column, ";", new int[]{14, 14, 13, 12, 4});
+        /*table = new Table(column, ";", new int[]{10, 14, 13, 12, 10});*/
+        table = new Table(column, ";", new int[]{9, 14, 13, 12, 14});
         table.setColumnAlignRight(false);
         mPrinter.printTable(table);
 
@@ -2829,7 +3232,8 @@ public class PrintLog {
 
                 String columnRow = "" + invNo + ";" + date + ";" + due + ";" + paid;
                 Table tableRow = null;
-                tableRow = new Table(columnRow, ";", new int[]{14, 14, 13, 12, 4});
+              //  tableRow = new Table(columnRow, ";", new int[]{14, 14, 13, 12, 4});
+                tableRow = new Table(columnRow, ";", new int[]{14, 12, 13, 12, 24});
                 // tableRow = new Table(columnRow, ";", new int[]{34, 5, 5, 9, 12});
                 tableRow.setColumnAlignRight(false);
 

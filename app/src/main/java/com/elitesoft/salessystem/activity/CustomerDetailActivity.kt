@@ -1,6 +1,5 @@
 package com.elitesoft.salessystem.activity
 
-import android.app.AlertDialog
 import android.app.Dialog
 import android.content.Context
 import android.content.Intent
@@ -9,7 +8,11 @@ import android.graphics.PorterDuff
 import android.graphics.drawable.ColorDrawable
 import android.os.Bundle
 import android.util.Log
-import android.view.*
+import android.view.LayoutInflater
+import android.view.MenuItem
+import android.view.View
+import android.view.ViewGroup
+import android.view.WindowManager
 import android.widget.EditText
 import android.widget.ImageView
 import android.widget.LinearLayout
@@ -26,7 +29,11 @@ import com.elitesoft.salessystem.common.Constants
 import com.elitesoft.salessystem.common.SharedPreferenceManager
 import com.elitesoft.salessystem.databinding.ActivityCustomerDetailsBinding
 import com.elitesoft.salessystem.localdb.DatabaseHandler
-import com.elitesoft.salessystem.model.*
+import com.elitesoft.salessystem.model.CustomerData
+import com.elitesoft.salessystem.model.CustomerListNavigation
+import com.elitesoft.salessystem.model.Feed
+import com.elitesoft.salessystem.model.ItemData
+import com.elitesoft.salessystem.model.Transaction
 import com.elitesoft.salessystem.restAPI.ApiClient
 import com.elitesoft.salessystem.utils.Utils
 import com.google.android.material.bottomsheet.BottomSheetBehavior
@@ -40,7 +47,8 @@ import retrofit2.Callback
 import retrofit2.Response
 import java.text.ParseException
 import java.text.SimpleDateFormat
-import java.util.*
+import java.util.Collections
+import java.util.Date
 
 
 class CustomerDetailActivity : AppCompatActivity() {
@@ -57,8 +65,8 @@ class CustomerDetailActivity : AppCompatActivity() {
     var mPreferenceManager: SharedPreferenceManager? = null
     var arrNavigationMenu: java.util.ArrayList<CustomerListNavigation> = java.util.ArrayList()
     var outStand = 0.0
-    var customerSegment:String=""
-    var mCustCategoryId:String=""
+    var customerSegment: String = ""
+    var mCustCategoryId: String = ""
 
     companion object {
         var completedTask = 0
@@ -95,10 +103,11 @@ class CustomerDetailActivity : AppCompatActivity() {
         customerObj = db!!.getCustomerDetail(customerCode!!)
         Log.e("customer", Gson().toJson(customerObj))
         setToolBar(binding.mToolbar)
-       // setToolbarTitle(customerObj!!.customerName)
+        // setToolbarTitle(customerObj!!.customerName)
         try {
             setToolbarTitle(customerObj!!.customerName)
-        }catch (e:Exception){}
+        } catch (e: Exception) {
+        }
 
         arrNavigationMenu = db!!.getMenuCustomer()
         setTransactionData()
@@ -109,7 +118,7 @@ class CustomerDetailActivity : AppCompatActivity() {
         try {
             customerSegment = cust_degment.get(0).cust_segment!!
 
-        }catch (e:Exception){
+        } catch (e: Exception) {
 
         }
         mCustCategoryId = customerObj!!.customer_category_id
@@ -175,7 +184,7 @@ class CustomerDetailActivity : AppCompatActivity() {
                 this@CustomerDetailActivity!!,
                 avlbnlc.toFloat()
             )
-        }catch (e:Exception){
+        } catch (e: Exception) {
             e.toString()
         }
         binding.rvOperation.layoutManager =
@@ -260,9 +269,9 @@ class CustomerDetailActivity : AppCompatActivity() {
             binding.bottomSheetBehaviorId.btnSample!!.isClickable = false
             binding.bottomSheetBehaviorId.btnSample!!.isEnabled = false
 
-           /* binding.bottomSheetBehaviorId.btnCollection!!.alpha = 0.5f
+            binding.bottomSheetBehaviorId.btnCollection!!.alpha = 0.5f
             binding.bottomSheetBehaviorId.btnCollection!!.isClickable = false
-            binding.bottomSheetBehaviorId.btnCollection!!.isEnabled = false*/
+            binding.bottomSheetBehaviorId.btnCollection!!.isEnabled = false
 
             /*  binding.bottomSheetBehaviorId.btnDelivery!!.alpha = 0.5f
               binding.bottomSheetBehaviorId.btnDelivery!!.isClickable = false
@@ -290,7 +299,7 @@ class CustomerDetailActivity : AppCompatActivity() {
             if (mCustCategoryId == "" || !customerSegment.contains(mCustCategoryId)) {
                 bottomSheetBehavior!!.state = BottomSheetBehavior.STATE_COLLAPSED
                 Utils.displayAlert(this, "This Customer does not contain new pricing.")
-            }else {
+            } else {
                 startActivity(
                     Intent(applicationContext, InvoiceListActivity::class.java)
                         .putExtra("customerCoe", mCustomer.customerCode)
@@ -311,7 +320,7 @@ class CustomerDetailActivity : AppCompatActivity() {
             if (mCustCategoryId == "" || !customerSegment.contains(mCustCategoryId)) {
                 bottomSheetBehavior!!.state = BottomSheetBehavior.STATE_COLLAPSED
                 Utils.displayAlert(this, "This Customer does not contain new pricing.")
-            }else {
+            } else {
                 startActivity(
                     Intent(applicationContext, OrderListActivity::class.java)
                         .putExtra("customerCoe", mCustomer.customerCode)
@@ -339,7 +348,7 @@ class CustomerDetailActivity : AppCompatActivity() {
             if (mCustCategoryId == "" || !customerSegment.contains(mCustCategoryId)) {
                 bottomSheetBehavior!!.state = BottomSheetBehavior.STATE_COLLAPSED
                 Utils.displayAlert(this, "This Customer does not contain new pricing.")
-            }else {
+            } else {
                 startActivity(
                     Intent(applicationContext, ReturnListActivity::class.java)
                         .putExtra("customerCoe", mCustomer.customerCode)
@@ -353,7 +362,7 @@ class CustomerDetailActivity : AppCompatActivity() {
             if (mCustCategoryId == "" || !customerSegment.contains(mCustCategoryId)) {
                 bottomSheetBehavior!!.state = BottomSheetBehavior.STATE_COLLAPSED
                 Utils.displayAlert(this, "This Customer does not contain new pricing.")
-            }else {
+            } else {
                 startActivity(
                     Intent(applicationContext, ReturnAgainstInvoiceListActivity::class.java)
                         .putExtra("customerCoe", mCustomer.customerCode)
@@ -365,7 +374,7 @@ class CustomerDetailActivity : AppCompatActivity() {
             if (mCustCategoryId == "" || !customerSegment.contains(mCustCategoryId)) {
                 bottomSheetBehavior!!.state = BottomSheetBehavior.STATE_COLLAPSED
                 Utils.displayAlert(this, "This Customer does not contain new pricing.")
-            }else {
+            } else {
                 startActivity(
                     Intent(applicationContext, ExchangeListActivity::class.java)
                         .putExtra("customerCoe", mCustomer.customerCode)
@@ -380,11 +389,11 @@ class CustomerDetailActivity : AppCompatActivity() {
             )
         }
         binding.bottomSheetBehaviorId.btnupdateCustomer!!.setOnClickListener {
-          /*  startActivity(
-                Intent(applicationContext, EditCustomerActivity::class.java)
-                    .putExtra("customer_code", mCustomer!!.customerCode)
-                    .putExtra("type", "customer")
-            )*/
+            /*  startActivity(
+                  Intent(applicationContext, EditCustomerActivity::class.java)
+                      .putExtra("customer_code", mCustomer!!.customerCode)
+                      .putExtra("type", "customer")
+              )*/
             startActivity(
                 Intent(applicationContext, EditEdsCustomerActivity::class.java)
                     .putExtra("customer_code", mCustomer!!.customerCode)
@@ -452,8 +461,6 @@ class CustomerDetailActivity : AppCompatActivity() {
 
 //        bottomSheetDialog.show()
     }
-
-
 
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
@@ -781,7 +788,7 @@ class CustomerDetailActivity : AppCompatActivity() {
                     // Fail to Post
                     try {
                         db!!.updateVisitPost(jObj["id"].asString, "2", "")
-                    }catch (e:Exception){
+                    } catch (e: Exception) {
 
                     }
                     Constants.isVisitSync = false
@@ -917,6 +924,7 @@ class CustomerDetailActivity : AppCompatActivity() {
 
     var reason: String = ""
     lateinit var edt_comment: EditText
+    lateinit var lytReason: LinearLayout
 
     private fun shopReasonDialog(visitedId: String, status: String) {
         val mCustomSpaceDialog: Dialog
@@ -929,9 +937,11 @@ class CustomerDetailActivity : AppCompatActivity() {
             mCustomSpaceDialog.setCanceledOnTouchOutside(false)
             mCustomSpaceDialog.setContentView(R.layout.close_popup_view)
             var txt_cmt = mCustomSpaceDialog.findViewById(R.id.txt_name) as TextView
+            lytReason = mCustomSpaceDialog.findViewById(R.id.lytShopclose) as LinearLayout
+            lytReason.visibility=View.GONE
 
             edt_comment = mCustomSpaceDialog.findViewById(R.id.edt_comment) as EditText
-
+            edt_comment.visibility = View.VISIBLE
             txt_cmt.text = "Reason"
 
             mCustomSpaceDialog.findViewById<View>(R.id.btn_cancel).setOnClickListener {

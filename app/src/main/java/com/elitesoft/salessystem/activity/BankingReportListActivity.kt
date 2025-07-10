@@ -55,7 +55,6 @@ class BankingReportListActivity : BaseActivity() {
 
     private fun init() {
         setToolbarTitle("Banking Report")
-        setNavigationView()
 
         binding.btnRefresh.setOnClickListener {
             getBankingReport()

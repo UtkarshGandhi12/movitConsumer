@@ -1367,19 +1367,21 @@ class UnloadStockActivity : BaseActivity() {
             mPreferenceManager!!.getString(Constants.UNLOAD_FROM_LAST).toString(), "unload"
         )
 
+
+
         if (allVarianceList.size > 0) {
-            db!!.insertUnloadRequest(unloadNumber, "1", "1", allVarianceList,str_image_bit!!)
+            db!!.insertUnloadRequest(unloadNumber, "1", "1", allVarianceList,str_image_bit!!,mPreferenceManager!!.getString(Constants.TRIPID).toString())
         }
 
         if (allItemList.size > 0) {
-            db!!.insertUnloadRequest(unloadNumber, "2", "1", allItemList,str_image_bit)
+            db!!.insertUnloadRequest(unloadNumber, "2", "1", allItemList,str_image_bit,mPreferenceManager!!.getString(Constants.TRIPID).toString())
         }
 
         if (allBadItemList.size > 0) {
-            db!!.insertUnloadRequest(unloadNumber, "3", "2", allBadItemList,str_image_bit)
+            db!!.insertUnloadRequest(unloadNumber, "3", "2", allBadItemList,str_image_bit,mPreferenceManager!!.getString(Constants.TRIPID).toString())
         }
         if (allGoodItemList.size > 0) {
-            db!!.insertUnloadRequest(unloadNumber, "3", "1", allGoodItemList,str_image_bit)
+            db!!.insertUnloadRequest(unloadNumber, "3", "1", allGoodItemList,str_image_bit,mPreferenceManager!!.getString(Constants.TRIPID).toString())
         }
         try {
             if (allDamageItemListDB.size > 0) {
@@ -1406,7 +1408,7 @@ class UnloadStockActivity : BaseActivity() {
                                     }
 
                                 }*/
-                db!!.insertUnloadRequest(unloadNumber, "4", "2", allDamageItemListSend,str_image_bit)
+                db!!.insertUnloadRequest(unloadNumber, "4", "2", allDamageItemListSend,str_image_bit,mPreferenceManager!!.getString(Constants.TRIPID).toString())
             }
 
         } catch (e: Exception) {

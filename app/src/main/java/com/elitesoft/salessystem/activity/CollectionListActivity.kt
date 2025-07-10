@@ -218,7 +218,8 @@ class CollectionListActivity : BaseActivity() {
             "",
             mobile_name,
             mobile_number,
-            str_image_bit
+            str_image_bit,
+            mPreferenceManager!!.getString(Constants.TRIPID).toString()
         )
 
         var data: JSONObject? = null
@@ -285,7 +286,11 @@ class CollectionListActivity : BaseActivity() {
                 if (selection.equals("yes", ignoreCase = true)) {
 
                     if(printer_configue=="movit") {
-                        val printObject = PrintLog(
+                      /*  val printObject = PrintLog(
+                            this@CollectionListActivity,
+                            this@CollectionListActivity
+                        )*/
+                        val printObject = TanzaniaPrintLog(
                             this@CollectionListActivity,
                             this@CollectionListActivity
                         )

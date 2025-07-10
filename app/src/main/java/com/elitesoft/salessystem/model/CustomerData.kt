@@ -91,6 +91,6 @@ data class CustomerData(
         @SerializedName("outlet_manager_name")
         var outlet_manager_name: String,
         @SerializedName("status")
-        var cus_status:String
+        var cus_status:String,
     )
 }

@@ -137,4 +137,10 @@ open class EDSDashboardActivity : BaseActivity() {
         frag.commit()
     }
 
+    override fun onBackPressed() {
+        super.onBackPressed()
+        startActivity(Intent(me, EDSCustomerRouteSelection::class.java))
+        finish()
+    }
+
 }

@@ -147,6 +147,7 @@ class ExpenseAddActivity : BaseActivity() {
                     mExpense.image2 = mImag2Path
                     mExpense.image3 = mImag3Path
                     mExpense.route = expRoute
+                    mExpense.tripId = mPreferenceManager!!.getString(Constants.TRIPID)
 
                     db!!.insertExpense(mExpense)
 

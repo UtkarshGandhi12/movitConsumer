@@ -88,6 +88,12 @@ interface ApiInterface {
     fun getRouteCustomerList(@Url url: String?): Call<CustomerData>
 
     @GET
+    fun getRouteCollectionList(@Url url: String?): Call<RouteCollectionResponse>
+
+    @GET
+    fun getRouteCollectionDetails(@Url url: String?): Call<CollectionReportDetailData>
+
+    @GET
     fun getSalesmanROuteList(@Url url: String?): Call<RouteData>
 
     @GET
@@ -113,6 +119,9 @@ interface ApiInterface {
 
     @GET
     fun getReasonList(@Url url: String?): Call<ReasonData>
+
+    @GET
+    fun getShopCloseReasonList(@Url url: String?): Call<ShopCloseReasonData>
 
     @GET
     fun getLogout(@Url url: String?): Call<JsonObject>

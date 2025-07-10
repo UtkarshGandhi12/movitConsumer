@@ -256,6 +256,13 @@ open class BaseActivity : AbstractBaseActivity() {
         baseBinding.btnMap.visibility = View.GONE
     }
 
+    fun showQRButton() {
+        baseBinding.btnScanQr.visibility = View.VISIBLE
+    }
+    fun hideQRButton() {
+        baseBinding.btnScanQr.visibility = View.GONE
+    }
+
     fun showFilterButton() {
         baseBinding.btnFilter.visibility = View.VISIBLE
     }

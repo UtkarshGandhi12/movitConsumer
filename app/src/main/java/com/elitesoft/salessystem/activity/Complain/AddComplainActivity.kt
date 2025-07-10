@@ -242,6 +242,7 @@ class AddComplainActivity : BaseActivity() {
                 mPreferenceManager!!.getString(Constants.COMPLAINT_FROM_LAST).toString(),
                 "complaint"
             )
+
         var mComplaint = Complaint()
         mComplaint.complaintId = complaint_no
         mComplaint.category = categoryId

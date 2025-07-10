@@ -20,6 +20,7 @@ open class VisitedList() : Parcelable {
     var visitedOffId: String? = null
     var planId: String? = null
     var reason: String? = null
+    var reasonId: String? = null
 
     constructor(parcel: Parcel) : this() {
         customerId = parcel.readString()
@@ -38,6 +39,7 @@ open class VisitedList() : Parcelable {
         visitedOffId = parcel.readString()
         planId = parcel.readString()
         reason = parcel.readString()
+        reasonId = parcel.readString()
     }
 
     override fun writeToParcel(parcel: Parcel, flags: Int) {
@@ -57,6 +59,7 @@ open class VisitedList() : Parcelable {
         parcel.writeString(visitedOffId)
         parcel.writeString(planId)
         parcel.writeString(reason)
+        parcel.writeString(reasonId)
     }
 
     override fun describeContents(): Int {

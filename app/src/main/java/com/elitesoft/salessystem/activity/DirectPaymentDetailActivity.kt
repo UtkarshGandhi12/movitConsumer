@@ -92,8 +92,10 @@ class DirectPaymentDetailActivity : BaseActivity() {
         mCustomerType = db!!.getCustomerType(mCustomer!!.customerId.toString())
 
 
-        orderDate = intent.getStringExtra("orderDate").toString()
-        delveryDates = intent.getStringExtra("deliveryDate").toString()
+     /*   orderDate = intent.getStringExtra("orderDate").toString()*/
+        orderDate=Utils.getCurrentDate() + " " + Utils.get24CurrentTime()
+       /* delveryDates = intent.getStringExtra("deliveryDate").toString()*/
+        delveryDates=Utils.getCurrentDate() + " " + Utils.get24CurrentTime()
 
         System.out.println("Check--> " + orderDate + ", " + delveryDates)
         customerId = intent.getStringExtra("customerId").toString()
@@ -114,7 +116,9 @@ class DirectPaymentDetailActivity : BaseActivity() {
         val strObj = intent!!.getStringExtra("orderItemList")
         val listOfUomType: Type = object : TypeToken<List<ItemData.Data?>?>() {}.type
 
+        System.out.println("pp-->"+strObj)
         orderItemsList = Gson().fromJson(strObj, listOfUomType)
+
 
 
         binding.txtName.text = mCustomer!!.customerName
@@ -172,8 +176,8 @@ class DirectPaymentDetailActivity : BaseActivity() {
 
         var mOrder = Order()
         mOrder.orderNo = mInvNo
-        mOrder.orderDate = orderDate
-        mOrder.deliveryDate = orderDate
+        mOrder.orderDate = Utils.getCurrentDate() + " " + Utils.get24CurrentTime()
+        mOrder.deliveryDate = Utils.getCurrentDate() + " " + Utils.get24CurrentTime()
         mOrder.customerId = mCustomer!!.customerId.toString()
         mOrder.gross = gross
         mOrder.discount = discount
@@ -195,6 +199,8 @@ class DirectPaymentDetailActivity : BaseActivity() {
         mOrder.collectionBank = bankName
         mOrder.mobileNumber = ""
         mOrder.mobileName = ""
+        mOrder.paymentMode="Cash"
+        mOrder.trip_id=mPreferenceManager!!.getString(Constants.TRIPID)
 
         db!!.insertDirectInvoice(mOrder, orderItemsList)
 
@@ -267,7 +273,7 @@ class DirectPaymentDetailActivity : BaseActivity() {
                     )
                     printObject.execute("", jsonArray)*/
                     if (printer_configue == "movit") {
-                        val printObject = PrintLog(
+                        val printObject = TanzaniaPrintLog(
                             this@DirectPaymentDetailActivity,
                             this@DirectPaymentDetailActivity
                         )

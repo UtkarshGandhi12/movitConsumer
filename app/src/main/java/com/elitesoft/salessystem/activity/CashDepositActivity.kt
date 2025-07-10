@@ -138,7 +138,8 @@ class CashDepositActivity : BaseActivity() {
                                     banKCode,
                                     depositType,
                                     mPhotoFile!!.absolutePath,
-                                    bank_name
+                                    bank_name,
+                                    mPreferenceManager!!.getString(Constants.TRIPID).toString()
                                 )
 
 

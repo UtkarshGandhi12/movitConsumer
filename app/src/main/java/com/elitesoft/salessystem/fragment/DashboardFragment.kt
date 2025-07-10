@@ -2,6 +2,7 @@ package com.elitesoft.salessystem.fragment
 
 import android.Manifest
 import android.app.ActionBar
+import android.app.AlertDialog
 import android.app.DatePickerDialog
 import android.app.Dialog
 import android.content.Context
@@ -28,6 +29,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.elitesoft.salessystem.BuildConfig
 import com.elitesoft.salessystem.R
 import com.elitesoft.salessystem.activity.DownloadingActivity
+import com.elitesoft.salessystem.activity.MasterDiscountListActivity
 import com.elitesoft.salessystem.activity.ViewAttendanceMapActivity
 import com.elitesoft.salessystem.common.AppConstants
 import com.elitesoft.salessystem.common.Constants
@@ -39,7 +41,7 @@ import com.elitesoft.salessystem.model.Brand
 import com.elitesoft.salessystem.model.CheckVersionData
 import com.elitesoft.salessystem.model.DailySalesData
 import com.elitesoft.salessystem.model.Feed
-import com.elitesoft.salessystem.model.ReturnAgainsInvoiceData
+import com.elitesoft.salessystem.model.Item
 import com.elitesoft.salessystem.model.Transaction
 import com.elitesoft.salessystem.restAPI.ApiClient
 import com.elitesoft.salessystem.utils.Utils
@@ -58,7 +60,6 @@ import com.github.mikephil.charting.listener.OnChartValueSelectedListener
 import com.github.mikephil.charting.utils.ColorTemplate
 import com.github.mikephil.charting.utils.MPPointF
 import com.google.gson.Gson
-import com.google.gson.JsonArray
 import com.google.gson.JsonObject
 import com.mikhaellopez.circularprogressbar.CircularProgressBar
 import retrofit2.Call
@@ -69,7 +70,6 @@ import java.io.FileOutputStream
 import java.io.IOException
 import java.io.InputStream
 import java.io.OutputStream
-
 import java.text.ParseException
 import java.text.SimpleDateFormat
 import java.util.*
@@ -81,9 +81,9 @@ open class DashboardFragment : Fragment(), OnChartValueSelectedListener {
 
     private val TAG = "Van Sales"
     private val LICENSE_DIR_NAME = "license"
+
     //private val LICENSE_FILE_NAME = "efris_license.lic"
     private val LICENSE_FILE_NAME = "efris_license.lic"
-
 
 
     protected val parties = arrayOf(
@@ -96,6 +96,7 @@ open class DashboardFragment : Fragment(), OnChartValueSelectedListener {
     var brandList: ArrayList<Brand> = ArrayList()
     var totalSales = 0.0
     var mPreferenceManager: SharedPreferenceManager? = null
+    var allItemList: ArrayList<Item> = ArrayList()
 
     @RequiresApi(Build.VERSION_CODES.N)
     override fun onCreateView(
@@ -123,8 +124,30 @@ open class DashboardFragment : Fragment(), OnChartValueSelectedListener {
             getCheckVersion()
         }
 
+        allItemList = ArrayList()
+        allItemList.clear()
+        allItemList = db!!.getAllNewDiscount()
 
-        binding.btnSync.visibility=View.GONE
+        if (allItemList.isEmpty()) {
+            val alertDialogBuilder = AlertDialog.Builder(requireContext())
+            alertDialogBuilder.setTitle("Alert")
+                .setMessage("Discount data is not download please download or sync data from master data.")
+                .setCancelable(false)
+                .setPositiveButton(
+                    "Ok"
+                ) { dialog, which ->
+                    dialog.dismiss()
+                    startActivity(Intent(requireContext(), MasterDiscountListActivity::class.java))
+                }
+            // create alert dialog
+            val alertDialog = alertDialogBuilder.create()
+            // show it
+            alertDialog.show()
+            // Utils.displayAlert(requireContext(),"Discount data is not download please download from master data.")
+        }
+
+
+        binding.btnSync.visibility = View.GONE
         binding.btnSync.setOnClickListener {
             db!!.deleteCustomerItem()
             val intent = Intent(context, DownloadingActivity::class.java)
@@ -243,13 +266,13 @@ open class DashboardFragment : Fragment(), OnChartValueSelectedListener {
                 ) {
                     if (response.isSuccessful) {
                         Log.d("responseBodyss", "onResponse: ${response.body()}")
-                        if(response.isSuccessful){
+                        if (response.isSuccessful) {
                             var response = response.body()!!.data
-                            binding.txtDailySales.text=response.total_sale
-                            binding.txtDailyOrder.text=response.total_order
-                            binding.txtDailyCollection.text=response.total_collection
-                            binding.txtDailyExpense.text=response.total_expense
-                            binding.txtDailyReturn.text=response.total_return
+                            binding.txtDailySales.text = response.total_sale
+                            binding.txtDailyOrder.text = response.total_order
+                            binding.txtDailyCollection.text = response.total_collection
+                            binding.txtDailyExpense.text = response.total_expense
+                            binding.txtDailyReturn.text = response.total_return
                         }
 
                     }
@@ -261,11 +284,12 @@ open class DashboardFragment : Fragment(), OnChartValueSelectedListener {
                 override fun onFailure(call: Call<DailySalesData>, error: Throwable) {
                     // Fail to Post
                     dismisDialog()
-                    System.out.println("Error--> "+error.toString())
+                    System.out.println("Error--> " + error.toString())
 
                 }
             })
     }
+
     private var mDialog: Dialog? = null
     private fun shoProgressDialog() {
         try {
@@ -1176,7 +1200,7 @@ open class DashboardFragment : Fragment(), OnChartValueSelectedListener {
 
         Log.e("API CALL", "CheckVersion Call")
         var mWarehouse_id = mPreferenceManager!!.getString(Constants.WAREHOUSE_ID)
-        var mURL = MyApplication.VERSION_CHECK+mWarehouse_id
+        var mURL = MyApplication.VERSION_CHECK + mWarehouse_id
 
         ApiClient.getClient(requireContext()).getVersion(mURL)
             .enqueue(object : Callback<CheckVersionData> {
@@ -1201,14 +1225,15 @@ open class DashboardFragment : Fragment(), OnChartValueSelectedListener {
                                     )
                                 }
                             }
-                        }catch (e:Exception){}
+                        } catch (e: Exception) {
+                        }
                     }
 
 
                 }
 
                 override fun onFailure(call: Call<CheckVersionData>, error: Throwable) {
-                  //  Utils.logData(requireContext(), "Order Type Failed")
+                    //  Utils.logData(requireContext(), "Order Type Failed")
 
                 }
             })

@@ -20,6 +20,7 @@ open class Collection : Parcelable {
     var mobileName: String? = null
     var mobileNumber: String? = null
     var image: String? = null
+    var tripId: String? = null
 
     constructor() {}
     protected constructor(`in`: Parcel) {
@@ -39,6 +40,7 @@ open class Collection : Parcelable {
         mobileName = `in`.readString()
         mobileNumber = `in`.readString()
         image = `in`.readString()
+        tripId = `in`.readString()
 
     }
 
@@ -61,6 +63,7 @@ open class Collection : Parcelable {
         dest.writeString(collectionFrom)
         dest.writeString(invoiceDate)
         dest.writeString(image)
+        dest.writeString(tripId)
 
     }
 

@@ -98,6 +98,9 @@
         <activity android:name=".activity.PartialCollectionDetailsActivity"/>
         <activity android:name=".activity.ReturnWithFdnActivity"/>
         <activity android:name=".activity.BankingReportListActivity"/>
+        <activity android:name=".activity.EDSCustomer.EDSCustomerDetailActivity"/>
+        <activity android:name=".activity.CollectionReportListActivity"/>
+        <activity android:name=".activity.CollectionReportDetaialsActivity"/>
 
 
         <activity

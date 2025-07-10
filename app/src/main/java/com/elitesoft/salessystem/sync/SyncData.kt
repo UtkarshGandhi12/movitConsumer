@@ -9,7 +9,6 @@ import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.util.Log
-import android.widget.Toast
 import androidx.core.app.NotificationCompat
 import com.elitesoft.salessystem.common.AppConstants
 import com.elitesoft.salessystem.common.Constants
@@ -35,7 +34,6 @@ import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response
 import java.io.File
-import java.util.HashMap
 
 
 class SyncData : IntentService(TAG) {
@@ -570,6 +568,8 @@ class SyncData : IntentService(TAG) {
             jObj.addProperty("id", mComplain.visitedOffId)
             jObj.addProperty("reason", mComplain.reason)
             jObj.addProperty("trip_id", mPreferenceManager!!.getString(Constants.TRIPID))
+            jObj.addProperty("predifined_reason_id", mComplain.reasonId)
+            System.out.println("Close-->"+jObj.toString())
 
         } catch (e: JsonIOException) {
             e.printStackTrace()
@@ -607,6 +607,7 @@ class SyncData : IntentService(TAG) {
             jObj.addProperty("id", mComplain.visitedOffId)
             jObj.addProperty("reason", mComplain.reason)
             jObj.addProperty("trip_id", mPreferenceManager!!.getString(Constants.TRIPID))
+            jObj.addProperty("predifined_reason_id", mComplain.reasonId)
 
         } catch (e: JsonIOException) {
             e.printStackTrace()
@@ -647,7 +648,7 @@ class SyncData : IntentService(TAG) {
             jObj.addProperty("route_id", mPreferenceManager!!.getString(Constants.ROUTEID))
             jObj.addProperty("load_date", mOrder.orderDate)
             /*  jObj.addProperty("trip_id", "1")*/
-            jObj.addProperty("trip_id", mPreferenceManager!!.getString(Constants.TRIPID))
+            jObj.addProperty("trip_id", mOrder.trip_id)
             jObj.addProperty("salesman_id", mPreferenceManager!!.getUserId())
             jObj.addProperty("warehouse_id", mPreferenceManager!!.getString(Constants.WAREHOUSE_ID))
             jObj.addProperty("currency", mPreferenceManager!!.getUserInfo()!!.data.currency_id)
@@ -679,7 +680,7 @@ class SyncData : IntentService(TAG) {
                 mPreferenceManager!!.getString(Constants.DISTRIBUTORID)
             )
             jObj.addProperty("status", "confirm")
-            jObj.addProperty("trip_id", mPreferenceManager!!.getString(Constants.TRIPID))
+            jObj.addProperty("trip_id", mOrder.trip_id)
             jObj.addProperty("sign", mOrder.signature)
         } catch (e: JsonIOException) {
             e.printStackTrace()
@@ -698,7 +699,7 @@ class SyncData : IntentService(TAG) {
         try {
             jObj.addProperty("invoice_number", mOrder.orderNo)
             jObj.addProperty("route_id", mPreferenceManager!!.getString(Constants.ROUTEID))
-            jObj.addProperty("trip_id", mPreferenceManager!!.getString(Constants.TRIPID))
+            jObj.addProperty("trip_id", mOrder.trip_id)
             jObj.addProperty("salesman", mPreferenceManager!!.getUserId())
             jObj.addProperty("warehouse", mPreferenceManager!!.getString(Constants.WAREHOUSE_ID))
             jObj.addProperty("customer_name", mOrder.customerId.toString())
@@ -756,7 +757,7 @@ class SyncData : IntentService(TAG) {
         try {
             jObj.addProperty("invoice_number", mOrder.orderNo)
             jObj.addProperty("route_id", mPreferenceManager!!.getString(Constants.ROUTEID))
-            jObj.addProperty("trip_id", mPreferenceManager!!.getString(Constants.TRIPID))
+            jObj.addProperty("trip_id", mOrder.trip_id)
             jObj.addProperty("salesman", mPreferenceManager!!.getUserId())
             jObj.addProperty("warehouse", mPreferenceManager!!.getString(Constants.WAREHOUSE_ID))
             jObj.addProperty("customer_name", mOrder.customerId.toString())
@@ -830,7 +831,7 @@ class SyncData : IntentService(TAG) {
             jObj.addProperty("salesman", mPreferenceManager!!.getUserId())
             jObj.addProperty("warehouse", mPreferenceManager!!.getString(Constants.WAREHOUSE_ID))
             jObj.addProperty("currency", mPreferenceManager!!.getUserInfo()!!.data.currency_id)
-            jObj.addProperty("trip_id", mPreferenceManager!!.getString(Constants.TRIPID))
+            jObj.addProperty("trip_id", mOrder.trip_id)
 
             jObj.add("items", jsonArray)
         } catch (e: JsonIOException) {
@@ -861,7 +862,7 @@ class SyncData : IntentService(TAG) {
             jObj.addProperty("salesman_id", mPreferenceManager!!.getUserId())
             jObj.addProperty("warehouse_id", mPreferenceManager!!.getString(Constants.WAREHOUSE_ID))
             jObj.addProperty("route_id", mPreferenceManager!!.getString(Constants.ROUTEID))
-            jObj.addProperty("trip_id", mPreferenceManager!!.getString(Constants.TRIPID))
+            jObj.addProperty("trip_id", mOrder.trip_id)
 
             jObj.add("Invoice", jsonArray)
         } catch (e: JsonIOException) {
@@ -881,7 +882,7 @@ class SyncData : IntentService(TAG) {
         try {
             jObj.addProperty("order_number", mOrder.orderNo)
             jObj.addProperty("route_id", mPreferenceManager!!.getString(Constants.ROUTEID))
-            jObj.addProperty("trip_id", mPreferenceManager!!.getString(Constants.TRIPID))
+            jObj.addProperty("trip_id", mOrder.trip_id)
             jObj.addProperty("salesman_id", mPreferenceManager!!.getUserId())
             jObj.addProperty("order_date", mOrder.orderDate)
             jObj.addProperty("route_delivery_date", mOrder.deliveryDate)
@@ -928,7 +929,7 @@ class SyncData : IntentService(TAG) {
             jObj.addProperty("unload_code", mOrder.orderNo)
             jObj.addProperty("unload_sing", mOrder.signature)
             jObj.addProperty("route_id", mPreferenceManager!!.getString(Constants.ROUTEID))
-            jObj.addProperty("trip_id", mPreferenceManager!!.getString(Constants.TRIPID))
+            jObj.addProperty("trip_id", mOrder.trip_id)
             jObj.addProperty("salesman_id", mPreferenceManager!!.getUserId())
             jObj.addProperty("warehouse_id", mPreferenceManager!!.getString(Constants.WAREHOUSE_ID))
             jObj.add("items", jsonItemArray)
@@ -948,7 +949,7 @@ class SyncData : IntentService(TAG) {
 
         try {
             jObj = db!!.getPostCashDeposit()
-            jObj.addProperty("trip_id", mPreferenceManager!!.getString(Constants.TRIPID))
+            // jObj.addProperty("trip_id", mPreferenceManager!!.getString(Constants.TRIPID))
             jObj.addProperty("route_id", mPreferenceManager!!.getString(Constants.ROUTEID))
             jObj.addProperty("region_id", mPreferenceManager!!.getString(Constants.REGIONID))
             jObj.addProperty(
@@ -991,7 +992,7 @@ class SyncData : IntentService(TAG) {
             jObj.addProperty("expense_no", mOrder.expenseNo)
             jObj.addProperty("salesman_name", mPreferenceManager!!.getUserId())
             jObj.addProperty("expense_type", mOrder.expenseTypeId)
-            jObj.addProperty("trip_id", mPreferenceManager!!.getString(Constants.TRIPID))
+            jObj.addProperty("trip_id", mOrder.tripId)
             jObj.addProperty("expense_date", mOrder.date)
             jObj.addProperty("expense_amount", mOrder.amount)
             jObj.addProperty("route_id", mPreferenceManager!!.getString(Constants.ROUTEID))
@@ -1545,7 +1546,7 @@ class SyncData : IntentService(TAG) {
 
             jObj.addProperty("return_number", mOrder.orderNo)
             jObj.addProperty("route_id", mPreferenceManager!!.getString(Constants.ROUTEID))
-            jObj.addProperty("trip_id", mPreferenceManager!!.getString(Constants.TRIPID))
+            jObj.addProperty("trip_id", mOrder.trip_id)
             jObj.addProperty("salesman", mPreferenceManager!!.getUserId())
             jObj.addProperty("order_date", mOrder.orderDate)
             jObj.addProperty("warehouse", mPreferenceManager!!.getString(Constants.WAREHOUSE_ID))
@@ -1589,7 +1590,7 @@ class SyncData : IntentService(TAG) {
         try {
             jObj.addProperty("collection_number", mOrder.collectionNo)
             jObj.addProperty("route_id", mPreferenceManager!!.getString(Constants.ROUTEID))
-            jObj.addProperty("trip_id", mPreferenceManager!!.getString(Constants.TRIPID))
+            jObj.addProperty("trip_id", mOrder.tripId)
             jObj.addProperty("salesman_id", mPreferenceManager!!.getUserId())
             jObj.addProperty("salesman", mPreferenceManager!!.getUserId())
             jObj.addProperty("warehouse_id", mPreferenceManager!!.getString(Constants.WAREHOUSE_ID))
@@ -5265,7 +5266,7 @@ class SyncData : IntentService(TAG) {
     }
 
     private fun callPostVisitAPI(jObj: JsonObject) {
-        Log.e("Visit Body", jObj.toString())
+        Log.e("Visit Body shop", jObj.toString())
         ApiClient.getClient(this)
             .postVisit(
                 jObj

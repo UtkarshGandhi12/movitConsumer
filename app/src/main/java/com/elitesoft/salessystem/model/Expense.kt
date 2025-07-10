@@ -15,6 +15,7 @@ open class Expense : Parcelable {
     var image2: String? = null
     var image3: String? = null
     var route: String? = null
+    var tripId: String? = null
 
 
     constructor() {}
@@ -30,6 +31,7 @@ open class Expense : Parcelable {
         image2 = `in`.readString()
         image3 = `in`.readString()
         route = `in`.readString()
+        tripId = `in`.readString()
 
     }
 
@@ -49,6 +51,7 @@ open class Expense : Parcelable {
         dest.writeString(image2)
         dest.writeString(image3)
         dest.writeString(route)
+        dest.writeString(tripId)
 
     }
 

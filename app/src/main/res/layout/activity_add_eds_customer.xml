@@ -492,20 +492,33 @@
                         android:layout_height="@dimen/_30sdp"
                         android:layout_marginTop="@dimen/_6sdp"
                         android:background="@drawable/input_box_white"
-                        android:orientation="vertical">
+                        android:orientation="horizontal">
 
                         <EditText
                             android:id="@+id/edtEdsCustCode"
-                            android:layout_width="match_parent"
+                            android:layout_width="wrap_content"
                             android:layout_height="match_parent"
                             android:background="@android:color/transparent"
                             android:gravity="center_vertical"
                             android:hint="EDS Customer Code"
+                            android:layout_weight="1"
                             android:inputType="text"
                             android:paddingLeft="@dimen/_8sdp"
                             android:paddingRight="@dimen/_8sdp"
                             android:singleLine="true"
                             android:textColor="@color/black"
+                            android:textSize="@dimen/_12sdp" />
+
+                        <TextView
+                            android:id="@+id/txtScanCode"
+                            android:layout_width="wrap_content"
+                            android:layout_height="match_parent"
+                            android:background="@android:color/transparent"
+                            android:gravity="center_vertical"
+                            android:text="Scan Code"
+                            android:layout_marginRight="@dimen/_5sdp"
+                            android:layout_marginLeft="@dimen/_4sdp"
+                            android:textColor="@color/colorBlueVari"
                             android:textSize="@dimen/_12sdp" />
                     </LinearLayout>
 

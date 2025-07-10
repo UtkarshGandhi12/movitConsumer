@@ -67,6 +67,7 @@ import com.elitesoft.salessystem.model.RouteListData
 import com.elitesoft.salessystem.model.SalesGraphDailyData
 import com.elitesoft.salessystem.model.SalesGraphData
 import com.elitesoft.salessystem.model.SalesGraphMonthData
+import com.elitesoft.salessystem.model.ShopCloseReasonData
 import com.elitesoft.salessystem.model.SubCategoryData
 import com.elitesoft.salessystem.model.Survey
 import com.elitesoft.salessystem.model.SurveyData
@@ -147,6 +148,9 @@ class DatabaseHandler(var context: Context) :
 
         private val TABLE_RETURN_AGAINST_INVOICE_HEADER = "return_against_invoice_header"
         private val TABLE_RETURN_AGAINST_INVOICE_ITEM = "return_against_invoice_item"
+
+        private val TABLE_SHOP_CLOSE_REASON = "shop_close_reason"
+
 
         private val TABLE_BANKING_REPORT = "banking_report"
 
@@ -468,11 +472,14 @@ class DatabaseHandler(var context: Context) :
         private val KEY_RETURN_INVOICE_TYPE = "minvoicereturn_type"
         private val KEY_IS_EXCHANGE = "mIsExchange"
         private val KEY_INVOICE_DRAFT = "invoice_no_draft"
+        private val KEY_PAYMENT_MODE = "payment_mode_invoice"
+        private val KEY_TRIP_ID="trip_id"
 
         private val KEY_RETURN_TYPE = "return_type"
         private val KEY_REASON_ID = "reason_id"
         private val KEY_RETURN_TYPE_ID = "return_type_id"
         private val KEY_REASON_NANE = "reason_name"
+        private val KEY_REASON_CODE = "reason_code"
 
         private val KEY_EXPENSE_CODE = "expence_code"
         private val KEY_EXPENSE_ID = "expense_id"
@@ -658,6 +665,11 @@ class DatabaseHandler(var context: Context) :
                 + KEY_REASON_NANE + " TEXT," + KEY_RETURN_TYPE_ID + " TEXT,"
                 + KEY_RETURN_TYPE + " TEXT" + ")")
 
+        val CREATE_SHOP_CLOSE_REASON_TABLE = ("CREATE TABLE IF NOT EXISTS " + TABLE_SHOP_CLOSE_REASON + "("
+                + KEY_ID + " INTEGER PRIMARY KEY," + KEY_REASON_ID + " TEXT,"
+                + KEY_REASON_NANE + " TEXT," + KEY_STATUS + " TEXT,"
+                + KEY_REASON_CODE + " TEXT" + ")")
+
 
         val CREATE_GRAPH_HEADER_TABLE = ("CREATE TABLE IF NOT EXISTS " + TABLE_GRAPH_HEADER + "("
                 + KEY_ID + " INTEGER PRIMARY KEY," + KEY_GROSS_SALES + " TEXT,"
@@ -703,6 +715,7 @@ class DatabaseHandler(var context: Context) :
                 + KEY_EXPENSE_TYPE + " TEXT," + KEY_EXPENSE_TYPE_ID + " TEXT," + KEY_DATE + " TEXT,"
                 + KEY_EXPENSE_AMOUNT + " TEXT," + KEY_COMMENT + " TEXT," + KEY_CURRENCY + " TEXT," + KEY_IMAGE1 + " TEXT,"
                 + KEY_IMAGE2 + " TEXT," + KEY_IMAGE3 + " TEXT," + KEY_ROUTE_ID + " TEXT,"
+                + KEY_TRIP_ID + " TEXT,"
                 + DATA_MARK_POST + " TEXT" + ")")
 
         val CREATE_COMPETITOR_TABLE = ("CREATE TABLE IF NOT EXISTS " + TABLE_COMPETITOR + "("
@@ -728,6 +741,7 @@ class DatabaseHandler(var context: Context) :
                     + KEY_ADDRESS + " TEXT," + KEY_BRANCH + " TEXT," + KEY_BANK + " TEXT,"
                     + KEY_DEPOSIT_TYPE + " TEXT," + KEY_LATITUDE + " TEXT," + KEY_LONGITUDE + " TEXT,"
                     + KEY_IMAGES + " TEXT," + KEY_STATUS + " TEXT," + KEY_BANK_NAME + " TEXT,"
+                    + KEY_TRIP_ID + " TEXT,"
                     + DATA_MARK_POST + " TEXT" + ")")
 
         val CREATE_CUSTOMER_TABLE = ("CREATE TABLE IF NOT EXISTS " + TABLE_CUSTOMER + "("
@@ -822,6 +836,7 @@ class DatabaseHandler(var context: Context) :
                     + KEY_ID + " INTEGER PRIMARY KEY," + KEY_LOAD_NO + " TEXT," + KEY_LOAD_ID + " TEXT,"
                     + KEY_DATE + " TEXT," + ORDER_AMOUNT + " TEXT," + KEY_IS_POSTED + " TEXT,"
                     + KEY_STATUS + " TEXT," + KEY_SIGN + " TEXT,"
+                    + KEY_TRIP_ID + " TEXT,"
                     + DATA_MARK_POST + " TEXT" + ")")
 
         val CREATE_LOAD_REQUEST_ITEM_TABLE =
@@ -840,6 +855,8 @@ class DatabaseHandler(var context: Context) :
                     + KEY_IS_EXCHANGE + " TEXT,"
                     + KEY_IS_POSTED + " TEXT,"
                     + KEY_INVOICE_DRAFT + " TEXT,"
+                    + KEY_PAYMENT_MODE + " TEXT,"
+                    + KEY_TRIP_ID + " TEXT,"
                     + DATA_MARK_POST + " TEXT" + ")")
 
         val CREATE_INVOICE_DIRECT_HEADER_TABLE =
@@ -853,6 +870,8 @@ class DatabaseHandler(var context: Context) :
                     + KEY_CHEQUE_NO + " TEXT," + KEY_CHEQUE_DATE + " TEXT," + KEY_BANK + " TEXT,"
                     + KEY_MOBILE_NUMBER + " TEXT," + KEY_MOBILE_NAME + " TEXT," + KEY_IS_EXCHANGE + " TEXT,"
                     + KEY_IS_POSTED + " TEXT,"
+                    + KEY_PAYMENT_MODE+ " TEXT,"
+                    + KEY_TRIP_ID + " TEXT,"
                     + DATA_MARK_POST + " TEXT" + ")")
 
         val CREATE_INVOICE_HEADERDRAFT_TABLE =
@@ -872,6 +891,7 @@ class DatabaseHandler(var context: Context) :
                     + KEY_ID + " INTEGER PRIMARY KEY," + KEY_INVOICE_NO + " TEXT,"
                     + KEY_DATE + " TEXT," + KEY_CUSTOMER_ID + " TEXT,"
                     + KEY_REMARK + " TEXT," + KEY_IS_POSTED + " TEXT,"
+                    + KEY_TRIP_ID + " TEXT,"
                     + DATA_MARK_POST + " TEXT" + ")")
 
 
@@ -886,7 +906,9 @@ class DatabaseHandler(var context: Context) :
                     + KEY_ID + " INTEGER PRIMARY KEY," + KEY_EXCHANGE_NO + " TEXT," + KEY_INVOICE_NO + " TEXT,"
                     + KEY_ORDER_NO + " TEXT," + KEY_DATE + " TEXT," + KEY_CUSTOMER_ID + " TEXT," + KEY_GROSS + " TEXT,"
                     + KEY_VAT + " TEXT," + KEY_NET + " TEXT," + KEY_DISCOUNT + " TEXT," + KEY_TOTAL + " TEXT,"
-                    + KEY_REMARK + " TEXT," + KEY_IS_POSTED + " TEXT,"
+                    + KEY_REMARK + " TEXT,"
+                    + KEY_IS_POSTED + " TEXT,"
+                    + KEY_TRIP_ID + " TEXT,"
                     + DATA_MARK_POST + " TEXT" + ")")
 
         val CREATE_VISITED_TABLE = ("CREATE TABLE IF NOT EXISTS " + TABLE_VISITED_CUSTOMER + "("
@@ -896,6 +918,7 @@ class DatabaseHandler(var context: Context) :
                 + KEY_SALESMAIN_ID + " TEXT," + KEY_CHECK_IN_TIME + " TEXT," + KEY_CHECK_OUT_TIME + " TEXT,"
                 + KEY_USED_PASS + " TEXT," + KEY_SHOP_OPEN + " TEXT," + KEY_PLAN_VISITE + " TEXT," + KEY_OFF_VISITED_ID + " TEXT,"
                 + KEY_PLAN_ID + " TEXT," + KEY_IS_UPDATE + " TEXT," + KEY_REASON + " TEXT,"
+                + KEY_REASON_ID + " TEXT,"
                 + DATA_MARK_POST + " TEXT" + ")")
 
         val CREATE_SOLD_CUSTOMER_TABLE = ("CREATE TABLE IF NOT EXISTS " + TABLE_SOLD_CUSTOMER + "("
@@ -949,6 +972,7 @@ class DatabaseHandler(var context: Context) :
                     + KEY_DATE + " TEXT," + KEY_CUSTOMER_ID + " TEXT," + KEY_GROSS + " TEXT,"
                     + KEY_VAT + " TEXT," + KEY_NET + " TEXT," + KEY_DISCOUNT + " TEXT," + KEY_TOTAL + " TEXT,"
                     + KEY_REMARK + " TEXT," + KEY_IS_POSTED + " TEXT," + KEY_DELIVERY_DATE + " TEXT," + KEY_LOAD_STATUS + " TEXT," + KEY_BASIC_AMT + " TEXT,"
+                    + KEY_TRIP_ID + " TEXT,"
                     + DATA_MARK_POST + " TEXT" + ")")
 
         val CREATE_ORDER_AMONT_TABLE =
@@ -1015,6 +1039,7 @@ class DatabaseHandler(var context: Context) :
                     + KEY_REMARK + " TEXT," + KEY_IS_EXCHANGE + " TEXT," + KEY_IS_POSTED + " TEXT,"
                     + KEY_IMAGE1 + " TEXT,"
                     + KEY_IMAGE2 + " TEXT,"
+                    + KEY_TRIP_ID + " TEXT,"
                     + DATA_MARK_POST + " TEXT" + ")")
 
         val CREATE_RETURN_ITEM_TABLE =
@@ -1069,6 +1094,7 @@ class DatabaseHandler(var context: Context) :
                     + KEY_CHEQUE_NO + " TEXT," + KEY_CHEQUE_DATE + " TEXT," + KEY_BANK + " TEXT,"
                     + KEY_MOBILE_NUMBER + " TEXT," + KEY_MOBILE_NAME + " TEXT,"
                     + KEY_IMAGES + " TEXT,"
+                    + KEY_TRIP_ID + " TEXT,"
                     + KEY_IS_POSTED + " TEXT,"
                     + DATA_MARK_POST + " TEXT" + ")")
 
@@ -1097,6 +1123,7 @@ class DatabaseHandler(var context: Context) :
                     + KEY_ID + " INTEGER PRIMARY KEY," + KEY_UNLOAD_NO + " TEXT,"
                     + KEY_DATE + " TEXT,"
                     + KEY_IMAGES + " TEXT,"
+                    + KEY_TRIP_ID + " TEXT,"
                     + KEY_IS_POSTED + " TEXT,"
                     + DATA_MARK_POST + " TEXT" + ")")
 
@@ -1336,6 +1363,7 @@ class DatabaseHandler(var context: Context) :
         db?.execSQL(CREATE_ORDER_AMONT_TABLE)
         db?.execSQL(CREATE_ORDER_ITEM_TABLE)
         db?.execSQL(CREATE_REASON_TABLE)
+        db?.execSQL(CREATE_SHOP_CLOSE_REASON_TABLE)
         db?.execSQL(CREATE_RETURN_HEADER_TABLE)
         db?.execSQL(CREATE_RETURN_ITEM_TABLE)
         db?.execSQL(CREATE_RETURN_AGAINST_INVOICE_HEADER_TABLE)
@@ -1499,6 +1527,21 @@ class DatabaseHandler(var context: Context) :
             contentValue.put(KEY_RETURN_TYPE_ID, mData.returnTypeId)
 
             db.insert(TABLE_RETURN_REASON, null, contentValue)
+
+        }
+    }
+
+    fun insertShopReason(mReasonData: List<ShopCloseReasonData.Data>) {
+        val db = this.writableDatabase
+
+        for (mData in mReasonData) {
+            val contentValue = ContentValues()
+            contentValue.put(KEY_REASON_ID, mData.id.toString())
+            contentValue.put(KEY_REASON_NANE, mData.resonName)
+            contentValue.put(KEY_REASON_CODE, mData.resonCode)
+            contentValue.put(KEY_STATUS, mData.status)
+
+            db.insert(TABLE_SHOP_CLOSE_REASON, null, contentValue)
 
         }
     }
@@ -2040,6 +2083,7 @@ class DatabaseHandler(var context: Context) :
         contentValue.put(KEY_IMAGE2, mExpense.image2)
         contentValue.put(KEY_IMAGE3, mExpense.image3)
         contentValue.put(KEY_ROUTE_ID, mExpense.route)
+        contentValue.put(KEY_TRIP_ID, mExpense.tripId)
         contentValue.put(DATA_MARK_POST, "M")
 
         db.insert(TABLE_EXPENSE, null, contentValue)
@@ -3131,7 +3175,8 @@ class DatabaseHandler(var context: Context) :
         bank_name: String,
         deposit_type: String,
         upload_receipt: String,
-        bank_name1: String
+        bank_name1: String,
+        mTripId:String
 
     ) {
         val db = this.writableDatabase
@@ -3157,6 +3202,7 @@ class DatabaseHandler(var context: Context) :
         contentValue.put(KEY_STATUS, "Pending")
         contentValue.put(KEY_BANK_NAME, bank_name1)
         contentValue.put(DATA_MARK_POST, "M")
+        contentValue.put(KEY_TRIP_ID, mTripId)
 
 
         db.insert(TABLE_CASH_DEPOSIT, null, contentValue)
@@ -4633,7 +4679,7 @@ class DatabaseHandler(var context: Context) :
                 db.insert(TABLE_INVOICE_DRAFT_ITEM, null, contentValueUOM)
 
                 //Update VanSTock
-                var mLowerQty = 0
+             /*   var mLowerQty = 0
                 if (mUOM.uomId == getItemLowerUOM(mUOM.itemId.toString())) {
                     mLowerQty += mUOM.uomQty.toInt()
                 } else {
@@ -4647,7 +4693,7 @@ class DatabaseHandler(var context: Context) :
                 db.update(
                     TABLE_VAN_STOCK, contentValueVan,
                     "$KEY_ITEM_ID = ?", arrayOf<String>(mUOM.itemId)
-                )
+                )*/
             }
         }
 
@@ -4671,6 +4717,8 @@ class DatabaseHandler(var context: Context) :
         contentValue.put(KEY_FDN_VERIFY_CODE, mOrder.fdnCode)
         contentValue.put(KEY_FDN_QR, mOrder.fdnQR)
         contentValue.put(KEY_IS_EXCHANGE, mOrder.isExchange)
+        contentValue.put(KEY_PAYMENT_MODE, mOrder.paymentMode)
+        contentValue.put(KEY_TRIP_ID, mOrder.trip_id)
         contentValue.put(KEY_IS_POSTED, "0")
         contentValue.put(DATA_MARK_POST, "N")
         contentValue.put(KEY_INVOICE_DRAFT, mOrder.invoiceType)
@@ -4698,7 +4746,15 @@ class DatabaseHandler(var context: Context) :
                 if (mUOM.uomId == getItemLowerUOM(mUOM.itemId.toString())) {
                     mLowerQty += mUOM.uomQty.toInt()
                 } else {
-                    mLowerQty = mUOM.uomQty.toInt() * mUOM.uomUPC.toInt()
+                    try {
+                        mLowerQty = mUOM.uomQty.toInt() * mUOM.uomUPC.toInt()
+                    }catch (e:Exception){
+                        var mUPC =
+                            getItemUOMUPC(mUOM.itemId.toString(), mUOM.uomId.toString())
+                        System.out.println("mUPC--> "+mUPC)
+                        mLowerQty = mUOM.uomQty.toInt() * mUPC.toInt()
+
+                    }
                 }
                 var remainQty = getItemVanQty(mUOM.itemId, "Remaining")
 
@@ -4732,6 +4788,7 @@ class DatabaseHandler(var context: Context) :
         contentValue.put(KEY_FDN_VERIFY_CODE, mOrder.fdnCode)
         contentValue.put(KEY_FDN_QR, mOrder.fdnQR)
         contentValue.put(KEY_IS_EXCHANGE, mOrder.isExchange)
+        contentValue.put(KEY_TRIP_ID, mOrder.trip_id)
         contentValue.put(KEY_IS_POSTED, "0")
         contentValue.put(DATA_MARK_POST, "Y")
         contentValue.put(KEY_INVOICE_DRAFT, mOrder.invoiceType)
@@ -4769,6 +4826,8 @@ class DatabaseHandler(var context: Context) :
         contentValue.put(KEY_BANK, mOrder.collectionBank)
         contentValue.put(KEY_MOBILE_NUMBER, mOrder.mobileNumber)
         contentValue.put(KEY_MOBILE_NAME, mOrder.mobileName)
+        contentValue.put(KEY_PAYMENT_MODE, mOrder.paymentMode)
+        contentValue.put(KEY_TRIP_ID, mOrder.trip_id)
         contentValue.put(KEY_IS_POSTED, "0")
         contentValue.put(DATA_MARK_POST, "N")
         db.insert(TABLE_INVOICE_DIRECT_HEADER, null, contentValue)
@@ -4792,10 +4851,19 @@ class DatabaseHandler(var context: Context) :
 
                 //Update VanSTock
                 var mLowerQty = 0
+                System.out.println("check--> "+mUOM.uomQty+","+mUOM.uomUPC)
                 if (mUOM.uomId == getItemLowerUOM(mUOM.itemId.toString())) {
                     mLowerQty += mUOM.uomQty.toInt()
                 } else {
-                    mLowerQty = mUOM.uomQty.toInt() * mUOM.uomUPC.toInt()
+                    try {
+                        mLowerQty = mUOM.uomQty.toInt() * mUOM.uomUPC.toInt()
+                    }catch (e:Exception){
+                        var mUPC =
+                            getItemUOMUPC(mUOM.itemId.toString(), mUOM.uomId.toString())
+                        System.out.println("mUPC--> "+mUPC)
+                        mLowerQty = mUOM.uomQty.toInt() * mUPC.toInt()
+
+                    }
                 }
                 var remainQty = getItemVanQty(mUOM.itemId, "Remaining")
 
@@ -4821,6 +4889,7 @@ class DatabaseHandler(var context: Context) :
         contentValue.put(KEY_DATE, mOrder.orderDate)
         contentValue.put(KEY_CUSTOMER_ID, mOrder.customerId)
         contentValue.put(KEY_REMARK, mOrder.comment)
+        contentValue.put(KEY_TRIP_ID, mOrder.trip_id)
         contentValue.put(KEY_IS_POSTED, "0")
         contentValue.put(DATA_MARK_POST, "N")
         db.insert(TABLE_SAMPLE_HEADER, null, contentValue)
@@ -4880,6 +4949,7 @@ class DatabaseHandler(var context: Context) :
         contentValue.put(KEY_NET, mOrder.net)
         contentValue.put(KEY_VAT, mOrder.vat)
         contentValue.put(KEY_TOTAL, mOrder.total)
+        contentValue.put(KEY_TRIP_ID, mOrder.trip_id)
         contentValue.put(KEY_IS_POSTED, "0")
         contentValue.put(DATA_MARK_POST, "N")
         db.insert(TABLE_EXCHANGE_HEADER, null, contentValue)
@@ -5037,6 +5107,7 @@ class DatabaseHandler(var context: Context) :
         contentValue.put(KEY_TOTAL, mOrder.total)
         contentValue.put(KEY_BASIC_AMT, mOrder.basicAmount)
         contentValue.put(KEY_LOAD_STATUS, mOrder.loadStatus)
+        contentValue.put(KEY_TRIP_ID, mOrder.trip_id)
         contentValue.put(KEY_IS_POSTED, "0")
         contentValue.put(DATA_MARK_POST, "N")
         db.insert(TABLE_ORDER_HEADER, null, contentValue)
@@ -5082,6 +5153,7 @@ class DatabaseHandler(var context: Context) :
         contentValue.put(KEY_IS_EXCHANGE, mOrder.isExchange)
         contentValue.put(KEY_IMAGE1, mOrder.image1)
         contentValue.put(KEY_IMAGE2, mOrder.image2)
+        contentValue.put(KEY_TRIP_ID, mOrder.trip_id)
         contentValue.put(KEY_IS_POSTED, "0")
         contentValue.put(DATA_MARK_POST, "N")
         db.insert(TABLE_RETURN_HEADER, null, contentValue)
@@ -5157,6 +5229,7 @@ class DatabaseHandler(var context: Context) :
         mReturnType: String,
         mItemList: List<ItemData.Data>,
         mImage: String,
+        mTripId: String
     ) {
 
         val db = this.writableDatabase
@@ -5167,6 +5240,7 @@ class DatabaseHandler(var context: Context) :
                 contentValue.put(KEY_UNLOAD_NO, mUnloadNo)
                 contentValue.put(KEY_DATE, com.elitesoft.salessystem.utils.Utils.getCurrentDate())
                 contentValue.put(KEY_IMAGES, mImage)
+                contentValue.put(KEY_TRIP_ID,mTripId)
                 contentValue.put(KEY_IS_POSTED, "0")
                 contentValue.put(DATA_MARK_POST, "N")
                 db.insert(TABLE_UNLOAD_HEADER, null, contentValue)
@@ -5427,6 +5501,7 @@ class DatabaseHandler(var context: Context) :
         contentValue.put(KEY_DATE, mOrder.orderDate)
         contentValue.put(ORDER_AMOUNT, mOrder.total)
         contentValue.put(KEY_STATUS, "Pending")
+        contentValue.put(KEY_TRIP_ID, mOrder.trip_id)
         contentValue.put(KEY_IS_POSTED, "0")
         contentValue.put(DATA_MARK_POST, "M")
         db.insert(TABLE_LOAD_REQUEST_HEADER, null, contentValue)
@@ -5469,7 +5544,8 @@ class DatabaseHandler(var context: Context) :
         mInvId: String,
         mobile_name: String,
         mobile_number: String,
-        str_images:String
+        str_images: String,
+        trip_id:String
     ) {
         val db = this.writableDatabase
 
@@ -5488,6 +5564,8 @@ class DatabaseHandler(var context: Context) :
         contentValue.put(KEY_MOBILE_NUMBER, mobile_number)
         contentValue.put(KEY_MOBILE_NAME, mobile_name)
         contentValue.put(KEY_IMAGES, str_images)
+        contentValue.put(KEY_TRIP_ID, str_images)
+        contentValue.put(KEY_TRIP_ID,trip_id)
         contentValue.put(KEY_IS_POSTED, "0")
         contentValue.put(DATA_MARK_POST, "M")
 
@@ -5797,7 +5875,7 @@ class DatabaseHandler(var context: Context) :
     }
 
     @SuppressLint("Range")
-    fun getTotalCreditSale(): Double {
+    fun getTotalCreditSale1(): Double {
         var mList: Double = 0.0
 
         val db = this.readableDatabase
@@ -5817,6 +5895,45 @@ class DatabaseHandler(var context: Context) :
                     if (mCustomerType != "3") {
                         mList += cursor.getString(cursor.getColumnIndex(KEY_TOTAL)).toDouble()
                     }
+                } while (cursor.moveToNext())
+            }
+        } finally {
+            try {
+                db.close()
+            } catch (ignore: Exception) {
+            }
+        }
+
+        return mList
+    }
+
+    @SuppressLint("Range")
+    fun getTotalCreditSale(): Double {
+        var mList: Double = 0.0
+
+        val db = this.readableDatabase
+        /*
+                val cursor = db.rawQuery(
+                    ("SELECT * FROM " +
+                            TABLE_INVOICE_HEADER), null
+                )*/
+        val cursor = db.rawQuery(
+            ("SELECT * FROM " +
+                    TABLE_INVOICE_HEADER + " WHERE " +
+                    KEY_PAYMENT_MODE + "=?"), arrayOf<String>("Credit")
+        )
+
+        try {
+            if (cursor.moveToFirst()) {
+                do {
+                    mList += cursor.getString(cursor.getColumnIndex(KEY_TOTAL)).toDouble()
+                    /* var mCustomerId = cursor.getString(cursor.getColumnIndex(KEY_CUSTOMER_ID))
+                     var mCustomerType = getCustomerType(mCustomerId)
+
+                     if (mCustomerType != "3") {
+                         mList += cursor.getString(cursor.getColumnIndex(KEY_TOTAL)).toDouble()
+
+                     }*/
                 } while (cursor.moveToNext())
             }
         } finally {
@@ -8219,6 +8336,106 @@ class DatabaseHandler(var context: Context) :
                     mReturnType.reasonId =
                         cursor.getString(cursor.getColumnIndex(KEY_RETURN_TYPE_ID))
                     mReturnType.reason = cursor.getString(cursor.getColumnIndex(KEY_RETURN_TYPE))
+
+                    var isContain = false
+                    if (mList.isNotEmpty()) {
+
+                        for (mData in mList) {
+                            if (mData.reasonId == mReturnType.reasonId) {
+                                isContain = true
+                                break
+                            }
+                        }
+                    }
+
+                    if (!isContain) {
+                        mList.add(mReturnType)
+                    }
+
+                } while (cursor.moveToNext())
+            }
+        } finally {
+            try {
+                db.close()
+            } catch (ignore: Exception) {
+            }
+        }
+
+        return mList
+    }
+
+
+    @SuppressLint("Range")
+    fun getAllShopCloseReason(): ArrayList<ShopCloseReasonData.Data> {
+        var mList: ArrayList<ShopCloseReasonData.Data> = ArrayList()
+        val db = this.readableDatabase
+
+        val cursor = db.rawQuery(
+            ("SELECT * FROM " +
+                    TABLE_SHOP_CLOSE_REASON), null
+        )
+
+
+        try {
+            if (cursor.moveToFirst()) {
+                do {
+
+                    var mCustomer = ShopCloseReasonData.Data(
+                        cursor.getString(
+                            cursor.getColumnIndex(
+                                KEY_REASON_ID
+                            )
+                        ).toInt(),
+                        cursor.getString(
+                            cursor.getColumnIndex(
+                                KEY_REASON_CODE
+                            )
+                        ),
+                        cursor.getString(
+                            cursor.getColumnIndex(
+                                KEY_REASON_NANE
+                            )
+                        ),
+                        cursor.getString(
+                            cursor.getColumnIndex(
+                                KEY_STATUS
+                            )
+                        )
+                    )
+                    mList.add(mCustomer)
+                } while (cursor.moveToNext())
+            }
+        } finally {
+            try {
+                db.close()
+            } catch (ignore: Exception) {
+            }
+        }
+
+
+
+
+        return mList
+    }
+    @SuppressLint("Range")
+    fun getAllShopCloseReason1(): ArrayList<Reason> {
+        var mList: ArrayList<Reason> = ArrayList()
+
+        val db = this.readableDatabase
+
+        var cursor = db.rawQuery(
+            ("SELECT * FROM " +
+                    TABLE_SHOP_CLOSE_REASON), null
+        )
+
+        try {
+            if (cursor.moveToFirst()) {
+                do {
+
+                    var mReturnType = Reason()
+                    mReturnType.reasonId =
+                        cursor.getString(cursor.getColumnIndex(KEY_RETURN_TYPE_ID))
+                    mReturnType.reason = cursor.getString(cursor.getColumnIndex(KEY_REASON_NANE))
 
                     var isContain = false
                     if (mList.isNotEmpty()) {
@@ -12425,6 +12642,34 @@ class DatabaseHandler(var context: Context) :
         try {
             var cursor = db.rawQuery(
                 ("SELECT * FROM " +
+                        TABLE_CUSTOMER + " WHERE " +
+                        KEY_EDS_CODE + "=?"), arrayOf<String>(mItemId)
+            )
+
+            if (cursor.moveToFirst()) {
+                do {
+
+                    mList = cursor.getString(cursor.getColumnIndex(KEY_CUSTOMER_ID))
+
+                } while (cursor.moveToNext())
+            }
+            cursor.close()
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
+
+        return mList
+    }
+
+    @SuppressLint("Range")
+    fun getCustomerId(mItemId: String): String {
+        var mList: String = ""
+
+        val db = this.readableDatabase
+
+        try {
+            var cursor = db.rawQuery(
+                ("SELECT * FROM " +
                         TABLE_ITEM + " WHERE " +
                         KEY_ITEM_ID + "=?"), arrayOf<String>(mItemId)
             )
@@ -12472,6 +12717,7 @@ class DatabaseHandler(var context: Context) :
                     mOrder.collectionType = cursor.getString(cursor.getColumnIndex(KEY_COL_TYPE))
                     mOrder.mobileName = cursor.getString(cursor.getColumnIndex(KEY_MOBILE_NAME))
                     mOrder.mobileNumber = cursor.getString(cursor.getColumnIndex(KEY_MOBILE_NUMBER))
+                    mOrder.tripId = cursor.getString(cursor.getColumnIndex(KEY_TRIP_ID))
 
 
                     mList.add(mOrder)
@@ -12516,6 +12762,7 @@ class DatabaseHandler(var context: Context) :
                     mOrder.collectionType = cursor.getString(cursor.getColumnIndex(KEY_COL_TYPE))
                     mOrder.mobileName = cursor.getString(cursor.getColumnIndex(KEY_MOBILE_NAME))
                     mOrder.mobileNumber = cursor.getString(cursor.getColumnIndex(KEY_MOBILE_NUMBER))
+                    mOrder.tripId = cursor.getString(cursor.getColumnIndex(KEY_TRIP_ID))
 
 
                     mList.add(mOrder)
@@ -12558,6 +12805,7 @@ class DatabaseHandler(var context: Context) :
                     mOrder.collectionType = cursor.getString(cursor.getColumnIndex(KEY_COL_TYPE))
                     mOrder.mobileName = cursor.getString(cursor.getColumnIndex(KEY_MOBILE_NAME))
                     mOrder.mobileNumber = cursor.getString(cursor.getColumnIndex(KEY_MOBILE_NUMBER))
+                    mOrder.tripId = cursor.getString(cursor.getColumnIndex(KEY_TRIP_ID))
 
 
                     mList.add(mOrder)
@@ -13368,7 +13616,7 @@ class DatabaseHandler(var context: Context) :
 
     @SuppressLint("Range")
     fun getItemReturnFDNInvoiceQty(mItemId: String, mTYpe: String, mUomId: String): String {
-   // fun getItemReturnFDNInvoiceQty(mItemId: String, mTYpe: String): String {
+        // fun getItemReturnFDNInvoiceQty(mItemId: String, mTYpe: String): String {
         var mList: String = ""
 
         val db = this.readableDatabase
@@ -13377,8 +13625,8 @@ class DatabaseHandler(var context: Context) :
             var cursor = db.rawQuery(
                 ("SELECT * FROM " +
                         TABLE_RETURN_WITH_FDN_ITEM + " WHERE " +
-                        KEY_ITEM_ID + "=? AND " + KEY_INVOICE_NO + "=? AND "+ KEY_UOM_ID + "=?"),
-                arrayOf<String>(mItemId, mTYpe,mUomId)
+                        KEY_ITEM_ID + "=? AND " + KEY_INVOICE_NO + "=? AND " + KEY_UOM_ID + "=?"),
+                arrayOf<String>(mItemId, mTYpe, mUomId)
             )
 
             if (cursor.moveToFirst()) {
@@ -14543,6 +14791,7 @@ class DatabaseHandler(var context: Context) :
                     mOrder.orderNo = cursor.getString(cursor.getColumnIndex(KEY_LOAD_NO))
                     mOrder.orderDate = cursor.getString(cursor.getColumnIndex(KEY_DATE))
                     mOrder.total = cursor.getString(cursor.getColumnIndex(ORDER_AMOUNT))
+                    mOrder.trip_id = cursor.getString(cursor.getColumnIndex(KEY_TRIP_ID))
                 }
             } finally {
                 try {
@@ -14574,6 +14823,7 @@ class DatabaseHandler(var context: Context) :
                     mOrder.orderNo = cursor.getString(cursor.getColumnIndex(KEY_LOAD_NO))
                     mOrder.orderDate = cursor.getString(cursor.getColumnIndex(KEY_DATE))
                     mOrder.total = cursor.getString(cursor.getColumnIndex(ORDER_AMOUNT))
+                    mOrder.trip_id = cursor.getString(cursor.getColumnIndex(KEY_TRIP_ID))
                 }
             } finally {
                 try {
@@ -14634,6 +14884,8 @@ class DatabaseHandler(var context: Context) :
                     mOrder.orderDate = cursor.getString(cursor.getColumnIndex(KEY_DATE))
                     mOrder.total = cursor.getString(cursor.getColumnIndex(ORDER_AMOUNT))
                     mOrder.signature = cursor.getString(cursor.getColumnIndex(KEY_SIGN))
+
+                    mOrder.trip_id = cursor.getString(cursor.getColumnIndex(KEY_TRIP_ID))
                 }
             } finally {
                 try {
@@ -14709,6 +14961,7 @@ class DatabaseHandler(var context: Context) :
                     mOrder.fdnCode = cursor.getString(cursor.getColumnIndex(KEY_FDN_VERIFY_CODE))
                     mOrder.fdnQR = cursor.getString(cursor.getColumnIndex(KEY_FDN_QR))
                     mOrder.isExchange = cursor.getString(cursor.getColumnIndex(KEY_IS_EXCHANGE))
+                    mOrder.trip_id = cursor.getString(cursor.getColumnIndex(KEY_TRIP_ID))
 
                 }
             } finally {
@@ -14751,6 +15004,7 @@ class DatabaseHandler(var context: Context) :
                     mOrder.fdnCode = cursor.getString(cursor.getColumnIndex(KEY_FDN_VERIFY_CODE))
                     mOrder.fdnQR = cursor.getString(cursor.getColumnIndex(KEY_FDN_QR))
                     mOrder.isExchange = cursor.getString(cursor.getColumnIndex(KEY_IS_EXCHANGE))
+                    mOrder.trip_id = cursor.getString(cursor.getColumnIndex(KEY_TRIP_ID))
 
                 }
             } finally {
@@ -14804,7 +15058,7 @@ class DatabaseHandler(var context: Context) :
                     mOrder.collectionBank = cursor.getString(cursor.getColumnIndex(KEY_BANK))
                     mOrder.mobileNumber = cursor.getString(cursor.getColumnIndex(KEY_MOBILE_NUMBER))
                     mOrder.mobileName = cursor.getString(cursor.getColumnIndex(KEY_MOBILE_NAME))
-
+                    mOrder.trip_id = cursor.getString(cursor.getColumnIndex(KEY_TRIP_ID))
 
                 }
             } finally {
@@ -14857,6 +15111,7 @@ class DatabaseHandler(var context: Context) :
                     mOrder.collectionBank = cursor.getString(cursor.getColumnIndex(KEY_BANK))
                     mOrder.mobileNumber = cursor.getString(cursor.getColumnIndex(KEY_MOBILE_NUMBER))
                     mOrder.mobileName = cursor.getString(cursor.getColumnIndex(KEY_MOBILE_NAME))
+                    mOrder.trip_id = cursor.getString(cursor.getColumnIndex(KEY_TRIP_ID))
 
 
                 }
@@ -14892,6 +15147,7 @@ class DatabaseHandler(var context: Context) :
                     mOrder.orderDate = cursor.getString(cursor.getColumnIndex(KEY_DATE))
                     mOrder.customerId = cursor.getString(cursor.getColumnIndex(KEY_CUSTOMER_ID))
                     mOrder.comment = cursor.getString(cursor.getColumnIndex(KEY_REMARK))
+                    mOrder.trip_id = cursor.getString(cursor.getColumnIndex(KEY_TRIP_ID))
 
                 }
             } finally {
@@ -14925,6 +15181,7 @@ class DatabaseHandler(var context: Context) :
                     mOrder.orderDate = cursor.getString(cursor.getColumnIndex(KEY_DATE))
                     mOrder.customerId = cursor.getString(cursor.getColumnIndex(KEY_CUSTOMER_ID))
                     mOrder.comment = cursor.getString(cursor.getColumnIndex(KEY_REMARK))
+                    mOrder.trip_id = cursor.getString(cursor.getColumnIndex(KEY_TRIP_ID))
 
                 }
             } finally {
@@ -14961,6 +15218,7 @@ class DatabaseHandler(var context: Context) :
                     mOrder.returnNo = cursor.getString(cursor.getColumnIndex(KEY_ORDER_NO))
                     mOrder.customerId = cursor.getString(cursor.getColumnIndex(KEY_CUSTOMER_ID))
                     mOrder.gross = cursor.getString(cursor.getColumnIndex(KEY_GROSS))
+                    mOrder.trip_id = cursor.getString(cursor.getColumnIndex(KEY_TRIP_ID))
 
                 }
             } finally {
@@ -14997,6 +15255,7 @@ class DatabaseHandler(var context: Context) :
                     mOrder.returnNo = cursor.getString(cursor.getColumnIndex(KEY_ORDER_NO))
                     mOrder.customerId = cursor.getString(cursor.getColumnIndex(KEY_CUSTOMER_ID))
                     mOrder.gross = cursor.getString(cursor.getColumnIndex(KEY_GROSS))
+                    mOrder.trip_id = cursor.getString(cursor.getColumnIndex(KEY_TRIP_ID))
 
                 }
             } finally {
@@ -15161,6 +15420,7 @@ class DatabaseHandler(var context: Context) :
                     mOrder.total = cursor.getString(cursor.getColumnIndex(KEY_TOTAL))
                     mOrder.basicAmount = cursor.getString(cursor.getColumnIndex(KEY_BASIC_AMT))
                     mOrder.comment = cursor.getString(cursor.getColumnIndex(KEY_REMARK))
+                    mOrder.trip_id = cursor.getString(cursor.getColumnIndex(KEY_TRIP_ID))
 
                 }
             } finally {
@@ -15201,6 +15461,7 @@ class DatabaseHandler(var context: Context) :
                     mOrder.total = cursor.getString(cursor.getColumnIndex(KEY_TOTAL))
                     mOrder.basicAmount = cursor.getString(cursor.getColumnIndex(KEY_BASIC_AMT))
                     mOrder.comment = cursor.getString(cursor.getColumnIndex(KEY_REMARK))
+                    mOrder.trip_id = cursor.getString(cursor.getColumnIndex(KEY_TRIP_ID))
 
                 }
             } finally {
@@ -15348,6 +15609,7 @@ class DatabaseHandler(var context: Context) :
 
                     mOrder.image1 = cursor.getString(cursor.getColumnIndex(KEY_IMAGE1))
                     mOrder.image2 = cursor.getString(cursor.getColumnIndex(KEY_IMAGE2))
+                    mOrder.trip_id = cursor.getString(cursor.getColumnIndex(KEY_TRIP_ID))
                 }
             } finally {
                 try {
@@ -15396,6 +15658,7 @@ class DatabaseHandler(var context: Context) :
 
                     mOrder.image1 = cursor.getString(cursor.getColumnIndex(KEY_IMAGE1))
                     mOrder.image2 = cursor.getString(cursor.getColumnIndex(KEY_IMAGE2))
+                    mOrder.trip_id = cursor.getString(cursor.getColumnIndex(KEY_TRIP_ID))
 
                 }
             } finally {
@@ -15559,6 +15822,14 @@ class DatabaseHandler(var context: Context) :
                         )
                     )
 
+                    jObj.addProperty(
+                        "trip_id", cursor.getString(
+                            cursor.getColumnIndex(
+                                KEY_TRIP_ID
+                            )
+                        )
+                    )
+
                 }
             } finally {
                 try {
@@ -15685,6 +15956,14 @@ class DatabaseHandler(var context: Context) :
                         "upload_receipt", cursor.getString(
                             cursor.getColumnIndex(
                                 KEY_IMAGES
+                            )
+                        )
+                    )
+
+                    jObj.addProperty(
+                        "trip_id", cursor.getString(
+                            cursor.getColumnIndex(
+                                KEY_TRIP_ID
                             )
                         )
                     )
@@ -16424,6 +16703,7 @@ class DatabaseHandler(var context: Context) :
                     mOrder.image2 = cursor.getString(cursor.getColumnIndex(KEY_IMAGE2))
                     mOrder.image3 = cursor.getString(cursor.getColumnIndex(KEY_IMAGE3))
                     mOrder.route = cursor.getString(cursor.getColumnIndex(KEY_ROUTE_ID))
+                    mOrder.tripId = cursor.getString(cursor.getColumnIndex(KEY_TRIP_ID))
 
                 }
             } finally {
@@ -17591,6 +17871,7 @@ class DatabaseHandler(var context: Context) :
                     //only one column
                     mOrder.orderNo = cursor.getString(cursor.getColumnIndex(KEY_UNLOAD_NO))
                     mOrder.signature = cursor.getString(cursor.getColumnIndex(KEY_IMAGES))
+                    mOrder.trip_id = cursor.getString(cursor.getColumnIndex(KEY_TRIP_ID))
 
                 }
             } finally {
@@ -17622,6 +17903,7 @@ class DatabaseHandler(var context: Context) :
                     //only one column
                     mOrder.orderNo = cursor.getString(cursor.getColumnIndex(KEY_UNLOAD_NO))
                     mOrder.signature = cursor.getString(cursor.getColumnIndex(KEY_IMAGES))
+                    mOrder.trip_id = cursor.getString(cursor.getColumnIndex(KEY_TRIP_ID))
 
                 }
             } finally {
@@ -17663,6 +17945,7 @@ class DatabaseHandler(var context: Context) :
                     mOrder.mobileName = cursor.getString(cursor.getColumnIndex(KEY_MOBILE_NAME))
                     mOrder.mobileNumber = cursor.getString(cursor.getColumnIndex(KEY_MOBILE_NUMBER))
                     mOrder.image = cursor.getString(cursor.getColumnIndex(KEY_IMAGES))
+                    mOrder.tripId = cursor.getString(cursor.getColumnIndex(KEY_TRIP_ID))
 
                 }
             } finally {
@@ -17704,6 +17987,7 @@ class DatabaseHandler(var context: Context) :
                     mOrder.mobileName = cursor.getString(cursor.getColumnIndex(KEY_MOBILE_NAME))
                     mOrder.mobileNumber = cursor.getString(cursor.getColumnIndex(KEY_MOBILE_NUMBER))
                     mOrder.image = cursor.getString(cursor.getColumnIndex(KEY_IMAGES))
+                    mOrder.tripId = cursor.getString(cursor.getColumnIndex(KEY_TRIP_ID))
 
                 }
             } finally {
@@ -19219,6 +19503,7 @@ class DatabaseHandler(var context: Context) :
         contentValue.put(KEY_PLAN_ID, mData.planId)
         contentValue.put(KEY_IS_UPDATE, "0")
         contentValue.put(KEY_REASON, mData.reason)
+        contentValue.put(KEY_REASON_ID, mData.reasonId)
 
         if (mStatus == "close") {
             contentValue.put(DATA_MARK_POST, "M")
@@ -19845,6 +20130,8 @@ class DatabaseHandler(var context: Context) :
                         cursor.getString(cursor.getColumnIndex(KEY_PLAN_ID))
                     mVisited.reason =
                         cursor.getString(cursor.getColumnIndex(KEY_REASON))
+                    mVisited.reasonId =
+                        cursor.getString(cursor.getColumnIndex(KEY_REASON_ID))
 
                 }
             } finally {
@@ -19911,6 +20198,9 @@ class DatabaseHandler(var context: Context) :
                     mVisited.reason =
                         cursor.getString(cursor.getColumnIndex(KEY_REASON))
 
+                    mVisited.reasonId =
+                        cursor.getString(cursor.getColumnIndex(KEY_REASON_ID))
+
                 }
             } finally {
                 try {
@@ -19975,6 +20265,8 @@ class DatabaseHandler(var context: Context) :
                         cursor.getString(cursor.getColumnIndex(KEY_PLAN_ID))
                     mVisited.reason =
                         cursor.getString(cursor.getColumnIndex(KEY_REASON))
+                    mVisited.reasonId =
+                        cursor.getString(cursor.getColumnIndex(KEY_REASON_ID))
 
                 }
             } finally {
@@ -21107,8 +21399,6 @@ class DatabaseHandler(var context: Context) :
 
     fun clearDatabase() {
         val db = this.writableDatabase
-
-
 
         db.execSQL("delete from $TABLE_PENDING_CUSTOMER")
         db.execSQL("delete from $TABLE_EDS_CUTOMER")

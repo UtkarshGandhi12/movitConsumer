@@ -63,6 +63,8 @@ open class Order : Parcelable {
     var invoiceType: String? = null
     var image1: String? = null
     var image2: String? = null
+    var paymentMode: String? = null
+    var trip_id: String? = null
 
     constructor() {}
     protected constructor(`in`: Parcel) {
@@ -129,6 +131,8 @@ open class Order : Parcelable {
 
         image1=`in`.readString()
         image2=`in`.readString()
+        paymentMode=`in`.readString()
+        trip_id=`in`.readString()
     }
 
     override fun describeContents(): Int {
@@ -196,6 +200,8 @@ open class Order : Parcelable {
 
         dest.writeString(image1)
         dest.writeString(image2)
+        dest.writeString(paymentMode)
+        dest.writeString(trip_id)
 
     }
 

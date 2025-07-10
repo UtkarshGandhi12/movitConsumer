@@ -46,6 +46,10 @@ import com.google.android.gms.location.LocationServices
 import com.google.gson.Gson
 import com.google.gson.JsonIOException
 import com.google.gson.JsonObject
+import com.google.mlkit.vision.barcode.common.Barcode
+import com.google.mlkit.vision.codescanner.GmsBarcodeScanner
+import com.google.mlkit.vision.codescanner.GmsBarcodeScannerOptions
+import com.google.mlkit.vision.codescanner.GmsBarcodeScanning
 import com.karumi.dexter.Dexter
 import com.karumi.dexter.MultiplePermissionsReport
 import com.karumi.dexter.PermissionToken
@@ -118,6 +122,7 @@ class EdsCustomerActivity : BaseActivity() {
     var isImage1: Boolean = false
 
     var mImag1Path: String = ""
+    private lateinit var scanner: GmsBarcodeScanner
 
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -190,8 +195,8 @@ class EdsCustomerActivity : BaseActivity() {
             showCustomerSignCapture()
         }
 
-        binding.layname.visibility=View.GONE
-        binding.layedtCustName.visibility=View.GONE
+        binding.layname.visibility = View.GONE
+        binding.layedtCustName.visibility = View.GONE
         setRouteSuccessRate()
 
         binding.btnMap.setOnClickListener {
@@ -200,7 +205,6 @@ class EdsCustomerActivity : BaseActivity() {
                     .putExtra("mCus", "")
             )
         }
-
 
 
     }
@@ -235,10 +239,10 @@ class EdsCustomerActivity : BaseActivity() {
 
                 //Toast.makeText(this, "Lat: $latitude, Long: $longitude", Toast.LENGTH_LONG).show()
             } else {
-              //  Toast.makeText(this, "Unable to get location", Toast.LENGTH_SHORT).show()
+                //  Toast.makeText(this, "Unable to get location", Toast.LENGTH_SHORT).show()
             }
         }.addOnFailureListener {
-           // Toast.makeText(this, "Failed to get location: ${it.message}", Toast.LENGTH_SHORT).show()
+            // Toast.makeText(this, "Failed to get location: ${it.message}", Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -587,7 +591,7 @@ class EdsCustomerActivity : BaseActivity() {
         }
         getPaymentData()
         getlanguageData()
-       // getTredData(mRouteId)
+        // getTredData(mRouteId)
         getCategoryData()
         getEFrISData()
         getWarehouse()
@@ -723,7 +727,7 @@ class EdsCustomerActivity : BaseActivity() {
                     mPaymentTermId,
                     mlanguageId,
                     mTredingId,
-                   // mPreferenceManager!!.getString(Constants.ROUTEID)!!,
+                    // mPreferenceManager!!.getString(Constants.ROUTEID)!!,
                     mRouteId,
                     "edsadd",
                     binding.txtTreding.text.toString(),
@@ -757,7 +761,7 @@ class EdsCustomerActivity : BaseActivity() {
                 if (mPreferenceManager!!.getUserInfo()!!.data.salesman_type_id.equals("29")) {
                     startActivity(Intent(me, EdsCustomerActivity::class.java))
                     finish()
-                }else {
+                } else {
                     startActivity(
                         Intent(me, DashboardActivity::class.java).putExtra(
                             "Type",
@@ -769,6 +773,15 @@ class EdsCustomerActivity : BaseActivity() {
             }
         }
 
+        val options = GmsBarcodeScannerOptions.Builder()
+            .setBarcodeFormats(Barcode.FORMAT_QR_CODE)
+            .build()
+
+        scanner = GmsBarcodeScanning.getClient(this, options)
+
+        binding.txtScanCode.setOnClickListener {
+            startScanning()
+        }
 
         binding.lytLanguage.setOnClickListener {
             builder = AlertDialog.Builder(this@EdsCustomerActivity)
@@ -857,8 +870,8 @@ class EdsCustomerActivity : BaseActivity() {
         override fun onLocationChanged(location: Location) {
             val latitude = location.latitude
             val longitude = location.longitude
-           /* AppConstants.Latitude = latitude.toString()
-            AppConstants.Longitude = longitude.toString()*/
+            /* AppConstants.Latitude = latitude.toString()
+             AppConstants.Longitude = longitude.toString()*/
             val msg =
                 "New Latitude: " + AppConstants.Latitude.toString() + "New Longitude: " + AppConstants.Longitude
             Log.e("Location Fetch:", msg)
@@ -873,6 +886,23 @@ class EdsCustomerActivity : BaseActivity() {
     fun onClick(isSyncFailed: Boolean) {
 
 
+    }
+
+    private fun startScanning() {
+        scanner.startScan()
+            .addOnSuccessListener { barcode ->
+                val rawValue = barcode.rawValue
+                binding.edtEdsCustCode.setText(rawValue.toString())
+                binding.edtEdsCustCode.isFocusable=false
+                binding.edtEdsCustCode.isClickable=false
+
+            }
+            .addOnCanceledListener {
+                Toast.makeText(this, "Scanning canceled", Toast.LENGTH_SHORT).show()
+            }
+            .addOnFailureListener { e ->
+                Toast.makeText(this, "Scanning failed: ${e.message}", Toast.LENGTH_SHORT).show()
+            }
     }
 
     fun getCustomerForPost(): JsonObject? {
@@ -924,10 +954,10 @@ class EdsCustomerActivity : BaseActivity() {
     }
 
     private fun getTredData(mRouteId: String) {
-       // System.out.println("Id--> "+mRouteId)
+        // System.out.println("Id--> "+mRouteId)
         arrTredingData.clear()
         arrTredingData = db!!.getEDSTradingList(mRouteId)
-       // System.out.println("Size--> "+arrTredingData.size)
+        // System.out.println("Size--> "+arrTredingData.size)
         arrTred = arrayOfNulls<String>(0)
         arrTred = arrayOfNulls<String>(arrTredingData.size)
         var i = 0
@@ -1230,7 +1260,7 @@ class EdsCustomerActivity : BaseActivity() {
 
         Log.e("API CALL", "CheckVersion Call")
         var mWarehouse_id = mPreferenceManager!!.getString(Constants.WAREHOUSE_ID)
-        var mURL = MyApplication.VERSION_CHECK+mWarehouse_id
+        var mURL = MyApplication.VERSION_CHECK + mWarehouse_id
 
 
         ApiClient.getClient(this).getVersion(mURL)
@@ -1256,7 +1286,8 @@ class EdsCustomerActivity : BaseActivity() {
                                     )
                                 }
                             }
-                        }catch (e:Exception){}
+                        } catch (e: Exception) {
+                        }
                     }
 
 

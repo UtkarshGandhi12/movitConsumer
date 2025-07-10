@@ -454,15 +454,21 @@ class OrderConfirmActivity : BaseActivity() {
 
         if (mType == "Sale") {
             binding.btnPrint.visibility = View.VISIBLE
+            binding.btnDraft.visibility = View.VISIBLE
             binding.txtPrint.text = "Print"
         } else if (mType == "Return") {
             binding.btnImage.visibility = View.VISIBLE
         } else {
             binding.btnPrint.visibility = View.GONE
             binding.btnImage.visibility = View.GONE
+            binding.btnDraft.visibility = View.GONE
         }
         binding.btnPrint.setOnClickListener {
             showAlertPrintDialog("1")
+        }
+
+        binding.btnDraft.setOnClickListener {
+            showDraftAlertDialog("0")
         }
         binding.btnImage.setOnClickListener {
             // selectImage()
@@ -922,7 +928,7 @@ class OrderConfirmActivity : BaseActivity() {
                     (holder.binding as ItemPrintAdapterBinding).totalAmount.text =
                         Utils.getCurrencyFormate(
                             this@OrderConfirmActivity!!,
-                            mItemData.itemSelectUOM[0].grossPrice.toFloat()
+                            mItemData.itemSelectUOM[0].totalAmt.toFloat()
                         )
 
                     holder.binding.executePendingBindings()
@@ -1181,13 +1187,13 @@ class OrderConfirmActivity : BaseActivity() {
             dialog.dismiss()
 
             // shoProgressDialog()
-            if (mType == "Sale") {
+            /*if (mType == "Sale") {
                 showDraftAlertDialog("0")
             } else {
                 showAlertDialog("0")
-            }
+            }*/
 
-
+            showAlertDialog("0")
         }
 
         btnSubmit.setOnClickListener {
@@ -1282,10 +1288,11 @@ class OrderConfirmActivity : BaseActivity() {
                             mItemData.itemSelectUOM[0].uomPrice.toFloat()
                         )
 
+
                     (holder.binding as ItemPrintAdapterBinding).totalAmount.text =
                         Utils.getCurrencyFormate(
                             this@OrderConfirmActivity!!,
-                            mItemData.itemSelectUOM[0].grossPrice.toFloat()
+                            mItemData.itemSelectUOM[0].totalAmt.toFloat()
                         )
 
                     holder.binding.executePendingBindings()
@@ -1323,8 +1330,8 @@ class OrderConfirmActivity : BaseActivity() {
         builder.setNegativeButton("No") { dialog, which ->
             // Action for the Cancel button
             binding.btnProceed.visibility = View.VISIBLE
-            mInvoiceType = "No"
-            showAlertDialog(str_print)
+           /* mInvoiceType = "No"
+            showAlertDialog(str_print)*/
             dialog.dismiss()
         }
 
@@ -1407,7 +1414,11 @@ class OrderConfirmActivity : BaseActivity() {
                         e.printStackTrace()
                     }
                     if (printer_configue == "movit") {
-                        val printObject = PrintLogDisplay(
+                        /*val printObject = PrintLogDisplay(
+                            this@OrderConfirmActivity, this@OrderConfirmActivity
+                        )
+                        printObject.execute("", jsonArray)*/
+                        val printObject = TanzaniaPrintLogDisplay(
                             this@OrderConfirmActivity, this@OrderConfirmActivity
                         )
                         printObject.execute("", jsonArray)
@@ -1447,7 +1458,10 @@ class OrderConfirmActivity : BaseActivity() {
                              this@OrderConfirmActivity
                          )
                          printObject.execute("", jsonArray)*/
-                        val printObject = PrintLogDisplay(
+                       /* val printObject = PrintLogDisplay(
+                            this@OrderConfirmActivity, this@OrderConfirmActivity
+                        )*/
+                        val printObject = TanzaniaPrintLogDisplay(
                             this@OrderConfirmActivity, this@OrderConfirmActivity
                         )
                         printObject.execute("", jsonArray)
@@ -2337,6 +2351,7 @@ class OrderConfirmActivity : BaseActivity() {
         mOrder.net = netAmt.toString()
         mOrder.vat = vatAmt.toString()
         mOrder.total = totalAmt.toString()
+        mOrder.trip_id = mPreferenceManager!!.getString(Constants.TRIPID)
 
 
         db!!.insertStockRequest(mOrder, orderItemsList)
@@ -2368,13 +2383,13 @@ class OrderConfirmActivity : BaseActivity() {
         db!!.insertTransaction(transaction)
         dismisDialog()
 
-        if (isPrint == "1") {/* val `object` = PrintLog(
-                 this@OrderConfirmActivity,
-                 this@OrderConfirmActivity
-             )
-             `object`.execute("", jsonArray)*/
+        if (isPrint == "1") {
             if (printer_configue == "movit") {
-                val printObject = PrintLog(
+               /* val printObject = PrintLog(
+                    this@OrderConfirmActivity, this@OrderConfirmActivity
+                )
+                printObject.execute("", jsonArray)*/
+                val printObject = TanzaniaPrintLog(
                     this@OrderConfirmActivity, this@OrderConfirmActivity
                 )
                 printObject.execute("", jsonArray)
@@ -2436,6 +2451,7 @@ class OrderConfirmActivity : BaseActivity() {
         mOrder.invoiceId = minvoiceReturnId
         mOrder.image1 = str_image_bit
         mOrder.image2=str_image_bit2
+        mOrder.trip_id=mPreferenceManager!!.getString(Constants.TRIPID)
         if (mType == "ReturnInvoice") {
             mOrder.returnType = "1"
         } else {
@@ -2663,6 +2679,7 @@ class OrderConfirmActivity : BaseActivity() {
             Utils.getCurrencyFormate2(this, basisAmount).replace(",", "").toString()
         mOrder.comment = ""
         mOrder.loadStatus = "Pending"
+        mOrder.trip_id=mPreferenceManager!!.getString(Constants.TRIPID)
         db!!.insertOrder(mOrder, orderViewItemsList)
 
         if (db!!.checkPlanCustomerExist((mCustomer!!.customerId.toString()))) {
@@ -2756,6 +2773,7 @@ class OrderConfirmActivity : BaseActivity() {
     var mOrder_callback = Order()
     var data_send_direct: String = ""
     var data_invoice: JSONObject? = null
+    private var jsonArrayCollection: JSONArray? = null
     private fun insertInvoiceRequest(isPrint: String) {
         var mCustomerType = db!!.getCustomerType(mCustomer!!.customerId.toString())/* if (mType == "Exchange") {
              calculateOrderPrice()
@@ -2793,6 +2811,8 @@ class OrderConfirmActivity : BaseActivity() {
         mOrder.fdnCode = mVEFCode
         mOrder.fdnQR = mQRCode
         mOrder.invoiceType = mInvoiceType
+        mOrder.paymentMode="Credit"
+        mOrder.trip_id=mPreferenceManager!!.getString(Constants.TRIPID)
 
         if (mType == "Exchange") {
             mOrder.isExchange = "1"
@@ -2885,7 +2905,7 @@ class OrderConfirmActivity : BaseActivity() {
                       )
                       printObject.execute("", jsonArray)*//* callPaymentActivity()*/
                     if (printer_configue == "movit") {
-                        val printObject = PrintLog(
+                        val printObject = TanzaniaPrintLog(
                             this@OrderConfirmActivity, this@OrderConfirmActivity
                         )
                         printObject.execute("", jsonArray)
@@ -2985,8 +3005,43 @@ class OrderConfirmActivity : BaseActivity() {
                                     totalAmt.toString()
                                 )
                                 dialog.dismiss()
-                                finish()
+                               // finish()
+                                var data_collection: JSONObject? = null
+                                try {
+                                    jsonArrayCollection = createPrintPaymentData(loadNo)
+                                    data_collection = JSONObject()
+                                    data_collection.put("data", jsonArrayCollection as JSONArray?)
+                                } catch (e: java.lang.Exception) {
+                                    e.printStackTrace()
+                                }
+
+                                Utils.dialogPrint(this, object : OnSearchableDialog {
+
+                                    override fun onItemSelected(selection: String?) {
+
+                                        if (selection.equals("yes", ignoreCase = true)) {
+                                            if (printer_configue == "movit") {
+                                                val printObject = PrintLog(
+                                                    this@OrderConfirmActivity,
+                                                    this@OrderConfirmActivity
+                                                )
+                                                printObject.execute("", jsonArrayCollection)
+                                            } else {
+                                                val printObject = TanzaniaPrintLog(
+                                                    this@OrderConfirmActivity,
+                                                    this@OrderConfirmActivity
+                                                )
+                                                printObject.execute("", jsonArrayCollection)
+                                            }
+                                            //finish()
+                                        } else {
+                                            finish()
+                                        }
+                                    }
+                                })
                             }
+
+
 
                         }
                     // create alert dialog
@@ -3041,8 +3096,6 @@ class OrderConfirmActivity : BaseActivity() {
         mOrder.invoiceType = mInvoiceType
         mOrder.isExchange = "0"
         mOrder.invoiceType = mInvoiceType
-
-
 
 
         if (mType != "Delivery") {
@@ -3188,6 +3241,7 @@ class OrderConfirmActivity : BaseActivity() {
         mOrder.comment = ""
         mOrder.invoiceNo = invoiceNo
         mOrder.returnNo = return_no
+        mOrder.trip_id=mPreferenceManager!!.getString(Constants.TRIPID)
 
         db!!.insertExchange(mOrder, returnItemsList)
 
@@ -4863,5 +4917,73 @@ class OrderConfirmActivity : BaseActivity() {
         }
         Log.d("deviceId", deviceId)
         return deviceId
+    }
+
+    fun createPrintPaymentData(invNum: String?): JSONArray? {
+        val jArr = JSONArray()
+        try {
+
+            val jInter = JSONArray()
+            val jDict = JSONObject()
+            jDict.put(MyApplication.REQUEST, MyApplication.CREDIT_REQUEST)
+            val mainArr = JSONObject()
+            mainArr.put("ROUTE", mPreferenceManager!!.getString(Constants.ROUTENAME))
+            mainArr.put("OrderDate", Utils.parseDateToddMMyyyy(Utils.getCurrentDate()))
+            mainArr.put("TIME", Utils.formatTime(Date(), "HH:mm"))
+            mainArr.put("SALESMAN", mPreferenceManager!!.getUserInfo()!!.data.salesman_name)
+            mainArr.put("SALESMANNo", mPreferenceManager!!.getUserInfo()!!.data.salesman_code)
+            mainArr.put(
+                "SALESMAN_CON",
+                mPreferenceManager!!.getUserInfo()!!.data.contact_number.toString()
+            )
+            mainArr.put("DOCUMENT NO", invNum) //Load Summary No
+            mainArr.put("COMPANY", mPreferenceManager!!.getString(Constants.DISTIBUTOR_NAME))
+            mainArr.put("C_ADDRESS", mPreferenceManager!!.getString(Constants.DISTIBUTOR_ADDRESS))
+            mainArr.put("C_TIN", mPreferenceManager!!.getString(Constants.DISTIBUTOR_TIN))
+            mainArr.put("C_EMAIL", mPreferenceManager!!.getString(Constants.DISTIBUTOR_EMAIL))
+            mainArr.put(
+                "CUSTOMER",
+                mCustomer!!.customerName
+            )
+            mainArr.put("ADDRESS", "" + mCustomer!!.address)
+            mainArr.put("PHONE", "" + mCustomer!!.phone)
+
+
+            val HEADERS = JSONArray()
+            HEADERS.put("Invoice#")
+            HEADERS.put("Invoice Date")
+            //HEADERS.put("Due Amount")
+            HEADERS.put("Amount Paid")
+
+            mainArr.put("HEADERS", HEADERS)
+
+            //SALES INVOICE
+            val jData = JSONArray()
+            val data = JSONArray()
+            data.put(invNum) // DESC
+            //  data.put(Utils.getTCDueDate(mCustomer!!.credit_days)) // UOM
+            data.put(Utils.parseDateToddMMyyyy(Utils.getCurrentDate())) //  QTY
+
+            var paidAmountt = Utils.getCurrencyFormate2(this, totalAmt.toDouble()).split('.')
+            /*data.put(
+                "" + paidAmountt[0]
+            )*/
+
+
+            data.put(
+                "" + paidAmountt[0]
+            ) // Total
+            jData.put(data)
+
+            mainArr.put("totalPaidAmt", "" + paidAmountt[0])
+
+            mainArr.put("data", jData)
+            jDict.put("mainArr", mainArr)
+            jInter.put(jDict)
+            jArr.put(jInter)
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
+        return jArr
     }
 }

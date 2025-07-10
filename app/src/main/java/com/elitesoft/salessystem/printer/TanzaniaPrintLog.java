@@ -134,6 +134,13 @@ public class TanzaniaPrintLog {
             super.onPostExecute(pairedDevices);
             try {
                 if (pairedDevices == null) {
+                    if (context instanceof OrderConfirmActivity) {
+                        ((OrderConfirmActivity) context).callbackFunction();
+                    }
+                    if (context instanceof OrderConfirmActivity) {
+                        ((OrderConfirmActivity) context).callbackFunctionExchange();
+                    }
+
                     return;
                 }
                 if (pairedDevices.size() > 0) {
@@ -167,8 +174,15 @@ public class TanzaniaPrintLog {
                     TanzaniaPrintLog.this.status.put("isconnected", -7);
                 } catch (JSONException e) {
                     e.printStackTrace();
+                    if (context instanceof OrderConfirmActivity) {
+                        ((OrderConfirmActivity) context).callbackFunction();
+                    }
+                    if (context instanceof OrderConfirmActivity) {
+                        ((OrderConfirmActivity) context).callbackFunctionExchange();
+                    }
                 }
                 TanzaniaPrintLog.this.sendUpdate(TanzaniaPrintLog.this.status, true);
+
 
                 if (context instanceof OrderConfirmActivity) {
                     ((OrderConfirmActivity) context).callbackFunction();
@@ -197,9 +211,15 @@ public class TanzaniaPrintLog {
                     ((DashboardActivity) context).callbackFunctionExchange();
                 }
 
+                if (context instanceof DirectPaymentDetailActivity) {
+                    ((OrderConfirmActivity) context).callbackFunction();
+                }
+
 
             } catch (Exception e) {
                 e.printStackTrace();
+
+
                 if (context instanceof OrderConfirmActivity) {
                     ((OrderConfirmActivity) context).callbackFunction();
                 }
@@ -564,6 +584,11 @@ public class TanzaniaPrintLog {
                         System.out.println("collection--> " + jsnData.toString());
                     }
 
+                    if (request.equals(MyApplication.CREDIT_REQUEST)) {
+                        parseCreditResponse(jsnData, address);
+                        System.out.println("Credit--> " + jsnData.toString());
+                    }
+
                     if (request.equals(MyApplication.EXPENSE_REQUEST)) {
                         parseSalesExpenseResponse(jsnData, address);
                         System.out.println("Expense--> " + jsnData.toString());
@@ -624,6 +649,11 @@ public class TanzaniaPrintLog {
 
                     if (request.equals(MyApplication.COLLECTION_REQUEST)) {
                         parseCollectionResponse(jsnData, address);
+                    }
+
+                    if (request.equals(MyApplication.CREDIT_REQUEST)) {
+                        parseCreditResponse(jsnData, address);
+                        System.out.println("Credit--> " + jsnData.toString());
                     }
                     if (request.equals(MyApplication.EXPENSE_REQUEST)) {
                         parseSalesExpenseResponse(jsnData, address);
@@ -1080,6 +1110,9 @@ public class TanzaniaPrintLog {
 
         } catch (Exception e) {
             e.printStackTrace();
+            if (context instanceof OrderConfirmActivity) {
+                ((OrderConfirmActivity) context).callbackFunction();
+            }
         }
     }
 
@@ -1554,6 +1587,103 @@ public class TanzaniaPrintLog {
             if (context instanceof CollectionListActivity) {
                 ((CollectionListActivity) context).callbackFunctionExchange();
             }
+        }
+    }
+
+    //Credit Recipt Print
+    void parseCreditResponse(JSONObject object, String args) {
+
+        try {
+
+            int i = 1;
+            myPrinter.initPrinter();
+            myPrinter.setLeftMargin(4);
+            myPrinter.setFont(0, 0, 0, 0, 0);
+            myPrinter.setPrinter(PrinterConstants.Command.ALIGN, PrinterConstants.Command.ALIGN_LEFT);
+
+            //   {"ROUTE":"WA1","OrderDate":"15-Jun-2024","TIME":"10:41","SALESMAN":"VAN SALE","DOCUMENT NO":"SMC3350021","COMPANY":"XYZ Sales Enterprises","C_ADDRESS":"Nankonge Kajansi","C_TIN":"10045454345","C_EMAIL":"info@xyzsales.com","CUSTOMER":"A AND B SHOPERS ","ADDRESS":"Kampala","PHONE":"775872694","HEADERS":["Invoice#","Invoice Date","Due Amount","Amount Paid"],"totalPaidAmt":"829.83","data":[["SMC3350021","15-Jun-2024","829.83","829.83"]]}
+
+            //Print Header
+            printInvoiceHeaderNewTime(myPrinter, "Collection", object.getString("DOCUMENT NO"), object.getString("OrderDate"),
+                    object.getString("TIME"));
+
+            StringBuffer sb;
+
+            myPrinter.setPrinter(PrinterConstants.Command.PRINT_AND_WAKE_PAPER_BY_LINE, i++);
+            myPrinter.setFont(0, 1, 0, 0, 0);
+            myPrinter.setPrinter(PrinterConstants.Command.ALIGN, PrinterConstants.Command.ALIGN_CENTER);
+            sb = new StringBuffer();
+            sb.append("CREDIT RECEIPT");
+            // sb.append(customerType);
+
+            myPrinter.printText(sb.toString());
+            myPrinter.setPrinter(PrinterConstants.Command.PRINT_AND_WAKE_PAPER_BY_LINE, i++);
+            myPrinter.setFont(0, 0, 0, 0, 0);
+
+            myPrinter.setPrinter(PrinterConstants.Command.ALIGN, PrinterConstants.Command.ALIGN_LEFT);
+            sb = new StringBuffer();
+            sb.append(object.getString("COMPANY") + "\nAddress: " + object.getString("C_ADDRESS") + "\nTIN Number: " + object.getString("C_TIN") + "\nEmail:" + object.getString("C_EMAIL") + "\n\n");
+
+            sb.append("Customer:" + object.getString("CUSTOMER") + "\n" +
+                    object.getString("ADDRESS") + "\n" + "Phone No:" + object.getString("PHONE") + "\n"
+                    + "\n");
+
+            sb.append("Salesman Name:" + object.getString("SALESMAN") + "\n" + "Salesman No:" + object.getString("SALESMANNo") + "\n"
+                    + "Route:" + object.getString("ROUTE") + "\nContact No:" + object.getString("SALESMAN_CON") + "\n\n");
+
+
+            myPrinter.printText(sb.toString());
+
+            String mAddress = object.getString("C_ADDRESS");
+            String mTin = "Tin No: " + object.getString("C_TIN");
+
+
+
+            sb = new StringBuffer();
+            sb.append("===============================================\n");
+            myPrinter.printText(sb.toString());
+
+            JSONArray jData = object.getJSONArray(JsonRpcUtil.PARAM_DATA);
+            printTableCreditNew(myPrinter, jData); // Print Data in Table Body
+
+            sb = new StringBuffer();
+            sb.append("-----------------------------------------------\n");
+            myPrinter.printText(sb.toString());
+
+            myPrinter.setFont(0, 0, 0, 1, 0);
+            sb = new StringBuffer();
+            sb.append("Total Credit Amount:" + object.getString("totalPaidAmt") + "\n");
+            myPrinter.printText(sb.toString());
+
+
+            sb = new StringBuffer();
+            sb.append("===============================================\n");
+            myPrinter.printText(sb.toString());
+
+            myPrinter.setFont(0, 0, 0, 0, 0);
+
+
+            myPrinter.setFont(0, 0, 0, 0, 0);
+            myPrinter.setPrinter(PrinterConstants.Command.ALIGN, PrinterConstants.Command.ALIGN_LEFT);
+            sb = new StringBuffer();
+            sb.append("-----------------              ---------------\n");
+            sb.append("Salesman Signature            Depot Signature\n");
+            myPrinter.printText(sb.toString());
+
+
+            myPrinter.setPrinter(PrinterConstants.Command.PRINT_AND_WAKE_PAPER_BY_LINE, i++);
+
+            if (context instanceof OrderConfirmActivity) {
+                ((OrderConfirmActivity) context).callbackFunction();
+            }
+
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            if (context instanceof OrderConfirmActivity) {
+                ((OrderConfirmActivity) context).callbackFunction();
+            }
+
         }
     }
 
@@ -2806,11 +2936,47 @@ public class TanzaniaPrintLog {
         }
     }
 
-    public static void printTableCollectionNew(PrinterInstance mPrinter, JSONArray jData) {
+    public static void printTableCreditNew(PrinterInstance mPrinter, JSONArray jData) {
+        String column = "Invoice#;Invoice Date;Amount";
+        Table table = null;
+        // table = new Table(column, ";", new int[]{34, 5, 5, 9, 12});
+        table = new Table(column, ";", new int[]{14, 14, 13, 4});
+        table.setColumnAlignRight(false);
+        mPrinter.printTable(table);
+
+        StringBuffer sb = new StringBuffer();
+        sb.append("===============================================\n");
+        mPrinter.printText(sb.toString());
+
+        try {
+            for (int i = 0; i < jData.length(); i++) {
+                JSONArray jArr = jData.getJSONArray(i);
+
+                String invNo = jArr.getString(0);
+                String date = jArr.getString(1);
+                String paid = jArr.getString(2);
+
+
+                String columnRow = "" + invNo + ";" + date + ";" + paid;
+                Table tableRow = null;
+                tableRow = new Table(columnRow, ";", new int[]{14, 14, 13, 4});
+                // tableRow = new Table(columnRow, ";", new int[]{34, 5, 5, 9, 12});
+                tableRow.setColumnAlignRight(false);
+
+                mPrinter.printTable(tableRow);
+
+            }
+        } catch (Exception e2) {
+            e2.printStackTrace();
+        }
+    }
+
+
+    public static void printTableCollectionNew1(PrinterInstance mPrinter, JSONArray jData) {
         String column = "Invoice#;Invoice Date;Due Amount;Amount Paid";
         Table table = null;
         // table = new Table(column, ";", new int[]{34, 5, 5, 9, 12});
-        table = new Table(column, ";", new int[]{14, 14, 13, 12, 4});
+        table = new Table(column, ";", new int[]{9, 14, 13, 14});
         table.setColumnAlignRight(false);
         mPrinter.printTable(table);
 
@@ -2830,7 +2996,44 @@ public class TanzaniaPrintLog {
 
                 String columnRow = "" + invNo + ";" + date + ";" + due + ";" + paid;
                 Table tableRow = null;
-                tableRow = new Table(columnRow, ";", new int[]{14, 14, 13, 12, 4});
+                //tableRow = new Table(columnRow, ";", new int[]{14, 14, 13, 12, 4});
+                tableRow = new Table(columnRow, ";", new int[]{14, 12, 9, 20});
+                // tableRow = new Table(columnRow, ";", new int[]{34, 5, 5, 9, 12});
+                tableRow.setColumnAlignRight(false);
+
+                mPrinter.printTable(tableRow);
+
+            }
+        } catch (Exception e2) {
+            e2.printStackTrace();
+        }
+    }
+    public static void printTableCollectionNew(PrinterInstance mPrinter, JSONArray jData) {
+        String column = "Invoice#;Due Amount;Amount Paid";
+        Table table = null;
+        // table = new Table(column, ";", new int[]{34, 5, 5, 9, 12});
+        table = new Table(column, ";", new int[]{16, 13, 14});
+        table.setColumnAlignRight(false);
+        mPrinter.printTable(table);
+
+        StringBuffer sb = new StringBuffer();
+        sb.append("===============================================\n");
+        mPrinter.printText(sb.toString());
+
+        try {
+            for (int i = 0; i < jData.length(); i++) {
+                JSONArray jArr = jData.getJSONArray(i);
+
+                String invNo = jArr.getString(0);
+                String date = jArr.getString(1);
+                String due = jArr.getString(2);
+                String paid = jArr.getString(3);
+
+
+                String columnRow = "" + invNo + ";" + due + ";" +  paid;
+                Table tableRow = null;
+                //tableRow = new Table(columnRow, ";", new int[]{14, 14, 13, 12, 4});
+                tableRow = new Table(columnRow, ";", new int[]{18, 12, 20});
                 // tableRow = new Table(columnRow, ";", new int[]{34, 5, 5, 9, 12});
                 tableRow.setColumnAlignRight(false);
 

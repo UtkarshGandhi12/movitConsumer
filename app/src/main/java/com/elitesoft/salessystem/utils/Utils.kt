@@ -670,11 +670,19 @@ object Utils {
         return df.format(c)
     }
 
-    fun get24CurrentTime(): String {
+    fun get24CurrentTime1(): String {
         val c = Calendar.getInstance().time
         println("Current time => $c")
         val df = SimpleDateFormat("HH:mm:ss")
         return df.format(c)
+    }
+
+    fun get24CurrentTime(): String {
+        val calendar = Calendar.getInstance().time
+        val df = SimpleDateFormat("HH:mm:ss", Locale.getDefault())
+        val formattedTime = df.format(calendar)
+        println("Formatted time => $formattedTime")
+        return formattedTime
     }
 
     fun isFor6to8(): Boolean {

@@ -3,6 +3,7 @@ package com.elitesoft.salessystem.fragment
 import android.app.AlertDialog
 import android.app.Dialog
 import android.content.Context
+import android.content.DialogInterface
 import android.content.Intent
 import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
@@ -14,14 +15,24 @@ import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.ArrayAdapter
 import android.widget.EditText
 import android.widget.LinearLayout
+import android.widget.TextView
 import android.widget.Toast
 import androidx.databinding.DataBindingUtil
 import androidx.fragment.app.Fragment
 import com.elitesoft.salessystem.R
-import com.elitesoft.salessystem.activity.*
+import com.elitesoft.salessystem.activity.AddCustomerActivity
+import com.elitesoft.salessystem.activity.CollectionListActivity
+import com.elitesoft.salessystem.activity.CustomerDetailActivity
+import com.elitesoft.salessystem.activity.DeliveryListActivity
+import com.elitesoft.salessystem.activity.EditCustomerActivity
+import com.elitesoft.salessystem.activity.InvoiceListActivity
+import com.elitesoft.salessystem.activity.LoginActivity
+import com.elitesoft.salessystem.activity.OrderListActivity
+import com.elitesoft.salessystem.activity.ReturnListActivity
+import com.elitesoft.salessystem.activity.SurveyListActivity
+import com.elitesoft.salessystem.activity.ViewCustomerShopMapActivity
 import com.elitesoft.salessystem.adapter.CustomerAdapter
 import com.elitesoft.salessystem.adapter.CustomerAdapterPending
 import com.elitesoft.salessystem.common.AppConstants
@@ -34,9 +45,9 @@ import com.elitesoft.salessystem.databinding.FragmentCustomerBinding
 import com.elitesoft.salessystem.interfaces.OnItemClickListener
 import com.elitesoft.salessystem.interfaces.OnMapItemClickListener
 import com.elitesoft.salessystem.localdb.DatabaseHandler
-import com.elitesoft.salessystem.merchandiser.MechandiserDashboardActivity
 import com.elitesoft.salessystem.model.CustomerData
 import com.elitesoft.salessystem.model.ItemData
+import com.elitesoft.salessystem.model.ShopCloseReasonData
 import com.elitesoft.salessystem.model.Transaction
 import com.elitesoft.salessystem.model.VisitedList
 import com.elitesoft.salessystem.restAPI.ApiClient
@@ -46,6 +57,10 @@ import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.gson.Gson
 import com.google.gson.JsonIOException
 import com.google.gson.JsonObject
+import com.google.mlkit.vision.barcode.common.Barcode
+import com.google.mlkit.vision.codescanner.GmsBarcodeScanner
+import com.google.mlkit.vision.codescanner.GmsBarcodeScannerOptions
+import com.google.mlkit.vision.codescanner.GmsBarcodeScanning
 import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response
@@ -67,12 +82,32 @@ class CustomerFragment : Fragment(), OnItemClickListener, OnMapItemClickListener
     private val ARGUMENT_SYNC = "sync"
     var syncValue: Boolean = false
 
+    private lateinit var scanner: GmsBarcodeScanner
+    private var baseActivity: BaseActivity? = null
+    var arrPaymentTerm: ArrayList<ShopCloseReasonData.Data> = ArrayList()
+    var arrTerm = arrayOfNulls<String>(0)
+
     fun newInstance(encounter: Boolean): CustomerFragment {
         val fragment: CustomerFragment = CustomerFragment()
         val bundle = Bundle()
         bundle.putBoolean(ARGUMENT_SYNC, encounter)
         fragment.arguments = bundle
         return fragment
+    }
+
+
+    override fun onAttach(context: Context) {
+        super.onAttach(context)
+        if (context is BaseActivity) {
+            baseActivity = context
+        }
+    }
+
+    override fun onDetach() {
+        super.onDetach()
+        baseActivity!!.baseBinding.btnScanQr.visibility = View.GONE
+        baseActivity!!.baseBinding.btnMap.visibility = View.GONE
+        baseActivity = null
     }
 
     override fun onCreateView(
@@ -100,6 +135,13 @@ class CustomerFragment : Fragment(), OnItemClickListener, OnMapItemClickListener
             binding.txtPendingCount.text = "0"
         }
 
+        val options = GmsBarcodeScannerOptions.Builder()
+            .setBarcodeFormats(Barcode.FORMAT_QR_CODE)
+            .build()
+
+        scanner = GmsBarcodeScanning.getClient(requireContext(), options)
+
+        getShopCloseReason()
 
         //Plan Cust Count
         planCustomer = ArrayList()
@@ -112,6 +154,7 @@ class CustomerFragment : Fragment(), OnItemClickListener, OnMapItemClickListener
         } else {
             binding.textView.text = "0"
         }
+
 
         //All Cust Count
         allCustomer = ArrayList()
@@ -127,6 +170,13 @@ class CustomerFragment : Fragment(), OnItemClickListener, OnMapItemClickListener
 
         binding.btnSync.visibility = View.VISIBLE
         mPreferenceManager = SharedPreferenceManager(requireContext())
+
+        baseActivity!!.baseBinding.btnScanQr.visibility = View.VISIBLE
+        baseActivity!!.baseBinding.btnMap.visibility = View.VISIBLE
+
+        baseActivity!!.baseBinding.btnScanQr.setOnClickListener {
+            startScanning()
+        }
 
         binding.btnAll.setOnClickListener {
             binding.btnSync.visibility = View.VISIBLE
@@ -228,7 +278,57 @@ class CustomerFragment : Fragment(), OnItemClickListener, OnMapItemClickListener
             }
         })
 
+
+
         return binding.root
+    }
+
+    private fun getShopCloseReason() {
+        arrPaymentTerm.clear()
+        arrPaymentTerm = db!!.getAllShopCloseReason()
+        arrTerm = arrayOfNulls<String>(arrPaymentTerm.size)
+        //  arrTerm = arrayOfNulls<String>(0)
+        var i = 0
+        if (arrPaymentTerm.isNotEmpty()) {
+            for (mExp in arrPaymentTerm) {
+                arrTerm[i] = mExp.resonName.toString()
+                i++
+            }
+        }
+    }
+
+    private fun startScanning() {
+        scanner.startScan()
+            .addOnSuccessListener { barcode ->
+                var rawValue = barcode.rawValue
+                // rawValue="EDS999"
+                // Toast.makeText(context, rawValue, Toast.LENGTH_SHORT).show()
+
+                var mCustomer: CustomerData.Data? = null
+
+                allCustomer = ArrayList()
+                allCustomer.clear()
+                allCustomer = db!!.getAllCustomer()
+
+                for (mCus in allCustomer!!) {
+                    if (mCus.EDS_customer_from == rawValue) {
+                        mCustomer = mCus
+                        break
+                    }
+                }
+                if (mCustomer == null) {
+                    Utils.displayAlert(requireContext(), "Customer not found.")
+                } else {
+                    shopDialog(mCustomer!!, 0)
+                }
+
+            }
+            .addOnCanceledListener {
+                Toast.makeText(context, "Scanning canceled", Toast.LENGTH_SHORT).show()
+            }
+            .addOnFailureListener { e ->
+                Toast.makeText(context, "Scanning failed: ${e.message}", Toast.LENGTH_SHORT).show()
+            }
     }
 
 
@@ -465,11 +565,11 @@ class CustomerFragment : Fragment(), OnItemClickListener, OnMapItemClickListener
 //                    LatLng(25.0000,72.000)
                     LatLng(AppConstants.Latitude.toDouble(), AppConstants.Longitude.toDouble())
                 )
-               /* if (!uespass) {
-                    showPasswordDialog(mCustomer, "close", uespass)
-                    mCustomSpaceDialog.dismiss()
-                    return@setOnClickListener
-                }*/
+                /* if (!uespass) {
+                     showPasswordDialog(mCustomer, "close", uespass)
+                     mCustomSpaceDialog.dismiss()
+                     return@setOnClickListener
+                 }*/
                 mCustomSpaceDialog.dismiss()
                 setData(mCustomer, "close", uespass)
             }
@@ -514,6 +614,10 @@ class CustomerFragment : Fragment(), OnItemClickListener, OnMapItemClickListener
 
     var reason: String = ""
     lateinit var edt_comment: EditText
+    lateinit var lytReason: LinearLayout
+    lateinit var tvShopCloseReason: TextView
+    var mPaymentTermId = ""
+    private var builder: androidx.appcompat.app.AlertDialog.Builder? = null
     private fun shopCloseDialog(mCustomer: CustomerData.Data, isOpen: String, uespass: Boolean) {
         val mCustomSpaceDialog: Dialog
         try {
@@ -527,6 +631,37 @@ class CustomerFragment : Fragment(), OnItemClickListener, OnMapItemClickListener
             mCustomSpaceDialog.setContentView(R.layout.close_popup_view)
 
             edt_comment = mCustomSpaceDialog.findViewById(R.id.edt_comment) as EditText
+            lytReason = mCustomSpaceDialog.findViewById(R.id.lytShopclose) as LinearLayout
+            tvShopCloseReason = mCustomSpaceDialog.findViewById(R.id.txtShopCloseReason) as TextView
+
+            lytReason.setOnClickListener {
+                builder = androidx.appcompat.app.AlertDialog.Builder(requireContext())
+                builder!!.setTitle("Select Shop Close Reason")
+                builder!!.setItems(arrTerm,
+                    DialogInterface.OnClickListener { dialog, which ->
+                        tvShopCloseReason.text = arrPaymentTerm.get(which).resonName
+                        mPaymentTermId = arrPaymentTerm.get(which).id!!.toString()
+                        val selectedReason = arrPaymentTerm[which].resonName.trim().replace("\u2060", "")
+                        if (selectedReason.equals("Other", ignoreCase = true)) {
+                            edt_comment.visibility = View.VISIBLE
+                        } else {
+                            edt_comment.visibility = View.GONE
+                        }
+
+                      /*  if(arrPaymentTerm.get(which).resonName.toString()=="Other"){
+                            edt_comment.visibility=View.VISIBLE
+                        }else{
+                            edt_comment.visibility=View.GONE
+                        }*/
+
+                    })
+
+                // create and show the alert dialog
+                // create and show the alert dialog
+
+                val dialog = builder!!.create()
+                dialog.show()
+            }
 
             mCustomSpaceDialog.findViewById<View>(R.id.btn_cancel).setOnClickListener {
 
@@ -562,6 +697,7 @@ class CustomerFragment : Fragment(), OnItemClickListener, OnMapItemClickListener
         mVisited.longitude = AppConstants.Longitude
         mVisited.visitedOffId = visitedId
         mVisited.reason = reason
+        mVisited.reasonId=mPaymentTermId
         db!!.insertVisitedCustomer(mVisited, if (isOpen.equals("open")) "open" else "close")
 
         if (isOpen.equals("open")) {
@@ -663,6 +799,7 @@ class CustomerFragment : Fragment(), OnItemClickListener, OnMapItemClickListener
             jObj.addProperty("used_pass ", mComplain.usedPass)
             jObj.addProperty("id", mComplain.visitedOffId)
             jObj.addProperty("reason", mComplain.reason)
+            jObj.addProperty("predifined_reason_id", mComplain.reasonId)
 
         } catch (e: JsonIOException) {
             e.printStackTrace()
@@ -769,7 +906,7 @@ class CustomerFragment : Fragment(), OnItemClickListener, OnMapItemClickListener
         var mROuteId = mPreferenceManager!!.getUserId()
         var mCustomerType = mPreferenceManager!!.getString(Constants.CUSTOMER_TYPE)
         var mURL = MyApplication.ROUTE_CUSTOMER_LIST + mCustomerType + "/" + mROuteId
-        System.out.println("URL--> "+mURL)
+        System.out.println("URL--> " + mURL)
 
         try {
 

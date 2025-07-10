@@ -57,6 +57,10 @@ class DailyReportActivity : BaseActivity() {
         binding.layBanking.setOnClickListener {
             startActivity(Intent(me, BankingReportListActivity::class.java))
         }
+
+        binding.layCollectionReport.setOnClickListener {
+            startActivity(Intent(me, CollectionReportListActivity::class.java))
+        }
     }
 
 }

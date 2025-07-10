@@ -1709,14 +1709,14 @@ public class TanzaniaPrintLogDisplay {
 
 
             sb = new StringBuffer();
-            sb.append("================================================\n");
+            sb.append("==============================================\n");
             myPrinter.printText(sb.toString());
 
             JSONArray jData = object.getJSONArray(JsonRpcUtil.PARAM_DATA);
             printTableInvoice(myPrinter, jData); // Print Data in Table Body
 
             sb = new StringBuffer();
-            sb.append("-------------------------------------------------\n");
+            sb.append("-----------------------------------------------\n");
             myPrinter.printText(sb.toString());
 
 
@@ -1757,12 +1757,12 @@ public class TanzaniaPrintLogDisplay {
 */
 
             columnfinal = "" + ";" + "Total Amount: " + total_invoice;
-            table1 = new Table(columnfinal, ";", new int[]{24, 36});
+            table1 = new Table(columnfinal, ";", new int[]{18, 36});
             table1.setColumnAlignRight(false);
             myPrinter.printTable(table1);
 
             sb = new StringBuffer();
-            sb.append("================================================================\n");
+            sb.append("===============================================\n");
             myPrinter.printText(sb.toString());
 
             //myPrinter.setFont(0, 0, 0, 0, 0);
@@ -2028,7 +2028,7 @@ public class TanzaniaPrintLogDisplay {
         mPrinter.printTable(table);
 
         StringBuffer sb = new StringBuffer();
-        sb.append("================================================================\n");
+        sb.append("==============================================\n");
         mPrinter.printText(sb.toString());
 
         try {

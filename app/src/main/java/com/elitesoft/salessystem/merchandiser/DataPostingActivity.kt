@@ -1393,7 +1393,7 @@ class DataPostingActivity : BaseActivity() {
             jObj.addProperty("salesman_id", mPreferenceManager!!.getUserId())
             jObj.addProperty("warehouse_id", mPreferenceManager!!.getString(Constants.WAREHOUSE_ID))
             jObj.addProperty("route_id", mPreferenceManager!!.getString(Constants.ROUTEID))
-            jObj.addProperty("trip_id", mPreferenceManager!!.getString(Constants.TRIPID))
+            jObj.addProperty("trip_id", mOrder.trip_id)
 
             jObj.add("Invoice", jsonArray)
         } catch (e: JsonIOException) {
@@ -1414,7 +1414,7 @@ class DataPostingActivity : BaseActivity() {
         try {
             jObj.addProperty("order_number", mOrder.orderNo)
             jObj.addProperty("route_id", mPreferenceManager!!.getString(Constants.ROUTEID))
-            jObj.addProperty("trip_id", mPreferenceManager!!.getString(Constants.TRIPID))
+            jObj.addProperty("trip_id", mOrder.trip_id)
             jObj.addProperty("salesman_id", mPreferenceManager!!.getUserId())
             jObj.addProperty("order_date", mOrder.orderDate)
             jObj.addProperty("route_delivery_date", mOrder.deliveryDate)
@@ -1503,7 +1503,7 @@ class DataPostingActivity : BaseActivity() {
         try {
             jObj.addProperty("collection_number", mOrder.collectionNo)
             jObj.addProperty("route_id", mPreferenceManager!!.getString(Constants.ROUTEID))
-            jObj.addProperty("trip_id", mPreferenceManager!!.getString(Constants.TRIPID))
+            jObj.addProperty("trip_id", mOrder.tripId)
             jObj.addProperty("salesman_id", mPreferenceManager!!.getUserId())
             jObj.addProperty("salesman", mPreferenceManager!!.getUserId())
             jObj.addProperty("warehouse_id", mPreferenceManager!!.getString(Constants.WAREHOUSE_ID))
