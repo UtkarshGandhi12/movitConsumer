@@ -50,6 +50,7 @@ class StockRequestDetailActivity : BaseActivity() {
     private var mAdapter: CommonAdapter<Item>? = null
     var bmpSign: Bitmap? = null
     var strDigitSign = ""
+    var mLoadPending:String=""
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -66,9 +67,16 @@ class StockRequestDetailActivity : BaseActivity() {
 
         mLoadNo = intent.getStringExtra("loadNo").toString()
         mStatus = intent.getStringExtra("status").toString()
+        mLoadPending = intent.getStringExtra("loadNoPending").toString()
+
+        System.out.println("load->"+mLoadNo)
 
         allItem = db!!.getAllLoadItem(mLoadNo)
-      //  System.out.println("Size--> " + allItem.size)
+
+        if(allItem.isEmpty()){
+            allItem=db!!.getAllLoadItemPending(mLoadPending)
+        }
+
         setUpRecycler()
 
         if (mStatus.lowercase() == "approved") {
@@ -94,7 +102,7 @@ class StockRequestDetailActivity : BaseActivity() {
         transaction.tr_customer_num = ""
         transaction.tr_customer_name = ""
         transaction.tr_salesman_id = mPreferenceManager!!.getUserId()
-        transaction.tr_invoice_id = mLoadNo
+        transaction.tr_invoice_id = mLoadPending
         transaction.tr_order_id = ""
         transaction.tr_collection_id = ""
         transaction.tr_pyament_id = ""

@@ -311,19 +311,35 @@ class AddStockActivity : BaseActivity(), OnItemClickListener {
     override fun onItemsClick(position: Int, tag: String) {
         itemBrandPosition = getBrandItemPosition(position)
         itemPosition = getItemPosition(position)
-
-        startActivityForResult(
-            Intent(this@AddStockActivity, InputOrderQtyDialogActivity::class.java).apply {
-                this.putExtra("item_code", brandItemList!![itemBrandPosition].itemCode)
-                this.putExtra(
-                    "uom_list",
-                    Gson().toJson(brandItemList!![itemBrandPosition].itemSelectUOM)
-                )
-                this.putExtra("cust_cat_id", customerCatId)
-                this.putExtra("type", mType)
-            },
-            intentCode
-        )
+        if (mType == "Order") {
+            startActivityForResult(
+                Intent(this@AddStockActivity, InputOrderQtyDialogActivity::class.java).apply {
+                    this.putExtra("item_code", brandItemList!![itemBrandPosition].itemCode)
+                    this.putExtra(
+                        "uom_list",
+                        Gson().toJson(brandItemList!![itemBrandPosition].itemSelectUOM)
+                    )
+                    this.putExtra("cust_cat_id", customerCatId)
+                    this.putExtra("type", mType)
+                    this.putExtra("cust_below", mCustomer!!.discount_below_60k)
+                    this.putExtra("cust_above", mCustomer!!.discount_above_60k)
+                },
+                intentCode
+            )
+        }else{
+            startActivityForResult(
+                Intent(this@AddStockActivity, InputOrderQtyDialogActivity::class.java).apply {
+                    this.putExtra("item_code", brandItemList!![itemBrandPosition].itemCode)
+                    this.putExtra(
+                        "uom_list",
+                        Gson().toJson(brandItemList!![itemBrandPosition].itemSelectUOM)
+                    )
+                    this.putExtra("cust_cat_id", customerCatId)
+                    this.putExtra("type", mType)
+                },
+                intentCode
+            )
+        }
     }
 
     fun getBrandItemPosition(itemId: Int): Int {

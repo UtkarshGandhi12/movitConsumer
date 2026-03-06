@@ -107,6 +107,7 @@ class OrderListActivity : BaseActivity() {
                         startActivity(
                             Intent(this@OrderListActivity, InvoiceDetailActivity::class.java)
                                 .putExtra("orderNo", mData.orderNo)
+                                .putExtra("orderID", mData.stockId)
                                 .putExtra("Type", "Order")
                         )
                     }
@@ -174,7 +175,7 @@ class OrderListActivity : BaseActivity() {
                         if (response.body()!!.API_Status == 1) {
                             for (item in response.body()!!.Result) {
                                 db!!.updateOrdeStatus(
-                                    item.order_number, item.status
+                                    item.id.toString(), item.status
                                 )
                             }
                         }

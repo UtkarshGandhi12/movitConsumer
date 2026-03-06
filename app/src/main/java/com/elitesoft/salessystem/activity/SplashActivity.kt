@@ -70,7 +70,7 @@ class SplashActivity : BaseActivity() {
                         Constants.isSecurityCodeEntered = false
                         userInfo = mPreferenceManager!!.getUserInfo()
                         AppConstants.ROLE =
-                            mPreferenceManager!!.getUserInfo()!!.data.salesman_type_id
+                            mPreferenceManager!!.getUserInfo()!!.data.salesman_type_id.toString()
                         checkPermission()
                         if (userInfo!!.data.login_type.equals("user_login")) {
                             /* startActivity(Intent(this, AdminDashboardActivity::class.java))
@@ -137,7 +137,7 @@ class SplashActivity : BaseActivity() {
                             Constants.isSecurityCodeEntered = false
                             userInfo = mPreferenceManager!!.getUserInfo()
                             AppConstants.ROLE =
-                                mPreferenceManager!!.getUserInfo()!!.data.salesman_type_id
+                                mPreferenceManager!!.getUserInfo()!!.data.salesman_type_id.toString()
                             checkPermission()
                             if (userInfo!!.data.login_type.equals("user_login")) {
                                 /*  startActivity(Intent(this, AdminDashboardActivity::class.java))

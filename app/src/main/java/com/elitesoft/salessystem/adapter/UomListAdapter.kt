@@ -42,11 +42,13 @@ class UomListAdapter(
                 qtyList.filterIsInstance<UomData>()
             val mListData = list[position]
             (holder as View1ViewHolder).binding.item = mListData
-            (holder as View1ViewHolder).binding.tvUomPrice.text =
-                "Price: " + Utils.getCurrency(context!!) + " " + Utils.getCurrencyFormate(
-                    context!!,
-                    mListData.grossPrice.toFloat()
-                )
+            try {
+                (holder as View1ViewHolder).binding.tvUomPrice.text =
+                    "Price: " + Utils.getCurrency(context!!) + " " + Utils.getCurrencyFormate(
+                        context!!,
+                        mListData.grossPrice.toFloat()
+                    )
+            }catch (e:Exception){}
 
             if(tag_label=="SampleSale"){
                 holder.binding.tvUomPrice.visibility=View.GONE

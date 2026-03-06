@@ -4,6 +4,7 @@ import android.Manifest
 import android.content.DialogInterface
 import android.content.Intent
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.os.Environment
 import android.provider.MediaStore
@@ -139,7 +140,9 @@ class CashDepositActivity : BaseActivity() {
                                     depositType,
                                     mPhotoFile!!.absolutePath,
                                     bank_name,
-                                    mPreferenceManager!!.getString(Constants.TRIPID).toString()
+                                    mPreferenceManager!!.getString(Constants.TRIPID).toString(),
+                                    AppConstants.Latitude,
+                                    AppConstants.Longitude
                                 )
 
 
@@ -792,6 +795,52 @@ class CashDepositActivity : BaseActivity() {
      * On permanent denial opens settings dialog
      */
     private fun requestStoragePermission(isCamera: Boolean) {
+
+        val permissions = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            mutableListOf(
+                Manifest.permission.CAMERA,
+                Manifest.permission.READ_MEDIA_IMAGES
+            )
+        } else {
+            mutableListOf(
+                Manifest.permission.CAMERA,
+                Manifest.permission.READ_EXTERNAL_STORAGE,
+                Manifest.permission.WRITE_EXTERNAL_STORAGE
+            )
+        }
+
+        Dexter.withActivity(this)
+            .withPermissions(permissions)
+            .withListener(object : MultiplePermissionsListener {
+
+                override fun onPermissionsChecked(report: MultiplePermissionsReport) {
+                    if (report.areAllPermissionsGranted()) {
+                        if (isCamera) {
+                            dispatchTakePictureIntent()
+                        } else {
+                            dispatchGalleryIntent()
+                        }
+                    }
+
+                    if (report.isAnyPermissionPermanentlyDenied) {
+                        showSettingsDialog()
+                    }
+                }
+
+                override fun onPermissionRationaleShouldBeShown(
+                    permissions: List<PermissionRequest>,
+                    token: PermissionToken
+                ) {
+                    token.continuePermissionRequest()
+                }
+            })
+            .withErrorListener {
+                Toast.makeText(this, "Permission error", Toast.LENGTH_SHORT).show()
+            }
+            .check()
+    }
+
+    private fun requestStoragePermission1(isCamera: Boolean) {
         Dexter.withActivity(this)
             .withPermissions(
                 Manifest.permission.READ_EXTERNAL_STORAGE,

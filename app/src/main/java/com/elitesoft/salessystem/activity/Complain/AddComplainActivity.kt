@@ -6,6 +6,7 @@ import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
 import android.hardware.camera2.CameraCharacteristics
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.os.Environment
 import android.os.StrictMode
@@ -237,11 +238,13 @@ class AddComplainActivity : BaseActivity() {
 
     private fun addComplaint() {
 
-        var complaint_no =
+       /* var complaint_no =
             Utils.getLastIndex(
                 mPreferenceManager!!.getString(Constants.COMPLAINT_FROM_LAST).toString(),
                 "complaint"
-            )
+            )*/
+
+        var complaint_no=db!!.generateComplainNumber()
 
         var mComplaint = Complaint()
         mComplaint.complaintId = complaint_no
@@ -489,6 +492,51 @@ class AddComplainActivity : BaseActivity() {
      * On permanent denial opens settings dialog
      */
     private fun requestStoragePermission(isCamera: Boolean) {
+
+        val permissions = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            mutableListOf(
+                Manifest.permission.CAMERA,
+                Manifest.permission.READ_MEDIA_IMAGES
+            )
+        } else {
+            mutableListOf(
+                Manifest.permission.CAMERA,
+                Manifest.permission.READ_EXTERNAL_STORAGE,
+                Manifest.permission.WRITE_EXTERNAL_STORAGE
+            )
+        }
+
+        Dexter.withActivity(this)
+            .withPermissions(permissions)
+            .withListener(object : MultiplePermissionsListener {
+
+                override fun onPermissionsChecked(report: MultiplePermissionsReport) {
+                    if (report.areAllPermissionsGranted()) {
+                        if (isCamera) {
+                            dispatchTakePictureIntent()
+                        } else {
+                            dispatchGalleryIntent()
+                        }
+                    }
+
+                    if (report.isAnyPermissionPermanentlyDenied) {
+                        showSettingsDialog()
+                    }
+                }
+
+                override fun onPermissionRationaleShouldBeShown(
+                    permissions: List<PermissionRequest>,
+                    token: PermissionToken
+                ) {
+                    token.continuePermissionRequest()
+                }
+            })
+            .withErrorListener {
+                Toast.makeText(this, "Permission error", Toast.LENGTH_SHORT).show()
+            }
+            .check()
+    }
+    private fun requestStoragePermission1(isCamera: Boolean) {
         Dexter.withActivity(this)
             .withPermissions(
                 Manifest.permission.READ_EXTERNAL_STORAGE,

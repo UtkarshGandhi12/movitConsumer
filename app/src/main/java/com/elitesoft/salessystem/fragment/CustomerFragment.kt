@@ -235,13 +235,14 @@ class CustomerFragment : Fragment(), OnItemClickListener, OnMapItemClickListener
         }
 
         binding.btnSync.setOnClickListener {
-            if (mType.equals("All")) {
-                getCustomerList()
-            } else if (mType.equals("Plan")) {
-                getPlannedCustomerList()
-            } else {
-                getPendingCustomerList()
-            }
+            /* if (mType.equals("All")) {
+                 getCustomerList()
+             } else if (mType.equals("Plan")) {
+                 getPlannedCustomerList()
+             } else {
+                 getPendingCustomerList()
+             }*/
+            getCustomerList()
 
         }
         setPlanCustomer()
@@ -641,18 +642,19 @@ class CustomerFragment : Fragment(), OnItemClickListener, OnMapItemClickListener
                     DialogInterface.OnClickListener { dialog, which ->
                         tvShopCloseReason.text = arrPaymentTerm.get(which).resonName
                         mPaymentTermId = arrPaymentTerm.get(which).id!!.toString()
-                        val selectedReason = arrPaymentTerm[which].resonName.trim().replace("\u2060", "")
+                        val selectedReason =
+                            arrPaymentTerm[which].resonName.trim().replace("\u2060", "")
                         if (selectedReason.equals("Other", ignoreCase = true)) {
                             edt_comment.visibility = View.VISIBLE
                         } else {
                             edt_comment.visibility = View.GONE
                         }
 
-                      /*  if(arrPaymentTerm.get(which).resonName.toString()=="Other"){
-                            edt_comment.visibility=View.VISIBLE
-                        }else{
-                            edt_comment.visibility=View.GONE
-                        }*/
+                        /*  if(arrPaymentTerm.get(which).resonName.toString()=="Other"){
+                              edt_comment.visibility=View.VISIBLE
+                          }else{
+                              edt_comment.visibility=View.GONE
+                          }*/
 
                     })
 
@@ -697,7 +699,7 @@ class CustomerFragment : Fragment(), OnItemClickListener, OnMapItemClickListener
         mVisited.longitude = AppConstants.Longitude
         mVisited.visitedOffId = visitedId
         mVisited.reason = reason
-        mVisited.reasonId=mPaymentTermId
+        mVisited.reasonId = mPaymentTermId
         db!!.insertVisitedCustomer(mVisited, if (isOpen.equals("open")) "open" else "close")
 
         if (isOpen.equals("open")) {
@@ -716,8 +718,6 @@ class CustomerFragment : Fragment(), OnItemClickListener, OnMapItemClickListener
         }*/
         Log.e("visited", Gson().toJson(mVisited))
         if (isOpen.equals("close")) {
-
-
             Handler().postDelayed({
                 db!!.updateRoutePlanPost(visitedId!!, "0")
                 val jObj = getVisitForPost()
@@ -886,15 +886,37 @@ class CustomerFragment : Fragment(), OnItemClickListener, OnMapItemClickListener
                             db!!.insertPendingCustomerNoDuplicate(response.body()!!.data)
                             pendingCustomer = ArrayList()
                             pendingCustomer.clear()
-                            setPendingCustomer()
+                            // setPendingCustomer()
 
+                            if (mType.equals("All")) {
+                                setAllCustomer()
+                            } else if (mType.equals("Plan")) {
+                                setPlanCustomer()
+                            } else {
+                                setPendingCustomer()
+                            }
+
+                        } else {
+                            if (mType.equals("All")) {
+                                setAllCustomer()
+                            } else if (mType.equals("Plan")) {
+                                setPlanCustomer()
+                            } else {
+                                setPendingCustomer()
+                            }
                         }
                     }
                 }
 
                 override fun onFailure(call: Call<CustomerData>, error: Throwable) {
                     //Utils.logData(this@DownloadingDataActivity, "Order Type Failed")
-
+                    if (mType.equals("All")) {
+                        setAllCustomer()
+                    } else if (mType.equals("Plan")) {
+                        setPlanCustomer()
+                    } else {
+                        setPendingCustomer()
+                    }
                 }
             })
     }
@@ -932,16 +954,17 @@ class CustomerFragment : Fragment(), OnItemClickListener, OnMapItemClickListener
                                 }
                             }
                         }
-                        Utils.dismissDialog()
-                        setAllCustomer()
-                        //  getPlannedCustomerList()
+                        //Utils.dismissDialog()
+
+                        getPlannedCustomerList()
+
 
                     }
 
                     override fun onFailure(call: Call<CustomerData>, error: Throwable) {
                         //Utils.logData(this@DownloadingDataActivity, "Order Type Failed")
                         Utils.dismissDialog()
-                        // getPlannedCustomerList()
+                        getPlannedCustomerList()
                     }
                 })
 
@@ -986,14 +1009,18 @@ class CustomerFragment : Fragment(), OnItemClickListener, OnMapItemClickListener
                             }
                         }
 
+
                         //setAllCustomer()
-                        setPlanCustomer()
+                        // setPlanCustomer()
+                        getPendingCustomerList()
+
 
                     }
 
                     override fun onFailure(call: Call<CustomerData>, error: Throwable) {
                         //Utils.logData(this@DownloadingDataActivity, "Order Type Failed")
                         Utils.dismissDialog()
+                        getPendingCustomerList()
                     }
                 })
 

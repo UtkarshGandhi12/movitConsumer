@@ -7,6 +7,7 @@ import android.os.Bundle
 import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
+import com.elitesoft.salessystem.common.AppConstants
 import com.elitesoft.salessystem.common.BaseActivity
 import com.elitesoft.salessystem.common.Constants
 import com.elitesoft.salessystem.common.MyApplication
@@ -18,6 +19,7 @@ import com.elitesoft.salessystem.model.Order
 import com.elitesoft.salessystem.model.Transaction
 import com.elitesoft.salessystem.printer.PrintLog
 import com.elitesoft.salessystem.printer.TanzaniaPrintLog
+import com.elitesoft.salessystem.utils.PrinterHelper
 import com.elitesoft.salessystem.utils.Utils
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
@@ -61,6 +63,7 @@ class DirectPaymentDetailActivity : BaseActivity() {
     var fdnCode: String = ""
     var fdnQR: String = ""
     var str_invoice_total: String = ""
+    var discount_type:String=""
 
     var orderItemsList: ArrayList<ItemData.Data> = ArrayList()
 
@@ -85,6 +88,8 @@ class DirectPaymentDetailActivity : BaseActivity() {
         mPaidAmount = intent.getStringExtra("invoiceAmount").toString()
         mInvNo = intent.getStringExtra("invoiceNo").toString()
         mInvoiceType = intent.getStringExtra("invoicetype").toString()
+        discount_type = intent.getStringExtra("discount_type").toString()
+
 
 
 
@@ -92,10 +97,10 @@ class DirectPaymentDetailActivity : BaseActivity() {
         mCustomerType = db!!.getCustomerType(mCustomer!!.customerId.toString())
 
 
-     /*   orderDate = intent.getStringExtra("orderDate").toString()*/
-        orderDate=Utils.getCurrentDate() + " " + Utils.get24CurrentTime()
-       /* delveryDates = intent.getStringExtra("deliveryDate").toString()*/
-        delveryDates=Utils.getCurrentDate() + " " + Utils.get24CurrentTime()
+        /*   orderDate = intent.getStringExtra("orderDate").toString()*/
+        orderDate = Utils.getCurrentDate() + " " + Utils.get24CurrentTime()
+        /* delveryDates = intent.getStringExtra("deliveryDate").toString()*/
+        delveryDates = Utils.getCurrentDate() + " " + Utils.get24CurrentTime()
 
         System.out.println("Check--> " + orderDate + ", " + delveryDates)
         customerId = intent.getStringExtra("customerId").toString()
@@ -116,7 +121,7 @@ class DirectPaymentDetailActivity : BaseActivity() {
         val strObj = intent!!.getStringExtra("orderItemList")
         val listOfUomType: Type = object : TypeToken<List<ItemData.Data?>?>() {}.type
 
-        System.out.println("pp-->"+strObj)
+        System.out.println("pp-->" + strObj)
         orderItemsList = Gson().fromJson(strObj, listOfUomType)
 
 
@@ -159,7 +164,7 @@ class DirectPaymentDetailActivity : BaseActivity() {
         paidAmt = binding.edtAmount.text.toString()
         paidAmt = paidAmt.replace(",", "")
 
-        if (collectionNo.isEmpty())
+       /* if (collectionNo.isEmpty())
             Log.e(
                 "collectionno",
                 mPreferenceManager!!.getString(Constants.COLLECTION_FROM_LAST).toString()
@@ -168,7 +173,8 @@ class DirectPaymentDetailActivity : BaseActivity() {
             Utils.getLastIndex(
                 mPreferenceManager!!.getString(Constants.COLLECTION_FROM_LAST).toString(),
                 "collection"
-            )
+            )*/
+        collectionNo=db!!.generateCollectionNumber()
 
         bankName = ""
         chequeDate = ""
@@ -199,8 +205,11 @@ class DirectPaymentDetailActivity : BaseActivity() {
         mOrder.collectionBank = bankName
         mOrder.mobileNumber = ""
         mOrder.mobileName = ""
-        mOrder.paymentMode="Cash"
-        mOrder.trip_id=mPreferenceManager!!.getString(Constants.TRIPID)
+        mOrder.paymentMode = "Cash"
+        mOrder.trip_id = mPreferenceManager!!.getString(Constants.TRIPID)
+        mOrder.discount_type=discount_type
+        mOrder.latitude = AppConstants.Latitude
+        mOrder.longitude=AppConstants.Longitude
 
         db!!.insertDirectInvoice(mOrder, orderItemsList)
 
@@ -242,7 +251,7 @@ class DirectPaymentDetailActivity : BaseActivity() {
         /*if (mInvoiceType == "Draft") {
 
         } else {*/
-            db!!.insertInvoiceCopy(mOrder, orderItemsList)
+        db!!.insertInvoiceCopy(mOrder, orderItemsList)
         //}
         db!!.markForDirectInvoicePost(mInvNo)
 
@@ -276,6 +285,11 @@ class DirectPaymentDetailActivity : BaseActivity() {
                         val printObject = TanzaniaPrintLog(
                             this@DirectPaymentDetailActivity,
                             this@DirectPaymentDetailActivity
+                        )
+                        printObject.execute("", jsonArray)
+                    } else if (printer_configue == "ssevdv") {
+                        val printObject = PrinterHelper(
+                            this@DirectPaymentDetailActivity, this@DirectPaymentDetailActivity
                         )
                         printObject.execute("", jsonArray)
                     } else {

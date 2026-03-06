@@ -29,9 +29,20 @@ import androidx.recyclerview.widget.RecyclerView
 import com.elitesoft.salessystem.BuildConfig
 import com.elitesoft.salessystem.R
 import com.elitesoft.salessystem.activity.DownloadingActivity
+import com.elitesoft.salessystem.activity.MasterBankListActivity
+import com.elitesoft.salessystem.activity.MasterBrandListActivity
+import com.elitesoft.salessystem.activity.MasterCategoryListActivity
+import com.elitesoft.salessystem.activity.MasterComplaintTypeActivity
 import com.elitesoft.salessystem.activity.MasterDiscountListActivity
+import com.elitesoft.salessystem.activity.MasterItemListActivity
+import com.elitesoft.salessystem.activity.MasterLanguageListActivity
+import com.elitesoft.salessystem.activity.MasterPaymentTermActivity
+import com.elitesoft.salessystem.activity.MasterPricingListActivity
+import com.elitesoft.salessystem.activity.MasterSubCategoryListActivity
+import com.elitesoft.salessystem.activity.MasterTradingCenterListActivity
 import com.elitesoft.salessystem.activity.ViewAttendanceMapActivity
 import com.elitesoft.salessystem.common.AppConstants
+import com.elitesoft.salessystem.common.BaseActivity.Companion.userInfo
 import com.elitesoft.salessystem.common.Constants
 import com.elitesoft.salessystem.common.MyApplication
 import com.elitesoft.salessystem.common.SharedPreferenceManager
@@ -118,7 +129,8 @@ open class DashboardFragment : Fragment(), OnChartValueSelectedListener {
         setBarData()
         setRouteSuccessRate()
 
-        checkPermission()
+       // checkPermission()
+        copyLicense()
 
         if (Utils.isNetworkAvailable(requireContext())) {
             getCheckVersion()
@@ -128,24 +140,230 @@ open class DashboardFragment : Fragment(), OnChartValueSelectedListener {
         allItemList.clear()
         allItemList = db!!.getAllNewDiscount()
 
-        if (allItemList.isEmpty()) {
-            val alertDialogBuilder = AlertDialog.Builder(requireContext())
-            alertDialogBuilder.setTitle("Alert")
-                .setMessage("Discount data is not download please download or sync data from master data.")
-                .setCancelable(false)
-                .setPositiveButton(
-                    "Ok"
-                ) { dialog, which ->
-                    dialog.dismiss()
-                    startActivity(Intent(requireContext(), MasterDiscountListActivity::class.java))
-                }
-            // create alert dialog
-            val alertDialog = alertDialogBuilder.create()
-            // show it
-            alertDialog.show()
-            // Utils.displayAlert(requireContext(),"Discount data is not download please download from master data.")
+        if (userInfo!!.data.login_type == "salesman_login") {
+            if (allItemList.isEmpty()) {
+                val alertDialogBuilder = AlertDialog.Builder(requireContext())
+                alertDialogBuilder.setTitle("Alert")
+                    .setMessage("Discount data is not download please download or sync data from master data.")
+                    .setCancelable(false)
+                    .setPositiveButton(
+                        "Ok"
+                    ) { dialog, which ->
+                        dialog.dismiss()
+                        startActivity(
+                            Intent(
+                                requireContext(),
+                                MasterDiscountListActivity::class.java
+                            )
+                        )
+                    }
+                // create alert dialog
+                val alertDialog = alertDialogBuilder.create()
+                // show it
+                alertDialog.show()
+                // Utils.displayAlert(requireContext(),"Discount data is not download please download from master data.")
+            } else if (db!!.getAllItemList().isEmpty()) {
+                val alertDialogBuilder = AlertDialog.Builder(requireContext())
+                alertDialogBuilder.setTitle("Alert")
+                    .setMessage("Material data is not download please download or sync data from master data.")
+                    .setCancelable(false)
+                    .setPositiveButton(
+                        "Ok"
+                    ) { dialog, which ->
+                        dialog.dismiss()
+                        startActivity(Intent(requireContext(), MasterItemListActivity::class.java))
+                    }
+                // create alert dialog
+                val alertDialog = alertDialogBuilder.create()
+                // show it
+                alertDialog.show()
+            } else if (db!!.getAllNewPrice().isEmpty()) {
+                val alertDialogBuilder = AlertDialog.Builder(requireContext())
+                alertDialogBuilder.setTitle("Alert")
+                    .setMessage("Pricing plan data is not download please download or sync data from master data.")
+                    .setCancelable(false)
+                    .setPositiveButton(
+                        "Ok"
+                    ) { dialog, which ->
+                        dialog.dismiss()
+                        startActivity(
+                            Intent(
+                                requireContext(),
+                                MasterPricingListActivity::class.java
+                            )
+                        )
+                    }
+                // create alert dialog
+                val alertDialog = alertDialogBuilder.create()
+                // show it
+                alertDialog.show()
+            } else if (db!!.getAllBrand().isEmpty()) {
+                val alertDialogBuilder = AlertDialog.Builder(requireContext())
+                alertDialogBuilder.setTitle("Alert")
+                    .setMessage("Brand data is not download please download or sync data from master data.")
+                    .setCancelable(false)
+                    .setPositiveButton(
+                        "Ok"
+                    ) { dialog, which ->
+                        dialog.dismiss()
+                        startActivity(Intent(requireContext(), MasterBrandListActivity::class.java))
+                    }
+                // create alert dialog
+                val alertDialog = alertDialogBuilder.create()
+                // show it
+                alertDialog.show()
+            } else if (db!!.getAllExpenseType().isEmpty()) {
+                val alertDialogBuilder = AlertDialog.Builder(requireContext())
+                alertDialogBuilder.setTitle("Alert")
+                    .setMessage("Expense type is not download please download or sync data from master data.")
+                    .setCancelable(false)
+                    .setPositiveButton(
+                        "Ok"
+                    ) { dialog, which ->
+                        dialog.dismiss()
+                        startActivity(Intent(requireContext(), MasterBrandListActivity::class.java))
+                    }
+                // create alert dialog
+                val alertDialog = alertDialogBuilder.create()
+                // show it
+                alertDialog.show()
+            } else if (db!!.getLanguageList().isEmpty()) {
+                val alertDialogBuilder = AlertDialog.Builder(requireContext())
+                alertDialogBuilder.setTitle("Alert")
+                    .setMessage("Language is not download please download or sync data from master data.")
+                    .setCancelable(false)
+                    .setPositiveButton(
+                        "Ok"
+                    ) { dialog, which ->
+                        dialog.dismiss()
+                        startActivity(
+                            Intent(
+                                requireContext(),
+                                MasterLanguageListActivity::class.java
+                            )
+                        )
+                    }
+                // create alert dialog
+                val alertDialog = alertDialogBuilder.create()
+                // show it
+                alertDialog.show()
+            } else if (db!!.getCategoryDataList().isEmpty()) {
+                val alertDialogBuilder = AlertDialog.Builder(requireContext())
+                alertDialogBuilder.setTitle("Alert")
+                    .setMessage("Category is not download please download or sync data from master data.")
+                    .setCancelable(false)
+                    .setPositiveButton(
+                        "Ok"
+                    ) { dialog, which ->
+                        dialog.dismiss()
+                        startActivity(
+                            Intent(
+                                requireContext(),
+                                MasterCategoryListActivity::class.java
+                            )
+                        )
+                    }
+                // create alert dialog
+                val alertDialog = alertDialogBuilder.create()
+                // show it
+                alertDialog.show()
+            } else if (db!!.getAllSubCategoryDataList().isEmpty()) {
+                val alertDialogBuilder = AlertDialog.Builder(requireContext())
+                alertDialogBuilder.setTitle("Alert")
+                    .setMessage("Sub-Category is not download please download or sync data from master data.")
+                    .setCancelable(false)
+                    .setPositiveButton(
+                        "Ok"
+                    ) { dialog, which ->
+                        dialog.dismiss()
+                        startActivity(
+                            Intent(
+                                requireContext(),
+                                MasterSubCategoryListActivity::class.java
+                            )
+                        )
+                    }
+                // create alert dialog
+                val alertDialog = alertDialogBuilder.create()
+                // show it
+                alertDialog.show()
+            } else if (db!!.getTradingList().isEmpty()) {
+                val alertDialogBuilder = AlertDialog.Builder(requireContext())
+                alertDialogBuilder.setTitle("Alert")
+                    .setMessage("Tradingcenter is not download please download or sync data from master data.")
+                    .setCancelable(false)
+                    .setPositiveButton(
+                        "Ok"
+                    ) { dialog, which ->
+                        dialog.dismiss()
+                        startActivity(
+                            Intent(
+                                requireContext(),
+                                MasterTradingCenterListActivity::class.java
+                            )
+                        )
+                    }
+                // create alert dialog
+                val alertDialog = alertDialogBuilder.create()
+                // show it
+                alertDialog.show()
+            } else if (db!!.getAllComplaintType().isEmpty()) {
+                val alertDialogBuilder = AlertDialog.Builder(requireContext())
+                alertDialogBuilder.setTitle("Alert")
+                    .setMessage("Complaint type  is not download please download or sync data from master data.")
+                    .setCancelable(false)
+                    .setPositiveButton(
+                        "Ok"
+                    ) { dialog, which ->
+                        dialog.dismiss()
+                        startActivity(
+                            Intent(
+                                requireContext(),
+                                MasterComplaintTypeActivity::class.java
+                            )
+                        )
+                    }
+                // create alert dialog
+                val alertDialog = alertDialogBuilder.create()
+                // show it
+                alertDialog.show()
+            } else if (db!!.getAllBank().isEmpty()) {
+                val alertDialogBuilder = AlertDialog.Builder(requireContext())
+                alertDialogBuilder.setTitle("Alert")
+                    .setMessage("Bank list is not download please download or sync data from master data.")
+                    .setCancelable(false)
+                    .setPositiveButton(
+                        "Ok"
+                    ) { dialog, which ->
+                        dialog.dismiss()
+                        startActivity(Intent(requireContext(), MasterBankListActivity::class.java))
+                    }
+                // create alert dialog
+                val alertDialog = alertDialogBuilder.create()
+                // show it
+                alertDialog.show()
+            } else if (db!!.getPaymentTermDataList().isEmpty()) {
+                val alertDialogBuilder = AlertDialog.Builder(requireContext())
+                alertDialogBuilder.setTitle("Alert")
+                    .setMessage("Payment Term is not download please download or sync data from master data.")
+                    .setCancelable(false)
+                    .setPositiveButton(
+                        "Ok"
+                    ) { dialog, which ->
+                        dialog.dismiss()
+                        startActivity(
+                            Intent(
+                                requireContext(),
+                                MasterPaymentTermActivity::class.java
+                            )
+                        )
+                    }
+                // create alert dialog
+                val alertDialog = alertDialogBuilder.create()
+                // show it
+                alertDialog.show()
+            }
         }
-
 
         binding.btnSync.visibility = View.GONE
         binding.btnSync.setOnClickListener {
@@ -732,7 +950,11 @@ open class DashboardFragment : Fragment(), OnChartValueSelectedListener {
 
     fun setBrandData() {
 
-        totalSales = db!!.getTotalSale()
+        try {
+            totalSales = db!!.getTotalSale()
+        }catch (e:Exception){
+            e.toString()
+        }
 
         brandList = ArrayList()
         brandList = db!!.getAllBrand()
@@ -1170,7 +1392,7 @@ open class DashboardFragment : Fragment(), OnChartValueSelectedListener {
      * 这个目录中的"com.example.sodemo"就是我们这个程序的包名
      */
     @Throws(IOException::class)
-    open fun copyLicense() {
+    open fun copyLicense1() {
         val licenseDir: File? =
             requireActivity().getExternalFilesDir(LICENSE_DIR_NAME)
         val outFileName = File(licenseDir!!.absolutePath + "/" + LICENSE_FILE_NAME)
@@ -1194,6 +1416,41 @@ open class DashboardFragment : Fragment(), OnChartValueSelectedListener {
 
     }
 
+
+    /**
+     * Copies license file from assets to app-private external storage.
+     * No storage permission required (Android 10+ scoped storage).
+     */
+    open fun copyLicense() {
+        try {
+            val context = requireContext()
+
+            val licenseDir = context.getExternalFilesDir(LICENSE_DIR_NAME)
+                ?: throw IOException("External storage not available")
+
+            if (!licenseDir.exists() && !licenseDir.mkdirs()) {
+                throw IOException("Failed to create license directory")
+            }
+
+            val licenseFile = File(licenseDir, LICENSE_FILE_NAME)
+
+            if (licenseFile.exists()) {
+                Log.d(TAG, "License already exists: ${licenseFile.absolutePath}")
+                return
+            }
+
+            context.assets.open(LICENSE_FILE_NAME).use { input ->
+                FileOutputStream(licenseFile).use { output ->
+                    input.copyTo(output)
+                }
+            }
+
+            Log.d(TAG, "License copied successfully → ${licenseFile.absolutePath}")
+
+        } catch (e: Exception) {
+            Log.e(TAG, "Failed to copy license", e)
+        }
+    }
 
     var new_version: String = ""
     private fun getCheckVersion() {

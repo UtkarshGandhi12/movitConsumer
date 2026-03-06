@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import android.app.Dialog
 import android.app.SearchManager
 import android.content.Context
+import android.content.DialogInterface
 import android.content.Intent
 import android.content.res.ColorStateList
 import android.graphics.Color
@@ -14,9 +15,13 @@ import android.os.Bundle
 import android.os.Handler
 import android.provider.Settings
 import android.util.Log
-import android.view.*
+import android.view.LayoutInflater
+import android.view.Menu
+import android.view.View
 import android.widget.EditText
 import android.widget.ImageView
+import android.widget.LinearLayout
+import android.widget.TextView
 import androidx.annotation.RequiresApi
 import androidx.appcompat.widget.SearchView
 import androidx.core.view.MenuItemCompat
@@ -34,6 +39,7 @@ import com.elitesoft.salessystem.model.CustomerData
 import com.elitesoft.salessystem.model.OutstandingData
 import com.elitesoft.salessystem.model.PaymentCollection
 import com.elitesoft.salessystem.model.PaymentCollectionData
+import com.elitesoft.salessystem.model.ShopCloseReasonData
 import com.elitesoft.salessystem.model.VisitedList
 import com.elitesoft.salessystem.restAPI.ApiClient
 import com.elitesoft.salessystem.utils.Utils
@@ -44,8 +50,6 @@ import com.google.gson.JsonObject
 import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response
-import java.util.*
-import kotlin.collections.ArrayList
 
 class AllPaymentCollectionListActivity : BaseActivity(), OnItemClickListener {
 
@@ -59,6 +63,9 @@ class AllPaymentCollectionListActivity : BaseActivity(), OnItemClickListener {
     var deliveryId = ""
 
     var imageDialogbinding: DialogCustImageBinding? = null
+
+    var arrPaymentTerm: ArrayList<ShopCloseReasonData.Data> = ArrayList()
+    var arrTerm = arrayOfNulls<String>(0)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -76,6 +83,7 @@ class AllPaymentCollectionListActivity : BaseActivity(), OnItemClickListener {
         setToolbarTitle("Payment & Collection List")
         setNavigationView()
 
+        getShopCloseReason()
 
         binding.btnRefresh.setOnClickListener {
             getOutstandingList()
@@ -198,7 +206,7 @@ class AllPaymentCollectionListActivity : BaseActivity(), OnItemClickListener {
     }
 
     private fun getPaymentCollection() {
-       // showOnlyProgressDialog()
+        // showOnlyProgressDialog()
 
         Log.e("API CALL", "PaymentCollection Call")
 
@@ -349,6 +357,10 @@ class AllPaymentCollectionListActivity : BaseActivity(), OnItemClickListener {
 
     var reason: String = ""
     lateinit var edt_comment: EditText
+    lateinit var lytReason: LinearLayout
+    lateinit var tvShopCloseReason: TextView
+    var mPaymentTermId = ""
+    private var builder: androidx.appcompat.app.AlertDialog.Builder? = null
     private fun shopCloseDialog(mCustomer: CustomerData.Data?, isOpen: String, uespass: Boolean) {
         val mCustomSpaceDialog: Dialog
         try {
@@ -362,6 +374,39 @@ class AllPaymentCollectionListActivity : BaseActivity(), OnItemClickListener {
             mCustomSpaceDialog.setContentView(R.layout.close_popup_view)
 
             edt_comment = mCustomSpaceDialog.findViewById(R.id.edt_comment) as EditText
+            lytReason = mCustomSpaceDialog.findViewById(R.id.lytShopclose) as LinearLayout
+            tvShopCloseReason = mCustomSpaceDialog.findViewById(R.id.txtShopCloseReason) as TextView
+
+            lytReason.setOnClickListener {
+                builder =
+                    androidx.appcompat.app.AlertDialog.Builder(this@AllPaymentCollectionListActivity)
+                builder!!.setTitle("Select Shop Close Reason")
+                builder!!.setItems(arrTerm,
+                    DialogInterface.OnClickListener { dialog, which ->
+                        tvShopCloseReason.text = arrPaymentTerm.get(which).resonName
+                        mPaymentTermId = arrPaymentTerm.get(which).id!!.toString()
+                        val selectedReason =
+                            arrPaymentTerm[which].resonName.trim().replace("\u2060", "")
+                        if (selectedReason.equals("Other", ignoreCase = true)) {
+                            edt_comment.visibility = View.VISIBLE
+                        } else {
+                            edt_comment.visibility = View.GONE
+                        }
+
+                        /*  if(arrPaymentTerm.get(which).resonName.toString()=="Other"){
+                              edt_comment.visibility=View.VISIBLE
+                          }else{
+                              edt_comment.visibility=View.GONE
+                          }*/
+
+                    })
+
+                // create and show the alert dialog
+                // create and show the alert dialog
+
+                val dialog = builder!!.create()
+                dialog.show()
+            }
 
             mCustomSpaceDialog.findViewById<View>(R.id.btn_cancel).setOnClickListener {
 
@@ -379,52 +424,74 @@ class AllPaymentCollectionListActivity : BaseActivity(), OnItemClickListener {
         }
     }
 
-    private fun setData(mCustomer: CustomerData.Data?, isOpen: String, uespass: Boolean) {
-        var visitedId = Utils.getVisitNo(mCustomer!!.customerId.toString())
-        val mVisited = VisitedList()
-        mVisited.customerId = mCustomer!!.customerId.toString()
-        mVisited.customerCode = mCustomer!!.customerCode
-        mVisited.routeId = mCustomer.route_id
-        mVisited.salesmanId = mPreferenceManager!!.getUserId()
-        mVisited.regionId = mCustomer.region_id
-        mVisited.subRegionId = mCustomer.sub_region_id
-        mVisited.checkInTime = Utils.getCurrentTime()
-        mVisited.checkOutime = Utils.getCurrentTime()
-        mVisited.shopOpen = if (isOpen.equals("open")) "1" else "0"
-        mVisited.usedPass = if (uespass) "0" else "1"
-        /*  mVisited.planVisit = if (mType.equals("Plan")) "1" else "0"*/
-        mVisited.planVisit = "1"
-        mVisited.latitude = AppConstants.Latitude
-        mVisited.longitude = AppConstants.Longitude
-        mVisited.visitedOffId = visitedId
-        mVisited.reason = reason
-        db!!.insertVisitedCustomer(mVisited, if (isOpen.equals("open")) "open" else "close")
-
-        if (isOpen.equals("open")) {
-            startActivity(
-                Intent(this@AllPaymentCollectionListActivity, CustomerDetailActivity::class.java)
-                    .putExtra("customer_code", mCustomer.customerCode)
-                    .putExtra("visitedId", visitedId)
-            )
-//            showBottomDialog(mCustomer)
-        }//1026
-        /*else {
-            db!!.updateRoutePlanPost(visitedId!!, "0")
-            val jObj = getVisitForPost()
-            callPostVisitAPI(jObj!!)
-            System.out.println("job-->"+jObj.toString())
-        }*/
-        Log.e("visited", Gson().toJson(mVisited))
-        if (isOpen.equals("close")) {
-
-
-            Handler().postDelayed({
-                db!!.updateRoutePlanPost(visitedId!!, "0")
-                val jObj = getVisitForPost()
-                callPostVisitAPI(jObj!!)
-
-            }, 4000)
+    private fun getShopCloseReason() {
+        arrPaymentTerm.clear()
+        arrPaymentTerm = db!!.getAllShopCloseReason()
+        arrTerm = arrayOfNulls<String>(arrPaymentTerm.size)
+        //  arrTerm = arrayOfNulls<String>(0)
+        var i = 0
+        if (arrPaymentTerm.isNotEmpty()) {
+            for (mExp in arrPaymentTerm) {
+                arrTerm[i] = mExp.resonName.toString()
+                i++
+            }
         }
+    }
+
+    private fun setData(mCustomer: CustomerData.Data?, isOpen: String, uespass: Boolean) {
+
+        try {
+            var visitedId = Utils.getVisitNo(mCustomer!!.customerId.toString())
+            val mVisited = VisitedList()
+            mVisited.customerId = mCustomer!!.customerId.toString()
+            mVisited.customerCode = mCustomer!!.customerCode
+            mVisited.routeId = mCustomer.route_id
+            mVisited.salesmanId = mPreferenceManager!!.getUserId()
+            mVisited.regionId = mCustomer.region_id
+            mVisited.subRegionId = mCustomer.sub_region_id
+            mVisited.checkInTime = Utils.getCurrentTime()
+            mVisited.checkOutime = Utils.getCurrentTime()
+            mVisited.shopOpen = if (isOpen.equals("open")) "1" else "0"
+            mVisited.usedPass = if (uespass) "0" else "1"
+            /*  mVisited.planVisit = if (mType.equals("Plan")) "1" else "0"*/
+            mVisited.planVisit = "1"
+            mVisited.latitude = AppConstants.Latitude
+            mVisited.longitude = AppConstants.Longitude
+            mVisited.visitedOffId = visitedId
+            mVisited.reason = reason
+            db!!.insertVisitedCustomer(mVisited, if (isOpen.equals("open")) "open" else "close")
+
+            Log.e("visited", Gson().toJson(mVisited))
+            if (isOpen.equals("close")) {
+
+
+                Handler().postDelayed({
+                    db!!.updateRoutePlanPost(visitedId!!, "0")
+                    val jObj = getVisitForPost()
+                    callPostVisitAPI(jObj!!)
+
+                }, 4000)
+            }
+
+            if (isOpen.equals("open")) {
+                startActivity(
+                    Intent(
+                        this@AllPaymentCollectionListActivity,
+                        CustomerDetailActivity::class.java
+                    )
+                        .putExtra("customer_code", mCustomer.customerCode)
+                        .putExtra("visitedId", visitedId)
+                )
+//            showBottomDialog(mCustomer)
+            }
+        } catch (e: Exception) {
+            Utils.displayAlert(
+                this@AllPaymentCollectionListActivity,
+                "This customer belongs to other route."
+            )
+        }
+
+
     }
 
     var mVisitId: String? = null

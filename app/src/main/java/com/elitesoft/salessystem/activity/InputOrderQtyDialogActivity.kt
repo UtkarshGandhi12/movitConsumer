@@ -15,6 +15,7 @@ import androidx.databinding.DataBindingUtil
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.elitesoft.salessystem.R
 import com.elitesoft.salessystem.adapter.InputDialogUomAdapter
+import com.elitesoft.salessystem.common.AppConstants
 import com.elitesoft.salessystem.common.SharedPreferenceManager
 import com.elitesoft.salessystem.databinding.ActivityInputOrderQtyDialogBinding
 import com.elitesoft.salessystem.interfaces.OnItemClickListener
@@ -61,8 +62,11 @@ class InputOrderQtyDialogActivity : Activity(), OnItemClickListener {
     var number: String = ""
     var amount = 0.0
     var customerSegment: String = ""
-    var mReturnqty:String=""
-    var mUomId:String=""
+    var mReturnqty: String = ""
+    var mUomId: String = ""
+
+    var discount_above = ""
+    var discount_below = ""
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -94,6 +98,13 @@ class InputOrderQtyDialogActivity : Activity(), OnItemClickListener {
         }
         try {
             mCustCategoryId = intent.getStringExtra("cust_cat_id").toString()
+        } catch (e: Exception) {
+
+        }
+
+        try {
+            discount_below = intent.getStringExtra("cust_below").toString()
+            discount_above = intent.getStringExtra("cust_above").toString()
         } catch (e: Exception) {
 
         }
@@ -137,12 +148,12 @@ class InputOrderQtyDialogActivity : Activity(), OnItemClickListener {
 
         mSelectUOMList!!.addAll(0, Gson().fromJson(strObj, listOfUomType))
 
-        if(mType=="ReturnFdn"){
+        if (mType == "ReturnFdn") {
             //mReturnqty=mSelectUOMList!!.get(0).uomQty
-           // mUomId=mSelectUOMList!!.get(0).uomId
+            // mUomId=mSelectUOMList!!.get(0).uomId
 
-           // mReturnqty= intent.getStringExtra("qty").toString()
-            mUomId= intent.getStringExtra("uom_id").toString()
+            // mReturnqty= intent.getStringExtra("qty").toString()
+            mUomId = intent.getStringExtra("uom_id").toString()
         }
 
         binding.txtName.text = mItem!!.itemName
@@ -313,12 +324,12 @@ class InputOrderQtyDialogActivity : Activity(), OnItemClickListener {
                 mDisplayUnitId =
                     db!!.getItemReturnInvoiceFdnUomID(mItem!!.itemId.toString(), mInvoiceNo)*/
 
-               // mAvailableQty=mReturnqty
+                // mAvailableQty=mReturnqty
                 mAvailableQty =
-                    db!!.getItemReturnFDNInvoiceQty(mItem!!.itemId.toString(), mInvoiceNo,mUomId)
-               /* mDisplayUnitId =
-                    db!!.getItemReturnInvoiceFdnUomID(mItem!!.itemId.toString(), mInvoiceNo)*/
-                mDisplayUnitId=mUomId
+                    db!!.getItemReturnFDNInvoiceQty(mItem!!.itemId.toString(), mInvoiceNo, mUomId)
+                /* mDisplayUnitId =
+                     db!!.getItemReturnInvoiceFdnUomID(mItem!!.itemId.toString(), mInvoiceNo)*/
+                mDisplayUnitId = mUomId
 
 
                 var mLowerUOM = db!!.getItemLowerUOM(mItem!!.itemId.toString())
@@ -624,29 +635,93 @@ class InputOrderQtyDialogActivity : Activity(), OnItemClickListener {
         baseQty = binding.etQty.text.toString()
             .toInt() * mSelectUOMUPC.toInt()
 
-        mSelectUOMList!!.add(
-            UomData(
-                mItem!!.itemId.toString(),
-                mItem!!.itemCode,
-                mItem!!.itemName,
-                mSelectUOMId,
-                mSelectUOMName,
-                mSelectUOMUPC,
-                binding.etQty.text.toString(),
-                mUOMPrice.toString(),
-                grossPrice.toString(),
-                discountPer,
-                discountAmt.toString(),
-                netAmt.toString(),
-                vatAmt.toString(),
-                totalAmt.toString(),
-                "",
-                "",
-                reason,
-                mReturnTypeId,
-                baseQty.toString()
+        if (mPreferenceManager!!.getString(AppConstants.CUSTOMER_WISE_DISCOUNT) == "0") {
+            mSelectUOMList!!.add(
+                UomData(
+                    mItem!!.itemId.toString(),
+                    mItem!!.itemCode,
+                    mItem!!.itemName,
+                    mSelectUOMId,
+                    mSelectUOMName,
+                    mSelectUOMUPC,
+                    binding.etQty.text.toString(),
+                    mUOMPrice.toString(),
+                    grossPrice.toString(),
+                    discountPer,
+                    discountAmt.toString(),
+                    netAmt.toString(),
+                    vatAmt.toString(),
+                    totalAmt.toString(),
+                    "",
+                    "",
+                    reason,
+                    mReturnTypeId,
+                    baseQty.toString()
+                )
             )
-        )
+        } else {
+            if (mType == "Sale" || mType == "Order") {
+                if (mSelectUOMId == "1") {
+                    if (mUOMPrice.toDouble() > 60000) {
+                        grossPrice =
+                            grossPrice.toFloat() - discount_above.toInt()
+                        discountAmt = discount_above.toFloat()
+
+                    } else {
+                        grossPrice =
+                            grossPrice.toFloat() - discount_below.toInt()
+                        discountAmt = discount_below.toFloat()
+                    }
+                }
+                mSelectUOMList!!.add(
+                    UomData(
+                        mItem!!.itemId.toString(),
+                        mItem!!.itemCode,
+                        mItem!!.itemName,
+                        mSelectUOMId,
+                        mSelectUOMName,
+                        mSelectUOMUPC,
+                        binding.etQty.text.toString(),
+                        mUOMPrice.toString(),
+                        grossPrice.toString(),
+                        discountPer,
+                        discountAmt.toString(),
+                        netAmt.toString(),
+                        vatAmt.toString(),
+                        totalAmt.toString(),
+                        "",
+                        "",
+                        reason,
+                        mReturnTypeId,
+                        baseQty.toString()
+                    )
+                )
+            } else {
+                mSelectUOMList!!.add(
+                    UomData(
+                        mItem!!.itemId.toString(),
+                        mItem!!.itemCode,
+                        mItem!!.itemName,
+                        mSelectUOMId,
+                        mSelectUOMName,
+                        mSelectUOMUPC,
+                        binding.etQty.text.toString(),
+                        mUOMPrice.toString(),
+                        grossPrice.toString(),
+                        discountPer,
+                        discountAmt.toString(),
+                        netAmt.toString(),
+                        vatAmt.toString(),
+                        totalAmt.toString(),
+                        "",
+                        "",
+                        reason,
+                        mReturnTypeId,
+                        baseQty.toString()
+                    )
+                )
+            }
+        }
     }
 
 

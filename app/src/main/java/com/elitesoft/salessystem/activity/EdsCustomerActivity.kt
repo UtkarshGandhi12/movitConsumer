@@ -26,6 +26,7 @@ import android.widget.Button
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.core.app.ActivityCompat
+import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import com.elitesoft.salessystem.BuildConfig
 import com.elitesoft.salessystem.R
@@ -39,6 +40,7 @@ import com.elitesoft.salessystem.restAPI.ApiClient
 import com.elitesoft.salessystem.sync.BackgroundSync
 import com.elitesoft.salessystem.sync.SyncData
 import com.elitesoft.salessystem.utils.FileCompressor
+import com.elitesoft.salessystem.utils.QrScannerActivity
 import com.elitesoft.salessystem.utils.Utils
 import com.github.gcacace.signaturepad.views.SignaturePad
 import com.google.android.gms.location.FusedLocationProviderClient
@@ -89,6 +91,7 @@ class EdsCustomerActivity : BaseActivity() {
     var arrTred = arrayOfNulls<String>(0)
     var arrWarehouse = arrayOfNulls<String>(0)
     var arrEdsRoute = arrayOfNulls<String>(0)
+    var arrEstimatedScale = arrayOfNulls<String>(0)
     var arrlanguage: java.util.ArrayList<String>? = java.util.ArrayList()
 
     //var arrlanguage = arrayOfNulls<String>(0)
@@ -551,6 +554,15 @@ class EdsCustomerActivity : BaseActivity() {
         arrEfris[2] = "B2G"
     }
 
+    private fun getEstimatedScale() {
+        arrEstimatedScale = arrayOfNulls<String>(5)
+        arrEstimatedScale[0] = "Below 100k"
+        arrEstimatedScale[1] = "Btn 200k- 500k"
+        arrEstimatedScale[2] = "Btn 500k- 2M"
+        arrEstimatedScale[3] = "Btn 2M- 5M"
+        arrEstimatedScale[4] = "Above 5M"
+    }
+
     private fun init() {
         setToolbarTitle("EDS Customer")
 
@@ -595,15 +607,18 @@ class EdsCustomerActivity : BaseActivity() {
         getCategoryData()
         getEFrISData()
         getWarehouse()
+        getEstimatedScale()
+
 
         if (Utils.isNetworkAvailable(this@EdsCustomerActivity)) {
             getCheckVersion()
         }
 
-        mCustomerNo =
-            Utils.getLastIndex(
-                mPreferenceManager!!.getString(Constants.CUSTOMER_FROM_LAST).toString(), "customer"
-            )
+        /* mCustomerNo =
+             Utils.getLastIndex(
+                 mPreferenceManager!!.getString(Constants.CUSTOMER_FROM_LAST).toString(), "customer"
+             )*/
+        mCustomerNo = db!!.generateCustomerNumber()
 
         binding.edtCustNumber.text = mCustomerNo
 
@@ -660,6 +675,32 @@ class EdsCustomerActivity : BaseActivity() {
             dialog.show()
         }
 
+        binding.layEdtstock.setOnClickListener {
+            builder = AlertDialog.Builder(this@EdsCustomerActivity)
+            builder!!.setTitle("Select Estimated Stock Holding UGX")
+            builder!!.setItems(arrEstimatedScale,
+                DialogInterface.OnClickListener { dialog, which ->
+                    binding.edtStockHolding.text = arrEstimatedScale[which]
+                })
+
+            // create and show the alert dialog
+            val dialog = builder!!.create()
+            dialog.show()
+        }
+
+        binding.layEdtRevnue.setOnClickListener {
+            builder = AlertDialog.Builder(this@EdsCustomerActivity)
+            builder!!.setTitle("Select Estimated Monthly Revenue")
+            builder!!.setItems(arrEstimatedScale,
+                DialogInterface.OnClickListener { dialog, which ->
+                    binding.edtStockRevenue.text = arrEstimatedScale[which]
+                })
+
+            // create and show the alert dialog
+            val dialog = builder!!.create()
+            dialog.show()
+        }
+
         binding.lytCategory.setOnClickListener {
             builder = AlertDialog.Builder(this@EdsCustomerActivity)
             builder!!.setTitle("Select Customer Category")
@@ -699,6 +740,10 @@ class EdsCustomerActivity : BaseActivity() {
 
         binding.btnAdd.setOnClickListener {
 
+            if(binding.txtEstimatedque.text.toString()=="Select Estimated Revenue and Stockholding Scale"){
+                binding.txtEstimatedque.text=""
+            }
+
             if (isValid()) {
 
                 db!!.edsAddCustomer(
@@ -721,7 +766,7 @@ class EdsCustomerActivity : BaseActivity() {
                     mRegion,
                     mSubRegion,
                     mCity,
-                    mCountryId,
+                    mCountryId ?: "0",
                     binding.edtCreditDay.text.toString(),
                     binding.edtLimit.text.toString(),
                     mPaymentTermId,
@@ -736,7 +781,8 @@ class EdsCustomerActivity : BaseActivity() {
                     "Active",
                     binding.edtEdsComment.text.toString(),
                     binding.edtEdsCustCode.text.toString(),
-                    mWarehouseId
+                    mWarehouseId,
+                    binding.txtEstimatedque.text.toString()
 
                 )
 
@@ -773,15 +819,29 @@ class EdsCustomerActivity : BaseActivity() {
             }
         }
 
-        val options = GmsBarcodeScannerOptions.Builder()
-            .setBarcodeFormats(Barcode.FORMAT_QR_CODE)
-            .build()
+        /*  val options = GmsBarcodeScannerOptions.Builder()
+              .setBarcodeFormats(Barcode.FORMAT_QR_CODE)
+              .build()
 
-        scanner = GmsBarcodeScanning.getClient(this, options)
+          scanner = GmsBarcodeScanning.getClient(this, options)*/
 
         binding.txtScanCode.setOnClickListener {
-            startScanning()
+            /* if (!checkCameraPermission()) {
+                 ActivityCompat.requestPermissions(
+                     this,
+                     arrayOf(Manifest.permission.CAMERA),
+                     101
+                 )
+                 return@setOnClickListener
+             }
+             initScanner()
+             startScanning()*/
+            startActivityForResult(
+                Intent(this, QrScannerActivity::class.java),
+                200
+            )
         }
+
 
         binding.lytLanguage.setOnClickListener {
             builder = AlertDialog.Builder(this@EdsCustomerActivity)
@@ -888,13 +948,92 @@ class EdsCustomerActivity : BaseActivity() {
 
     }
 
+    private fun initScanner() {
+        val options = GmsBarcodeScannerOptions.Builder()
+            .setBarcodeFormats(Barcode.FORMAT_QR_CODE)
+            .build()
+
+        scanner = GmsBarcodeScanning.getClient(this, options)
+    }
+
+
+    private fun checkCameraPermission(): Boolean {
+        return ContextCompat.checkSelfPermission(
+            this,
+            Manifest.permission.CAMERA
+        ) == PackageManager.PERMISSION_GRANTED
+    }
+
+    fun onRequestPermissionsResult1(
+        requestCode: Int,
+        permissions: Array<out String>,
+        grantResults: IntArray
+    ) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+
+        if (requestCode == 101) {
+            if (grantResults.isNotEmpty() &&
+                grantResults[0] == PackageManager.PERMISSION_GRANTED
+            ) {
+                initScanner()
+                startScanning()   // ✅ START SCAN AFTER GRANT
+            } else {
+                Toast.makeText(
+                    this,
+                    "Camera permission is required to scan QR code",
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
+        }
+    }
+
     private fun startScanning() {
         scanner.startScan()
             .addOnSuccessListener { barcode ->
                 val rawValue = barcode.rawValue
-                binding.edtEdsCustCode.setText(rawValue.toString())
-                binding.edtEdsCustCode.isFocusable=false
-                binding.edtEdsCustCode.isClickable=false
+
+                if (rawValue.isNullOrEmpty()) {
+                    Toast.makeText(this, "Invalid QR Code", Toast.LENGTH_SHORT).show()
+                    return@addOnSuccessListener
+                }
+
+                if (db!!.checkEDSCode(rawValue)) {
+                    Utils.displayAlert(
+                        this@EdsCustomerActivity,
+                        "EDS code already linked to another customer. Please scan a different QR code."
+                    )
+                } else {
+                    binding.edtEdsCustCode.setText(rawValue)
+                    binding.edtEdsCustCode.isFocusable = false
+                    binding.edtEdsCustCode.isClickable = false
+                }
+            }
+            .addOnCanceledListener {
+                Toast.makeText(this, "Scanning canceled", Toast.LENGTH_SHORT).show()
+            }
+            .addOnFailureListener { e ->
+                Log.e("QR_SCAN_ERROR", e.message ?: "Unknown error", e)
+                Toast.makeText(this, "Scanning failed", Toast.LENGTH_SHORT).show()
+            }
+    }
+
+
+    private fun startScanning1() {
+        scanner.startScan()
+            .addOnSuccessListener { barcode ->
+                val rawValue = barcode.rawValue
+                var check_db = db!!.checkEDSCode(rawValue.toString())
+                if (db!!.checkEDSCode(rawValue.toString())) {
+                    Utils.displayAlert(
+                        this@EdsCustomerActivity,
+                        "EDS code already linked to another customer. Please scan a different QR code."
+                    )
+
+                } else {
+                    binding.edtEdsCustCode.setText(rawValue.toString())
+                    binding.edtEdsCustCode.isFocusable = false
+                    binding.edtEdsCustCode.isClickable = false
+                }
 
             }
             .addOnCanceledListener {
@@ -1040,6 +1179,12 @@ class EdsCustomerActivity : BaseActivity() {
         } else if (binding.edtMobile.text.toString().trim().isEmpty()) {
             showSnackBar(this, "Please Enter Mobile Number!")
             return false
+        } else if (binding.edtMobile.text.toString().trim().length != 10) {
+            showSnackBar(this, "Please enter a valid 10-digit mobile number!")
+            return false
+        } else if (db!!.checkEDSMobileCheck(binding.edtMobile.text.toString())) {
+            showSnackBar(this, "Mobile Number Already Exists.")
+            return false
         } else if (mPaymentTermId.isEmpty()) {
             showSnackBar(this, "Please Select Payment Term")
             return false
@@ -1052,7 +1197,22 @@ class EdsCustomerActivity : BaseActivity() {
         } else if (mCategoryId.isEmpty()) {
             showSnackBar(this, "Please Select Customer Category")
             return false
-        } /*else if (mPaymentTermId != "3") {
+        } else if (db!!.checkEDSCode(binding.edtEdsCustCode.text.toString())) {
+            showSnackBar(
+                this,
+                "EDS code already linked to another customer. Please scan a different QR code"
+            )
+            return false
+        } else if (binding.edtStockHolding.text.toString().trim().isEmpty()) {
+            showSnackBar(this, "Please Enter Estimated Stock Holding UGX")
+            return false
+        } else if (binding.edtStockRevenue.text.toString().trim().isEmpty()) {
+            showSnackBar(this, "Please Enter Estimated Monthly Revenue")
+            return false
+        }
+
+
+        /*else if (mPaymentTermId != "3") {
             if (binding.edtLimit.text.toString().trim().isEmpty()) {
                 showSnackBar(this, "Please Enter credit Limit")
                 return false
@@ -1105,6 +1265,19 @@ class EdsCustomerActivity : BaseActivity() {
                 e.printStackTrace()
             }
 
+        } else if (requestCode == 200 && resultCode == RESULT_OK) {
+            val qrValue = data?.getStringExtra("QR_RESULT") ?: return
+
+            if (db!!.checkEDSCode(qrValue)) {
+                Utils.displayAlert(
+                    this,
+                    "EDS code already linked to another customer. Please scan a different QR code."
+                )
+            } else {
+                binding.edtEdsCustCode.setText(qrValue)
+                binding.edtEdsCustCode.isFocusable = false
+                binding.edtEdsCustCode.isClickable = false
+            }
         }
     }
 
@@ -1169,13 +1342,15 @@ class EdsCustomerActivity : BaseActivity() {
         return mFile
     }
 
+    private val CAMERA_PERMISSION_REQUEST = 201
     private fun selectImage() {
         /*  val items = arrayOf<CharSequence>("Take Photo", "Choose from Library", "Cancel")*/
         val items = arrayOf<CharSequence>("Take Photo", "Cancel")
         val builder = AlertDialog.Builder(this@EdsCustomerActivity)
         builder.setItems(items) { dialog, item ->
             if (items[item] == "Take Photo") {
-                requestStoragePermission(true)
+                // requestStoragePermission(true)
+                requestCameraPermission()
             } /*else if (items[item] == "Choose from Library") {
                 requestStoragePermission(false)
             }*/ else if (items[item] == "Cancel") {
@@ -1183,6 +1358,44 @@ class EdsCustomerActivity : BaseActivity() {
             }
         }
         builder.show()
+    }
+
+    // ===============================
+    // CAMERA PERMISSION (ANDROID 14 SAFE)
+    // ===============================
+
+    private fun requestCameraPermission() {
+        if (ContextCompat.checkSelfPermission(
+                this,
+                Manifest.permission.CAMERA
+            ) == PackageManager.PERMISSION_GRANTED
+        ) {
+            dispatchTakePictureIntent()
+        } else {
+            ActivityCompat.requestPermissions(
+                this,
+                arrayOf(Manifest.permission.CAMERA),
+                CAMERA_PERMISSION_REQUEST
+            )
+        }
+    }
+
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<out String>,
+        grantResults: IntArray
+    ) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+
+        if (requestCode == CAMERA_PERMISSION_REQUEST) {
+            if (grantResults.isNotEmpty() &&
+                grantResults[0] == PackageManager.PERMISSION_GRANTED
+            ) {
+                dispatchTakePictureIntent()
+            } else {
+                showSettingsDialog()
+            }
+        }
     }
 
     /**

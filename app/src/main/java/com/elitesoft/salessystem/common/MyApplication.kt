@@ -57,14 +57,15 @@ class MyApplication : Application(), LifecycleObserver {
 
         const val ENVIRONMENT = "Development"
 
-        // const val BASE_URL = "http://165.227.64.72/movit/"
+        // const val BASE_URL = "http://165.227.64.72/EliteSales/"
         const val BASE_URL = "http://165.227.64.72/mpldev/"
 
         // const val BASE_URL = "http://165.227.64.72/sfa_distributor/"
 
         //Production
         // const val BASE_URL = "http://159.203.110.218/mpl/"
-        // const val BASE_URL = "https://sfa.movitproducts.com/mpl/"
+       // const val BASE_URL = "https://sfa.movitproducts.com/mpl/"
+
 
         private const val COMMON_URL = "index.php/api/"
 
@@ -147,6 +148,7 @@ class MyApplication : Application(), LifecycleObserver {
 
 
         const val DISCOUNT_LIST = COMMON_URL + "discount_list/"
+        const val DISCOUNT_LIST_CATEGORY_WISE = COMMON_URL + "discount_category_wise/"
         const val ROUTE_CUSTOMER_LIST = COMMON_URL + "customer_details/"
         const val ROUTE_WAREHOUSE_LIST = COMMON_URL + "get_route_werehouse_wise/"
 
@@ -177,6 +179,7 @@ class MyApplication : Application(), LifecycleObserver {
         const val LANGUAGE_LIST = COMMON_URL + "get_language_details"
         const val CATEGORY_LIST = COMMON_URL + "customer_category_detail"
         const val SUB_CATEGORY_LIST = COMMON_URL + "get_customer_sub_category"
+        const val EDS_INFORMATION_VALIDATION = COMMON_URL + "eds_information"
         const val SURVEY_LIST = COMMON_URL + "survey_details"
         const val DELIVERY_LIST = COMMON_URL + "pre_sales_delivery/"
         const val DELIVERY_STOCK = COMMON_URL + "get_route_delivery_stock_data"
@@ -189,6 +192,8 @@ class MyApplication : Application(), LifecycleObserver {
         const val LOGOUT_DATA = COMMON_URL + "salesman_logout/"
         const val TRIP_EXPENSES_OVERVIEW = COMMON_URL + "previous_expense_salesman/"
         const val WAREHOUSE_STOCK = COMMON_URL + "get_main_warehouse_stock/"
+        const val GENERATE_OTP = COMMON_URL + "generate_otp/"
+        const val OTP_VALIDATE = COMMON_URL + "otp_validation"
 
         const val VERSION_CHECK = COMMON_URL + "current_app_version_base/"
 

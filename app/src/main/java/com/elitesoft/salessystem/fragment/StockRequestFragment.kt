@@ -129,9 +129,15 @@ class StockRequestFragment : Fragment() {
                     }
 
                     holder.binding.root.setOnClickListener {
-                        startActivity(
+                       /* startActivity(
                             Intent(requireContext(), StockRequestDetailActivity::class.java)
                                 .putExtra("loadNo", mData.orderNo)
+                                .putExtra("status", mData.status)
+                        )*/
+                        startActivity(
+                            Intent(requireContext(), StockRequestDetailActivity::class.java)
+                                .putExtra("loadNo", mData.stockId)
+                                .putExtra("loadNoPending", mData.orderNo)
                                 .putExtra("status", mData.status)
                         )
                     }
@@ -162,6 +168,7 @@ class StockRequestFragment : Fragment() {
         var mSalesman = mPreferenceManager!!.getUserId()
 
         var mURL = MyApplication.LOAD_LIST + mROuteId + "/" + mSalesman
+        System.out.println("URL0->"+mURL)
 
 
         ApiClient.getClient(requireContext()).getLoadList(mURL)

@@ -234,13 +234,20 @@ class InvoiceListActivity : BaseActivity() {
         netAmt = 0.0
         vatAmt = 0.0
         totalAmt = 0.0
+        var mVat=0.0
 
         Log.e("itemlist", Gson().toJson(allItem))
         for (i in 0 until allItem!!.size) {
+            var vat_check=db!!.getItemVATId(allItem[i].itemId.toString())
 
-            var mVat =
-                (allItem[i]!!.itemQty!!.toFloat() * allItem[i]!!.itemPrice!!.toDouble()) - ((allItem[i]!!.itemQty!!.toFloat() * allItem[i]!!.itemPrice!!.toDouble()) / 1.18).toDouble()
-            vatAmt = vatAmt.plus(mVat)
+            if(vat_check!="0") {
+
+                 mVat =
+                    (allItem[i]!!.itemQty!!.toFloat() * allItem[i]!!.itemPrice!!.toDouble()) - ((allItem[i]!!.itemQty!!.toFloat() * allItem[i]!!.itemPrice!!.toDouble()) / 1.18).toDouble()
+                vatAmt = vatAmt.plus(mVat)
+            }else{
+                vatAmt = vatAmt.plus(0.0)
+            }
             basisAmount =
                 basisAmount.plus((allItem[i]!!.itemQty!!.toFloat() * allItem[i]!!.itemPrice!!.toDouble()) / 1.18)
             var mNetAmt =

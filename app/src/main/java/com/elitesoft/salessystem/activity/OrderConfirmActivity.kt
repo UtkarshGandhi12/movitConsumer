@@ -1,5 +1,7 @@
 package com.elitesoft.salessystem.activity
 
+import DiscountData
+import DiscountNewData
 import android.Manifest
 import android.annotation.SuppressLint
 import android.app.ActionBar
@@ -52,12 +54,13 @@ import com.elitesoft.salessystem.databinding.RowPreviewItemBinding
 import com.elitesoft.salessystem.interfaces.OnSearchableDialog
 import com.elitesoft.salessystem.model.*
 import com.elitesoft.salessystem.printer.PrintLog
-import com.elitesoft.salessystem.printer.PrintLogDisplay
 import com.elitesoft.salessystem.printer.TanzaniaPrintLog
 import com.elitesoft.salessystem.printer.TanzaniaPrintLogDisplay
 import com.elitesoft.salessystem.restAPI.ApiClient
 import com.elitesoft.salessystem.sync.SyncData.Companion.TAG
 import com.elitesoft.salessystem.utils.FileCompressor
+import com.elitesoft.salessystem.utils.PrinterHelper
+import com.elitesoft.salessystem.utils.PrinterHelperDisplay
 import com.elitesoft.salessystem.utils.Utils
 import com.github.gcacace.signaturepad.views.SignaturePad
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
@@ -109,6 +112,7 @@ class OrderConfirmActivity : BaseActivity() {
     var discountAmt: Double = 0.0
     var totalAmt: Double = 0.0
     var loadNo: String = ""
+    var invoiceNo:String=""
     var orderDate: String = Utils.getCurrentTimeInPattern("yyyy-MM-dd")
     var customerCode: String = ""
     var mCustomer: CustomerData.Data? = null
@@ -396,7 +400,16 @@ class OrderConfirmActivity : BaseActivity() {
         System.out.println("check-->" + printer_configue)
 
         orderViewItem()
-        calculateOrderPrice()
+        if (mPreferenceManager!!.getString(AppConstants.CUSTOMER_WISE_DISCOUNT) == "0") {
+            calculateOrderPrice()
+        } else {
+            if (mType == "Sale" || mType == "Order") {
+                calculateOrderPriceDiscount()
+            } else {
+                calculateOrderPrice()
+            }
+        }
+
         setUpRecycler()
 
         binding.txtTotalItemSelect.text = orderItemsList.size.toString()
@@ -839,9 +852,19 @@ class OrderConfirmActivity : BaseActivity() {
         allStockList = ArrayList()
         allStockList.clear()
         allStockList = db!!.getAllLoadRequestList()
+        loadNo = ""
+        System.out.println("stock-> " + db!!.getBiggestLoadNumber())
 
-
-        if (loadNo.isEmpty()) {
+       /* if (loadNo.isEmpty()) {
+            try {
+                if (db!!.getBiggestLoadNumber()!!.isNotEmpty()) {
+                    mPreferenceManager!!.setString(
+                        Constants.LOAD_FROM_LAST,
+                        db!!.getBiggestLoadNumber()
+                    )
+                }
+            } catch (e: Exception) {
+            }
             if (db!!.checkLoadNoExist(
                     mPreferenceManager!!.getString(Constants.LOAD_FROM_LAST).toString()
                 )
@@ -861,19 +884,8 @@ class OrderConfirmActivity : BaseActivity() {
             loadNo = Utils.getLastIndex(
                 mPreferenceManager!!.getString(Constants.LOAD_FROM_LAST).toString(), "load"
             )
-        }
-
-
-        /*if (loadNo.isEmpty())
-            Log.e("orderno", mPreferenceManager!!.getString(Constants.LOAD_FROM_LAST).toString())
-        loadNo =
-            if (!mPreferenceManager!!.getString(Constants.LOAD_FROM_LAST).toString()
-                    .isNullOrEmpty()
-            )
-                Utils.getLastIndex(
-                    mPreferenceManager!!.getString(Constants.LOAD_FROM_LAST).toString(), "load"
-                )
-            else "0"*/
+        }*/
+        loadNo = db!!.generateStockNumber()
 
 
         tvOrderNo.text = loadNo
@@ -892,7 +904,7 @@ class OrderConfirmActivity : BaseActivity() {
 
 
             Handler().postDelayed({
-                insertStockRequest("0")
+                insertStockRequest("0",loadNo)
             }, 300)
         }
 
@@ -903,7 +915,7 @@ class OrderConfirmActivity : BaseActivity() {
             shoProgressDialog()
 
             Handler().postDelayed({
-                insertStockRequest("1")
+                insertStockRequest("1",loadNo)
             }, 300)
         }
 
@@ -1018,9 +1030,10 @@ class OrderConfirmActivity : BaseActivity() {
             tvAddress.text = mCustomer!!.address
             tvPhone.text = mCustomer!!.phone
 
-            loadNo = Utils.getLastIndex(
+           /* loadNo = Utils.getLastIndex(
                 mPreferenceManager!!.getString(Constants.ORDER_FROM_LAST).toString(), "order"
-            )
+            )*/
+            loadNo = db!!.generateOrderNumber()
 
             tvOrderNo.text = loadNo
             tvorderDate.text = mOrderDate
@@ -1035,9 +1048,10 @@ class OrderConfirmActivity : BaseActivity() {
             tvAddress.text = mCustomer!!.address
             tvPhone.text = mCustomer!!.phone
 
-            loadNo = Utils.getLastIndex(
+           /* loadNo = Utils.getLastIndex(
                 mPreferenceManager!!.getString(Constants.RETURN_FROM_LAST).toString(), "return"
-            )
+            )*/
+            loadNo = db!!.generateReturnNumber()
 
             titleOrderNo.text = "Return No: "
             titleORDate.text = "Return Date: "
@@ -1056,9 +1070,10 @@ class OrderConfirmActivity : BaseActivity() {
             tvAddress.text = mCustomer!!.address
             tvPhone.text = mCustomer!!.phone
 
-            loadNo = Utils.getLastIndex(
+            /*loadNo = Utils.getLastIndex(
                 mPreferenceManager!!.getString(Constants.RETURN_FROM_LAST).toString(), "return"
-            )
+            )*/
+            loadNo = db!!.generateReturnNumber()
 
             titleOrderNo.text = "Return No: "
             titleORDate.text = "Return Date: "
@@ -1073,19 +1088,38 @@ class OrderConfirmActivity : BaseActivity() {
 
             tvTitle.text = "INVOICE"
 
-            tvCust.text = mCustomer!!.customerName
-            tvAddress.text = mCustomer!!.address
-            tvPhone.text = mCustomer!!.phone
-
+            try {
+                tvCust.text = mCustomer!!.customerName
+                tvAddress.text = mCustomer!!.address
+                tvPhone.text = mCustomer!!.phone
+            } catch (e: Exception) {
+                e.toString()
+            }
 
             titleOrderNo.text = "Invoice No: "
             titleORDate.text = "Invoice Date: "
             titleORDDate.text = "Salesman: "
             titleSalesman.text = "FDN Number: "
 
-            loadNo = Utils.getLastIndex(
-                mPreferenceManager!!.getString(Constants.INVOICE_FROM_LAST).toString(), "invoice"
+            System.out.println(
+                "invoice-->" + mPreferenceManager!!.getString(Constants.INVOICE_FROM_LAST)
+                    .toString()
             )
+
+
+            /* loadNo = Utils.getLastIndex(
+                 mPreferenceManager!!.getString(Constants.INVOICE_FROM_LAST).toString(), "invoice"
+             )*/
+            if (draft_invoice == "") {
+                /*loadNo = Utils.getLastIndex(
+                    mPreferenceManager!!.getString(Constants.INVOICE_FROM_LAST).toString(),
+                    "invoice"
+                )*/
+                loadNo = db!!.generateInvoiceNumber()
+            } else {
+                loadNo = draft_invoice
+
+            }
 
 
             tvOrderNo.text = loadNo
@@ -1104,12 +1138,6 @@ class OrderConfirmActivity : BaseActivity() {
                 titleSalesman.text = ""
             }
 
-            /*  val serializeString = Gson().toJson(mQRCode)
-              val encryptedString = EncryptionHelper.getInstance().encryptionString(mQRCode).encryptMsg()
-              val bitmap = QRCodeHelper.newInstance(this).setContent(mQRCode)
-                  .setErrorCorrectionLevel(ErrorCorrectionLevel.Q).setMargin(2).qrcOde
-
-              imgQR.setImageBitmap(bitmap)*/
 
         } else if (mType == "Exchange") {
             //insertExchangeReturnRequest("0")
@@ -1125,9 +1153,16 @@ class OrderConfirmActivity : BaseActivity() {
             titleORDDate.text = "Salesman: "
             titleSalesman.text = "FDN Number: "
 
-            loadNo = Utils.getLastIndex(
-                mPreferenceManager!!.getString(Constants.INVOICE_FROM_LAST).toString(), "invoice"
+
+            loadNo = db!!.generateInvoiceNumber()
+            invoiceNo= loadNo
+
+           /* loadNo = Utils.getLastIndex(
+                mPreferenceManager!!.getString(Constants.INVOICE_FROM_LAST).toString(),
+                "invoice"
             )
+*/
+
 
 
             tvOrderNo.text = loadNo
@@ -1267,6 +1302,8 @@ class OrderConfirmActivity : BaseActivity() {
                 } else {
                     showAlertDialog("1")
                 }
+            } else {
+                showAlertDialog("1")
             }
         }
 
@@ -1330,8 +1367,8 @@ class OrderConfirmActivity : BaseActivity() {
         builder.setNegativeButton("No") { dialog, which ->
             // Action for the Cancel button
             binding.btnProceed.visibility = View.VISIBLE
-           /* mInvoiceType = "No"
-            showAlertDialog(str_print)*/
+            /* mInvoiceType = "No"
+             showAlertDialog(str_print)*/
             dialog.dismiss()
         }
 
@@ -1351,15 +1388,15 @@ class OrderConfirmActivity : BaseActivity() {
             shoProgressDialog()
             Handler().postDelayed({
                 if (mType == "Order") {
-                    insertOrderRequest(str_print)
+                    insertOrderRequest(str_print,loadNo)
                 } else if (mType == "Return") {
-                    insertReturnRequest(str_print)
+                    insertReturnRequest(str_print,loadNo)
                 } else if (mType == "ReturnInvoice") {
-                    insertReturnRequest(str_print)
+                    insertReturnRequest(str_print,loadNo)
                 } else if (mType == "Sale") {
-                    insertInvoiceRequest(str_print)
+                    insertInvoiceRequest(str_print,loadNo)
                 } else if (mType == "Exchange") {
-                    insertExchangeReturnRequest(str_print)
+                    insertExchangeReturnRequest(str_print,invoiceNo)
                 } else {
                     db!!.updateDelvieryStatus(deliveryNo)
                     db!!.updateDelvieryLoadStatus(deliveryNo)
@@ -1396,14 +1433,14 @@ class OrderConfirmActivity : BaseActivity() {
             Handler().postDelayed({
                 if (mType == "Order") {
                     is_load_no_created = true
-                    if (loadNo.isEmpty()) Log.e(
+                  /*  if (loadNo.isEmpty()) Log.e(
                         "orderno",
                         mPreferenceManager!!.getString(Constants.ORDER_FROM_LAST).toString()
                     )
                     loadNo = Utils.getLastIndex(
                         mPreferenceManager!!.getString(Constants.ORDER_FROM_LAST).toString(),
                         "order"
-                    )
+                    )*/
 
                     var data: JSONObject? = null
                     try {
@@ -1422,6 +1459,11 @@ class OrderConfirmActivity : BaseActivity() {
                             this@OrderConfirmActivity, this@OrderConfirmActivity
                         )
                         printObject.execute("", jsonArray)
+                    } else if (printer_configue == "ssevdv") {
+                        val printObject = PrinterHelperDisplay(
+                            this@OrderConfirmActivity, this@OrderConfirmActivity
+                        )
+                        printObject.execute("", jsonArray)
                     } else {
                         val printObject = TanzaniaPrintLogDisplay(
                             this@OrderConfirmActivity, this@OrderConfirmActivity
@@ -1429,19 +1471,19 @@ class OrderConfirmActivity : BaseActivity() {
                         printObject.execute("", jsonArray)
                     }
                 } else if (mType == "Return") {
-                    insertReturnRequest(str_print)
+                    insertReturnRequest(str_print,loadNo)
                 } else if (mType == "ReturnInvoice") {
-                    insertReturnRequest(str_print)
+                    insertReturnRequest(str_print,loadNo)
                 } else if (mType == "Sale") {
                     is_load_no_created = true
                     if (loadNo.isEmpty()) Log.e(
                         "invoiceno",
                         mPreferenceManager!!.getString(Constants.INVOICE_FROM_LAST).toString()
                     )
-                    loadNo = Utils.getLastIndex(
+                   /* loadNo = Utils.getLastIndex(
                         mPreferenceManager!!.getString(Constants.INVOICE_FROM_LAST).toString(),
                         "invoice"
-                    )
+                    )*/
                     var data: JSONObject? = null
                     try {
                         jsonArray = createPrintSalesData(loadNo)
@@ -1458,10 +1500,15 @@ class OrderConfirmActivity : BaseActivity() {
                              this@OrderConfirmActivity
                          )
                          printObject.execute("", jsonArray)*/
-                       /* val printObject = PrintLogDisplay(
-                            this@OrderConfirmActivity, this@OrderConfirmActivity
-                        )*/
+                        /* val printObject = PrintLogDisplay(
+                             this@OrderConfirmActivity, this@OrderConfirmActivity
+                         )*/
                         val printObject = TanzaniaPrintLogDisplay(
+                            this@OrderConfirmActivity, this@OrderConfirmActivity
+                        )
+                        printObject.execute("", jsonArray)
+                    } else if (printer_configue == "ssevdv") {
+                        val printObject = PrinterHelperDisplay(
                             this@OrderConfirmActivity, this@OrderConfirmActivity
                         )
                         printObject.execute("", jsonArray)
@@ -1477,7 +1524,8 @@ class OrderConfirmActivity : BaseActivity() {
                      printObject.execute("", jsonArray)*/
                     //insertInvoiceRequest(str_print)
                 } else if (mType == "Exchange") {
-                    insertExchangeReturnRequest(str_print)
+                    is_load_no_created = true
+                    insertExchangeReturnRequest(str_print,invoiceNo)
                 } else {
                     db!!.updateDelvieryStatus(deliveryNo)
                     db!!.updateDelvieryLoadStatus(deliveryNo)
@@ -1717,6 +1765,7 @@ class OrderConfirmActivity : BaseActivity() {
                             )/* mItemData.itemSelectUOM[0].grossPrice =
                              totalAmt.toString()*/
                     } else {
+                        System.out.println("pp--> " + mItemData.itemSelectUOM[0].grossPrice.toFloat())
                         (holder.binding as RowPreviewItemBinding).tvTotal.text =
                             Utils.getCurrencyFormate(
                                 this@OrderConfirmActivity!!,
@@ -1726,10 +1775,11 @@ class OrderConfirmActivity : BaseActivity() {
 
                     }
 
-
-                    var gross_vat_minus =
-                        (mItemData.itemSelectUOM[0].grossPrice.toDouble()) - (mItemData.itemSelectUOM[0].vatAmt.toDouble())
-                    mItemData.itemSelectUOM[0].grossPrice = gross_vat_minus.toString()
+                    if (mItemData.vatPercentage != "0") {
+                        var gross_vat_minus =
+                            (mItemData.itemSelectUOM[0].grossPrice.toDouble()) - (mItemData.itemSelectUOM[0].vatAmt.toDouble())
+                        mItemData.itemSelectUOM[0].grossPrice = gross_vat_minus.toString()
+                    }
 
                     if (mType == "SampleSale") {
                         (holder.binding as RowPreviewItemBinding).tvPrice.visibility = View.GONE
@@ -1783,6 +1833,7 @@ class OrderConfirmActivity : BaseActivity() {
         }
     }
 
+    var discount_type_pass:String="1"
     @SuppressLint("SetTextI18n")
     private fun calculateOrderPrice() {
         grossAmt = 0.0
@@ -1795,14 +1846,38 @@ class OrderConfirmActivity : BaseActivity() {
         var discountType = ""
         var discount_total = 0.0
         var car_size = 0.0
+        var mVat = 0.0
 
         Log.e("itemlist", Gson().toJson(orderViewItemsList))
-        var carIdList = db!!.getCategoryIdList()
+        var carIdListCustomer: ArrayList<DiscountNewData.Results.Ranges> = ArrayList()
+        var carIdList: ArrayList<DiscountData.Results.Ranges> = ArrayList()
+
+        if (mType == "Sale" || mType == "Order") {
+            System.out.println("cus->"+mCustomer!!.customer_category_id.toInt())
+            if (db!!.isDiscountCustomerExists(mCustomer!!.customer_category_id.toInt())) {
+                Log.d("DB_CHECK", "Customer ID 10001 EXISTS in TABLE_DISCOUNT_CUSTOMER")
+                carIdListCustomer.clear()
+                carIdListCustomer = db!!.getCategoryCustomerIdList()
+                discount_type_pass="2"
+            } else {
+                Log.d("DB_CHECK", "Customer ID 10001 NOT FOUND in TABLE_DISCOUNT_CUSTOMER")
+                carIdList.clear()
+                carIdList = db!!.getCategoryIdList()
+                discount_type_pass="1"
+            }
+        }
+
         for (i in 0 until orderViewItemsList!!.size) {
-            var mVat =
-                orderViewItemsList[i]!!.itemSelectUOM!![0].totalAmt.toDouble() - (orderViewItemsList[i]!!.itemSelectUOM!![0].totalAmt.toDouble() / 1.18).toDouble()
-            vatAmt = vatAmt.plus(mVat)
-            orderViewItemsList[i]!!.itemSelectUOM[0].vatAmt = mVat.toString()
+            if (orderViewItemsList[i]!!.vatPercentage != "0") {
+                mVat =
+                    orderViewItemsList[i]!!.itemSelectUOM!![0].totalAmt.toDouble() - (orderViewItemsList[i]!!.itemSelectUOM!![0].totalAmt.toDouble() / 1.18).toDouble()
+                vatAmt = vatAmt.plus(mVat)
+                orderViewItemsList[i]!!.itemSelectUOM[0].vatAmt = mVat.toString()
+            } else {
+                mVat = 0.0
+                orderViewItemsList[i]!!.itemSelectUOM[0].vatAmt = "0"
+                vatAmt = vatAmt.plus(0.0)
+            }
             basisAmount =
                 basisAmount.plus((orderViewItemsList[i]!!.itemSelectUOM!![0].grossPrice.toDouble() / 1.18))
             var mNetAmt = orderViewItemsList[i]!!.itemSelectUOM!![0].totalAmt.toDouble() - (mVat)
@@ -1822,52 +1897,80 @@ class OrderConfirmActivity : BaseActivity() {
             }
 
         }
+
         for (i in 0 until orderViewItemsList!!.size) {
             for (j in orderViewItemsList[i]!!.itemSelectUOM!!) {
                 if (mType == "Sale" || mType == "Order") {
-                    if (totalAmt >= 2000000) {
-                        if (j!!.uomType == "car" || j!!.uomType == "Car") {
-                            for (item in carIdList!!) {
+                    //
 
-                                //
-                                if (item.lower_range <= car_size.toDouble() && item.upper_range >= car_size.toDouble()) {
-                                    isDiscountApplied = true
-                                    discountType = item.discount_type
-                                    if (item.discount_type.equals("1")) {
-                                        discountPercent = item.discount_value
-                                    } else {
+                    if (db!!.isDiscountCustomerExists(mCustomer!!.customer_category_id.toInt())) {
+                        for (item in carIdListCustomer!!) {
+                            if (item.lower_limit!!.toDouble() <= totalAmt.toDouble() && item.upper_limit!!.toDouble() >= totalAmt.toDouble()) {
+                                isDiscountApplied = true
+                                discountType = item.discount_type
 
-                                        if (j!!.uomPrice.toDouble() < 60000.00) {
-                                            discountPercent = 500.00 * j!!.uomQty.toDouble()
+                                System.out.println("value->"+item.discount_value)
 
-                                            var disAmt = j!!.uomQty.toDouble() * 500
-                                            j!!.discountAmt = disAmt.toString()
-                                            //////row wise net amount
-                                            var basisAmount = (j!!.totalAmt.toDouble() / 1.18)
-                                            var mNetAmt = basisAmount.toDouble() - (disAmt)
-                                            j!!.netAmt = mNetAmt.toString()
+                                /*discountPercent =
+                                    item.discount_value * j!!.uomQty.toDouble()*/
+                              //  discountPercent=(item.discount_value / 100) * j!!.uomQty.toDouble()
+                                discountPercent = item.discount_value
 
-                                            // itemDiscountAmt = discount_total
+                                var disAmt =
+                                    j!!.uomQty.toDouble() * item.discount_value
+                                j!!.discountAmt = disAmt.toString()
+                                //////row wise net amount
+                                var basisAmount = (j!!.totalAmt.toDouble() / 1.18)
+                                var mNetAmt = basisAmount.toDouble() - (disAmt)
+                                j!!.netAmt = mNetAmt.toString()
+                            }
+                        }
+                    } else {
+                        if (totalAmt >= 2000000) {
+                            if (j!!.uomType == "car" || j!!.uomType == "Car") {
+                                for (item in carIdList!!) {
+
+                                    //
+                                    if (item.lower_range <= car_size.toDouble() && item.upper_range >= car_size.toDouble()) {
+                                        isDiscountApplied = true
+                                        discountType = item.discount_type
+                                        if (item.discount_type.equals("1")) {
+                                            discountPercent = item.discount_value
                                         } else {
-                                            discountPercent =
-                                                item.discount_value * j!!.uomQty.toDouble()
 
-                                            var disAmt = j!!.uomQty.toDouble() * item.discount_value
-                                            j!!.discountAmt = disAmt.toString()
-                                            //////row wise net amount
-                                            var basisAmount = (j!!.totalAmt.toDouble() / 1.18)
-                                            var mNetAmt = basisAmount.toDouble() - (disAmt)
-                                            j!!.netAmt = mNetAmt.toString()
+                                            if (j!!.uomPrice.toDouble() < 60000.00) {
+                                                discountPercent = 500.00 * j!!.uomQty.toDouble()
 
-                                            // itemDiscountAmt = discount_total
+                                                var disAmt = j!!.uomQty.toDouble() * 500
+                                                j!!.discountAmt = disAmt.toString()
+                                                //////row wise net amount
+                                                var basisAmount = (j!!.totalAmt.toDouble() / 1.18)
+                                                var mNetAmt = basisAmount.toDouble() - (disAmt)
+                                                j!!.netAmt = mNetAmt.toString()
+
+                                                // itemDiscountAmt = discount_total
+                                            } else {
+                                                discountPercent =
+                                                    item.discount_value * j!!.uomQty.toDouble()
+
+                                                var disAmt =
+                                                    j!!.uomQty.toDouble() * item.discount_value
+                                                j!!.discountAmt = disAmt.toString()
+                                                //////row wise net amount
+                                                var basisAmount = (j!!.totalAmt.toDouble() / 1.18)
+                                                var mNetAmt = basisAmount.toDouble() - (disAmt)
+                                                j!!.netAmt = mNetAmt.toString()
+
+                                                // itemDiscountAmt = discount_total
+                                            }
+
                                         }
+
 
                                     }
 
 
                                 }
-
-
                             }
                         }
                     }
@@ -1877,56 +1980,20 @@ class OrderConfirmActivity : BaseActivity() {
             }
             invoice_total = totalAmt
             if (mType == "Sale" || mType == "Order") {
-                if (orderViewItemsList[i]!!.itemSelectUOM!![0].uomType == "car" || orderViewItemsList[i]!!.itemSelectUOM!![0].uomType == "Car") {
-                    discount_total += discountPercent
+                if (db!!.isDiscountCustomerExists(mCustomer!!.customer_category_id.toInt())) {
+                   // discount_total += discountPercent
+                }else {
+                    if (orderViewItemsList[i]!!.itemSelectUOM!![0].uomType == "car" || orderViewItemsList[i]!!.itemSelectUOM!![0].uomType == "Car") {
+                        discount_total += discountPercent
+                    }
                 }
             }
-            System.out.println("riddhiIncvoic--> " + invoice_total)
+            System.out.println("riddhiIncvoic--> " + totalAmt)
 
 
         }
 
-        //Discount
-        /* for (i in 0 until orderViewItemsList!!.size) {
-             for (j in orderViewItemsList[i]!!.itemSelectUOM!!) {
 
-                 System.out.println("uom--> " + j!!.uomType + " , " + invoice_total)
-
-                 if (mType == "Sale") {
-                     if (invoice_total.toDouble() >= discount_condition.toDouble()) {
-                         if (j!!.uomType == "car" || j!!.uomType == "Car") {
-                             for (item in carIdList!!) {
- //
-                                 if (item.lower_range <= j!!.uomQty.toDouble() &&
-                                     item.upper_range >= j!!.uomQty.toDouble()
-                                 ) {
-                                     isDiscountApplied = true
-                                     discountType = item.discount_type
-                                     if (item.discount_type.equals("1")) {
-                                         discountPercent = item.discount_value
-                                     } else {
-                                         discountPercent =
-                                             item.discount_value * j!!.uomQty.toDouble()
-
-                                     }
-
-
-                                 } else {
-                                     if (j!!.uomPrice.toDouble() >= 60000.00) {
-                                         discountPercent =
-                                             500.00 * j!!.uomQty.toDouble()
-                                     }
-                                 }
-
-                             }
-                         }
-                     }
-                 }
-
-
-             }
-             discount_total += discountPercent
-         }*/
 
         if (mType != "Stock") {
 
@@ -1945,21 +2012,39 @@ class OrderConfirmActivity : BaseActivity() {
                         }
                         System.out.println("pp--> " + grossAmt + "total-->" + totalAmount)
                         //  var totalAmount =grossAmt
-                        if (db!!.checkMaterialDiscountmExist(orderViewItemsList[i]!!.itemId.toString())) {
-                            if (discountType.equals("1")) {
-                                var disAmt = (discountPercent / 100) * totalAmount
-                                //  var disAmt = (discountPercent * totalAmount)/100
-                                orderViewItemsList[i]!!.itemSelectUOM[0].discountAmt =
-                                    disAmt.toString()//row wise discount
-                                //////row wise net amount
-                                var basisAmount =
-                                    (orderViewItemsList[i]!!.itemSelectUOM!![0].totalAmt.toDouble() / 1.18)
-                                var mNetAmt = basisAmount.toDouble() - (disAmt)
-                                orderViewItemsList[i]!!.itemSelectUOM[0].netAmt = mNetAmt.toString()
-                                ////
-                                itemDiscountAmt += disAmt
-                                System.out.println("pp--> " + totalAmount + "total-->" + itemDiscountAmt + "," + disAmt)
-                            } else {/*  var disAmt = totalAmount - discount_total
+                        if (db!!.isDiscountCustomerExists(mCustomer!!.customer_category_id.toInt())) {
+                            for (item in carIdListCustomer!!) {
+                                if (item.lower_limit!!.toDouble() <= totalAmt.toDouble() && item.upper_limit!!.toDouble() >= totalAmt.toDouble()) {
+                                  /*  var disAmt = (discountPercent / 100) * totalAmount*/
+                                      var disAmt = (item.discount_value * totalAmount)/100
+                                    orderViewItemsList[i]!!.itemSelectUOM[0].discountAmt =
+                                        disAmt.toString()//row wise discount
+                                    //////row wise net amount
+                                    var basisAmount =
+                                        (orderViewItemsList[i]!!.itemSelectUOM!![0].totalAmt.toDouble() / 1.18)
+                                    var mNetAmt = basisAmount.toDouble() - (disAmt)
+                                    orderViewItemsList[i]!!.itemSelectUOM[0].netAmt =
+                                        mNetAmt.toString()
+                                    ////
+                                    itemDiscountAmt += disAmt
+                                }
+                            }
+                        }else{
+                            if (db!!.checkMaterialDiscountmExist(orderViewItemsList[i]!!.itemId.toString())) {
+                                if (discountType.equals("1")) {
+                                    var disAmt = (discountPercent / 100) * totalAmount
+                                    //  var disAmt = (discountPercent * totalAmount)/100
+                                    orderViewItemsList[i]!!.itemSelectUOM[0].discountAmt =
+                                        disAmt.toString()//row wise discount
+                                    //////row wise net amount
+                                    var basisAmount =
+                                        (orderViewItemsList[i]!!.itemSelectUOM!![0].totalAmt.toDouble() / 1.18)
+                                    var mNetAmt = basisAmount.toDouble() - (disAmt)
+                                    orderViewItemsList[i]!!.itemSelectUOM[0].netAmt = mNetAmt.toString()
+                                    ////
+                                    itemDiscountAmt += disAmt
+                                    System.out.println("pp--> " + totalAmount + "total-->" + itemDiscountAmt + "," + disAmt)
+                                } else {/*  var disAmt = totalAmount - discount_total
                                   orderViewItemsList[i]!!.itemSelectUOM[0].discountAmt =
                                       disAmt.toString()
                                   //////row wise net amount
@@ -1971,10 +2056,188 @@ class OrderConfirmActivity : BaseActivity() {
                                   //itemDiscountAmt += disAmt
                                   itemDiscountAmt = discount_total
                                   System.out.println("pp--> " + totalAmount + "total1-->" + itemDiscountAmt + "," + disAmt)*/
+                                }
+
+
                             }
-
-
                         }
+
+
+                    }
+
+                }
+            }
+
+
+        }
+
+        //totalAmt = totalAmt - itemDiscountAmt
+        totalAmt = grossAmt - itemDiscountAmt
+        //totalAmt=totalAmt+vatAmt
+        netAmt = netAmt - itemDiscountAmt
+        discountAmt = itemDiscountAmt
+
+        grossAmt = grossAmt - vatAmt
+        binding.txtBasicAmt!!.text =
+            Utils.getCurrency(this) + " " + Utils.getCurrencyFormate2(this, basisAmount)
+        binding.txtNet.text =
+            Utils.getCurrency(this) + " " + Utils.getCurrencyFormate2(this, netAmt)
+
+        binding.tvTotal.text =
+            Utils.getCurrency(this) + " " + Utils.getCurrencyFormate2(this, totalAmt)
+
+        /*   if (mType == "Sale") {
+               //basisAmount=grossAmt
+
+               //  totalAmt = grossAmt - itemDiscountAmt
+               //  netAmt=grossAmt
+               // grossAmt=totalAmt-itemDiscountAmt
+               grossAmt = grossAmt - vatAmt
+
+               binding.txtBasicAmt!!.text =
+                   Utils.getCurrency(this) + " " + Utils.getCurrencyFormate2(this, basisAmount)
+               binding.txtNet.text =
+                   Utils.getCurrency(this) + " " + Utils.getCurrencyFormate2(this, netAmt)
+
+               binding.tvTotal.text =
+                   Utils.getCurrency(this) + " " + Utils.getCurrencyFormate2(this, totalAmt)
+           } else {
+               binding.txtBasicAmt!!.text =
+                   Utils.getCurrency(this) + " " + Utils.getCurrencyFormate2(this, grossAmt)
+               binding.txtNet.text =
+                   Utils.getCurrency(this) + " " + Utils.getCurrencyFormate2(this, grossAmt)
+
+               binding.tvTotal.text =
+                   Utils.getCurrency(this) + " " + Utils.getCurrencyFormate2(this, totalAmt)
+           }*//*binding.txtBasicAmt!!.text =
+            Utils.getCurrency(this) + " " + Utils.getCurrencyFormate2(this, basisAmount)
+        binding.txtNet.text =
+            Utils.getCurrency(this) + " " + Utils.getCurrencyFormate2(this, netAmt)*/
+
+        binding.txtVat.text =
+            Utils.getCurrency(this) + " " + Utils.getCurrencyFormate2(this, vatAmt)
+        binding.txtDiscount.text =
+            Utils.getCurrency(this) + " " + Utils.getCurrencyFormate2(this, itemDiscountAmt)
+        binding.txtGross.text =
+            Utils.getCurrency(this) + " " + Utils.getCurrencyFormate2(this, totalAmt)
+
+        binding.txtGrandTotal.text =
+            Utils.getCurrency(this) + " " + Utils.getCurrencyFormate2(this, grossAmt)
+
+
+
+        Log.e(
+            "total cal-",
+            "basisAmount" + basisAmount + "\nnetAmt" + netAmt + "\nvatAmt" + vatAmt + "\nitemDiscountAmt" + itemDiscountAmt + "\ngross" + totalAmt + "\ntotal" + grossAmt
+        )
+
+    }
+
+    @SuppressLint("SetTextI18n")
+    private fun calculateOrderPriceDiscount() {
+        grossAmt = 0.0
+        itemDiscountAmt = 0.0
+        discountAmt = 0.0
+        netAmt = 0.0
+        vatAmt = 0.0
+        totalAmt = 0.0
+        var discountPercent = 0.0
+        var discountType = ""
+        var discount_total = 0.0
+        var car_size = 0.0
+        var mVat = 0.0
+
+        Log.e("itemlistsale", Gson().toJson(orderViewItemsList))
+        var carIdList = db!!.getCategoryIdList()
+        for (i in 0 until orderViewItemsList!!.size) {
+            if (orderViewItemsList[i]!!.vatPercentage == "0") {
+                mVat =
+                    orderViewItemsList[i]!!.itemSelectUOM!![0].totalAmt.toDouble() - (orderViewItemsList[i]!!.itemSelectUOM!![0].totalAmt.toDouble() / 1.18).toDouble()
+                vatAmt = vatAmt.plus(mVat)
+                orderViewItemsList[i]!!.itemSelectUOM[0].vatAmt = mVat.toString()
+            } else {
+                mVat = 0.0
+                orderViewItemsList[i]!!.itemSelectUOM[0].vatAmt = "0"
+                vatAmt = vatAmt.plus(0.0)
+            }
+            basisAmount =
+                basisAmount.plus((orderViewItemsList[i]!!.itemSelectUOM!![0].grossPrice.toDouble() / 1.18))
+            var mNetAmt = orderViewItemsList[i]!!.itemSelectUOM!![0].totalAmt.toDouble() - (mVat)
+            netAmt = netAmt.plus(mNetAmt)
+            System.out.println("net-->" + netAmt)
+//            orderViewItemsList[i]!!.itemSelectUOM[0].netAmt = mNetAmt.toString()
+            var grossPrice = 0.0
+            for (j in orderViewItemsList[i]!!.itemSelectUOM!!) {
+                grossPrice = (j!!.uomQty.toDouble() * j!!.uomPrice.toDouble())
+                grossAmt = grossAmt.plus(grossPrice)
+                var vatPer = mPreferenceManager!!.getUserInfo()!!.data.vat.toDouble()
+
+                totalAmt = totalAmt.plus(grossPrice)
+                if (j!!.uomType == "car" || j!!.uomType == "Car") {
+                    car_size += j!!.uomQty.toDouble()
+                    if (mType == "Sale" || mType == "Order") {
+                        discount_total += orderViewItemsList[i]!!.itemSelectUOM!![0].discountAmt.toDouble()
+                        System.out.println("discount" + j!!.discountAmt)
+                    }
+                }
+            }
+
+        }
+        if (mType == "Sale" || mType == "Order") {
+            itemDiscountAmt = discount_total
+        }
+
+        System.out.println("riddhiIncvoic--> " + itemDiscountAmt)
+
+        if (mType != "Stock") {
+
+            /*  if (mType == "Sale" || mType == "Order" || mType == "Delivery" || mType == "AllDelivery") {*/
+            if (mType == "Sale" || mType == "Order") {
+                if (isDiscountApplied) {
+                    itemDiscountAmt = discount_total
+                    for (i in 0 until orderViewItemsList!!.size) {
+                        var totalAmount = 0.0
+                        if (mType == "Delivery" || mType == "AllDelivery") {
+                            totalAmount =
+                                orderViewItemsList[i]!!.itemSelectUOM[0].totalAmt.toDouble()
+                        } else {
+                            totalAmount =
+                                orderViewItemsList[i]!!.itemSelectUOM[0].grossPrice.toDouble()
+                        }
+                        System.out.println("pp--> " + grossAmt + "total-->" + totalAmount)
+
+                        if (orderItemsList[i]!!.itemSelectUOM[0].uomId == "1") {
+                            var disAmt = orderItemsList[i]!!.itemSelectUOM[0].discountAmt.toFloat()
+                            //  var disAmt = (discountPercent * totalAmount)/100
+                            orderViewItemsList[i]!!.itemSelectUOM[0].discountAmt =
+                                disAmt.toString()//row wise discount
+                            //////row wise net amount
+                            var basisAmount =
+                                (orderViewItemsList[i]!!.itemSelectUOM!![0].totalAmt.toDouble() / 1.18)
+                            var mNetAmt = basisAmount.toDouble() - (disAmt)
+                            orderViewItemsList[i]!!.itemSelectUOM[0].netAmt = mNetAmt.toString()
+                            ////
+                            itemDiscountAmt += disAmt
+                        }
+                        //  var totalAmount =grossAmt
+                        /* if (db!!.checkMaterialDiscountmExist(orderViewItemsList[i]!!.itemId.toString())) {
+                             if (discountType.equals("1")) {
+                                 var disAmt = (discountPercent / 100) * totalAmount
+                                 //  var disAmt = (discountPercent * totalAmount)/100
+                                 orderViewItemsList[i]!!.itemSelectUOM[0].discountAmt =
+                                     disAmt.toString()//row wise discount
+                                 //////row wise net amount
+                                 var basisAmount =
+                                     (orderViewItemsList[i]!!.itemSelectUOM!![0].totalAmt.toDouble() / 1.18)
+                                 var mNetAmt = basisAmount.toDouble() - (disAmt)
+                                 orderViewItemsList[i]!!.itemSelectUOM[0].netAmt = mNetAmt.toString()
+                                 ////
+                                 itemDiscountAmt += disAmt
+                                 System.out.println("pp--> " + totalAmount + "total-->" + itemDiscountAmt + "," + disAmt)
+                             }
+
+
+                         }*/
 
                     }
 
@@ -2054,13 +2317,19 @@ class OrderConfirmActivity : BaseActivity() {
         netAmt = 0.0
         vatAmt = 0.0
         totalAmt = 0.0
-
+        var mVat = 0.0
         Log.e("itemlist", Gson().toJson(returnItemsList))
         for (i in 0 until returnItemsList!!.size) {
-            var mVat =
-                returnItemsList[i]!!.itemSelectUOM!![0].totalAmt.toDouble() - (returnItemsList[i]!!.itemSelectUOM!![0].totalAmt.toDouble() / 1.18).toDouble()
-            vatAmt = vatAmt.plus(mVat)
-            returnItemsList[i]!!.itemSelectUOM[0].vatAmt = mVat.toString()
+            if (orderViewItemsList[i]!!.vatPercentage != "0") {
+                mVat =
+                    returnItemsList[i]!!.itemSelectUOM!![0].totalAmt.toDouble() - (returnItemsList[i]!!.itemSelectUOM!![0].totalAmt.toDouble() / 1.18).toDouble()
+                vatAmt = vatAmt.plus(mVat)
+                returnItemsList[i]!!.itemSelectUOM[0].vatAmt = mVat.toString()
+            } else {
+                mVat = 0.0
+                vatAmt = vatAmt.plus(mVat)
+                returnItemsList[i]!!.itemSelectUOM[0].vatAmt = mVat.toString()
+            }
             basisAmount =
                 basisAmount.plus((returnItemsList[i]!!.itemSelectUOM!![0].grossPrice.toDouble() / 1.18))
             var mNetAmt = returnItemsList[i]!!.itemSelectUOM!![0].totalAmt.toDouble() - (mVat)
@@ -2329,7 +2598,7 @@ class OrderConfirmActivity : BaseActivity() {
 
     }
 
-    private fun insertStockRequest(isPrint: String) {
+    private fun insertStockRequest(isPrint: String,loadNo:String) {
 
 //        if (loadNo.isEmpty())
 //            Log.e("orderno", mPreferenceManager!!.getString(Constants.LOAD_FROM_LAST).toString())
@@ -2385,11 +2654,16 @@ class OrderConfirmActivity : BaseActivity() {
 
         if (isPrint == "1") {
             if (printer_configue == "movit") {
-               /* val printObject = PrintLog(
+                /* val printObject = PrintLog(
+                     this@OrderConfirmActivity, this@OrderConfirmActivity
+                 )
+                 printObject.execute("", jsonArray)*/
+                val printObject = TanzaniaPrintLog(
                     this@OrderConfirmActivity, this@OrderConfirmActivity
                 )
-                printObject.execute("", jsonArray)*/
-                val printObject = TanzaniaPrintLog(
+                printObject.execute("", jsonArray)
+            } else if (printer_configue == "ssevdv") {
+                val printObject = PrinterHelper(
                     this@OrderConfirmActivity, this@OrderConfirmActivity
                 )
                 printObject.execute("", jsonArray)
@@ -2425,16 +2699,17 @@ class OrderConfirmActivity : BaseActivity() {
     }
 
     var return_no: String = ""
-    private fun insertReturnRequest(isPrint: String) {
+    var allItem: ArrayList<Item> = ArrayList()
+    private fun insertReturnRequest(isPrint: String,loadNo: String) {
 
-        if (loadNo.isEmpty()) Log.e(
+        /*if (loadNo.isEmpty()) Log.e(
             "returnno", mPreferenceManager!!.getString(Constants.RETURN_FROM_LAST).toString()
         )
         loadNo = Utils.getLastIndex(
             mPreferenceManager!!.getString(Constants.RETURN_FROM_LAST).toString(), "return"
-        )
+        )*/
 
-        System.out.println("pp-->"+str_image_bit)
+        System.out.println("pp-->" + str_image_bit)
 
         var mOrder = Order()
         mOrder.orderNo = loadNo
@@ -2450,8 +2725,8 @@ class OrderConfirmActivity : BaseActivity() {
         mOrder.invoiceType = mReturnType
         mOrder.invoiceId = minvoiceReturnId
         mOrder.image1 = str_image_bit
-        mOrder.image2=str_image_bit2
-        mOrder.trip_id=mPreferenceManager!!.getString(Constants.TRIPID)
+        mOrder.image2 = str_image_bit2
+        mOrder.trip_id = mPreferenceManager!!.getString(Constants.TRIPID)
         if (mType == "ReturnInvoice") {
             mOrder.returnType = "1"
         } else {
@@ -2459,7 +2734,12 @@ class OrderConfirmActivity : BaseActivity() {
         }
         mOrder.isExchange = "0"
 
-        db!!.insertReturn(mOrder, orderItemsList)
+        // db!!.insertReturn(mOrder, orderItemsList)
+        db!!.insertReturnStockVan(mOrder, orderItemsList)
+
+        for (order in orderItemsList) {
+            System.out.println("oo-->" + order.itemSelectUOM.get(0).expiryDate)
+        }
 
         //set Order Last Number
         mPreferenceManager!!.setString(Constants.RETURN_FROM_LAST, loadNo)
@@ -2515,7 +2795,7 @@ class OrderConfirmActivity : BaseActivity() {
             orderdate = String.format("%02d", day) + "-" + String.format(
                 "%02d", month + 1
             ) + "-" + "$year" + " " + hr + ":" + min + ":" + sec
-            insertInvoiceRequest(isPrint)
+            insertInvoiceRequest(isPrint,loadNo)
         } else {
             if (isPrint == "1") {/*val printObject = PrinterHelper(
                     this@OrderConfirmActivity,
@@ -2525,6 +2805,11 @@ class OrderConfirmActivity : BaseActivity() {
                 finish()*/
                 if (printer_configue == "movit") {
                     val printObject = PrintLog(
+                        this@OrderConfirmActivity, this@OrderConfirmActivity
+                    )
+                    printObject.execute("", jsonArray)
+                } else if (printer_configue == "ssevdv") {
+                    val printObject = PrinterHelper(
                         this@OrderConfirmActivity, this@OrderConfirmActivity
                     )
                     printObject.execute("", jsonArray)
@@ -2556,15 +2841,17 @@ class OrderConfirmActivity : BaseActivity() {
 
     }
 
-    private fun insertExchangeReturnRequest(isPrint: String) {
+    private fun insertExchangeReturnRequest(isPrint: String,invoiceNo: String) {
         calculateReturnPrice()
 
-        if (loadNo.isEmpty()) Log.e(
+      /*  if (loadNo.isEmpty()) Log.e(
             "returnno", mPreferenceManager!!.getString(Constants.RETURN_FROM_LAST).toString()
         )
         loadNo = Utils.getLastIndex(
             mPreferenceManager!!.getString(Constants.RETURN_FROM_LAST).toString(), "return"
-        )
+        )*/
+        loadNo = db!!.generateReturnNumber()
+
         return_no = loadNo
         var mOrder = Order()
         mOrder.orderNo = loadNo
@@ -2578,8 +2865,10 @@ class OrderConfirmActivity : BaseActivity() {
         mOrder.total = totalAmt.toString()
         mOrder.comment = ""
         mOrder.isExchange = "1"
+        mOrder.trip_id = mPreferenceManager!!.getString(Constants.TRIPID)
 
-        db!!.insertReturn(mOrder, returnItemsList)
+        //   db!!.insertReturn(mOrder, returnItemsList)
+        db!!.insertReturnStockVan(mOrder, returnItemsList)
 
         //set Order Last Number
         mPreferenceManager!!.setString(Constants.RETURN_FROM_LAST, loadNo)
@@ -2628,7 +2917,7 @@ class OrderConfirmActivity : BaseActivity() {
             orderdate = String.format("%02d", day) + "-" + String.format(
                 "%02d", month + 1
             ) + "-" + "$year" + " " + hr + ":" + min + ":" + sec
-            insertInvoiceRequest(isPrint)
+            insertInvoiceRequest(isPrint,invoiceNo)
         } else {
             if (isPrint == "1") {/* val printObject = PrinterHelper(
                      this@OrderConfirmActivity,
@@ -2637,6 +2926,11 @@ class OrderConfirmActivity : BaseActivity() {
                  printObject.execute("", jsonArray)*/
                 if (printer_configue == "movit") {
                     val printObject = PrintLog(
+                        this@OrderConfirmActivity, this@OrderConfirmActivity
+                    )
+                    printObject.execute("", jsonArray)
+                } else if (printer_configue == "ssevdv") {
+                    val printObject = PrinterHelper(
                         this@OrderConfirmActivity, this@OrderConfirmActivity
                     )
                     printObject.execute("", jsonArray)
@@ -2656,14 +2950,14 @@ class OrderConfirmActivity : BaseActivity() {
     }
 
     @SuppressLint("SuspiciousIndentation")
-    private fun insertOrderRequest(isPrint: String) {
+    private fun insertOrderRequest(isPrint: String,loadNo:String) {
         Log.e("date", delveryDates)
-        if (loadNo.isEmpty()) Log.e(
+       /* if (loadNo.isEmpty()) Log.e(
             "orderno", mPreferenceManager!!.getString(Constants.ORDER_FROM_LAST).toString()
         )
         loadNo = Utils.getLastIndex(
             mPreferenceManager!!.getString(Constants.ORDER_FROM_LAST).toString(), "order"
-        )
+        )*/
 
         var mOrder = Order()
         mOrder.orderNo = loadNo
@@ -2679,7 +2973,11 @@ class OrderConfirmActivity : BaseActivity() {
             Utils.getCurrencyFormate2(this, basisAmount).replace(",", "").toString()
         mOrder.comment = ""
         mOrder.loadStatus = "Pending"
-        mOrder.trip_id=mPreferenceManager!!.getString(Constants.TRIPID)
+        mOrder.trip_id = mPreferenceManager!!.getString(Constants.TRIPID)
+
+        mOrder.latitude = AppConstants.Latitude
+        mOrder.longitude = AppConstants.Longitude
+
         db!!.insertOrder(mOrder, orderViewItemsList)
 
         if (db!!.checkPlanCustomerExist((mCustomer!!.customerId.toString()))) {
@@ -2738,6 +3036,11 @@ class OrderConfirmActivity : BaseActivity() {
                     this@OrderConfirmActivity, this@OrderConfirmActivity
                 )
                 printObject.execute("", jsonArray)
+            } else if (printer_configue == "ssevdv") {
+                val printObject = PrinterHelper(
+                    this@OrderConfirmActivity, this@OrderConfirmActivity
+                )
+                printObject.execute("", jsonArray)
             } else {
                 val printObject = TanzaniaPrintLog(
                     this@OrderConfirmActivity, this@OrderConfirmActivity
@@ -2774,12 +3077,20 @@ class OrderConfirmActivity : BaseActivity() {
     var data_send_direct: String = ""
     var data_invoice: JSONObject? = null
     private var jsonArrayCollection: JSONArray? = null
-    private fun insertInvoiceRequest(isPrint: String) {
-        var mCustomerType = db!!.getCustomerType(mCustomer!!.customerId.toString())/* if (mType == "Exchange") {
-             calculateOrderPrice()
-         }*/
+    private fun insertInvoiceRequest(isPrint: String,invoiceNo:String) {
+        var mCustomerType = db!!.getCustomerType(mCustomer!!.customerId.toString())
 
-        if (draft_invoice == "") {
+      /*  try {
+            if (db!!.getBiggestInvoiceNumber()!!.isNotEmpty()) {
+                mPreferenceManager!!.setString(
+                    Constants.INVOICE_FROM_LAST,
+                    db!!.getBiggestInvoiceNumber()
+                )
+            }
+        } catch (e: Exception) {
+        }*/
+
+     /*   if (draft_invoice == "") {
             if (loadNo.isEmpty()) Log.e(
                 "invoiceno", mPreferenceManager!!.getString(Constants.INVOICE_FROM_LAST).toString()
             )
@@ -2794,7 +3105,35 @@ class OrderConfirmActivity : BaseActivity() {
             loadNo = draft_invoice
             db!!.markForInvoiceDraftPost(draft_invoice)
         }
+        if (mType == "Exchange") {
+            loadNo = Utils.getLastIndex(
+                mPreferenceManager!!.getString(Constants.INVOICE_FROM_LAST).toString(),
+                "invoice"
+            )
+        }*/
 
+
+
+        //set Order Last Number
+        /*if (draft_invoice == "") {
+
+            var checkInvoiceNumber = db!!.checkInvoiceItemExist(loadNo)
+            System.out.println("chck invoice-->" + checkInvoiceNumber)
+            if (!checkInvoiceNumber) {
+                mPreferenceManager!!.setString(Constants.INVOICE_FROM_LAST, loadNo)
+            } else {
+                loadNo = Utils.getLastIndex(
+                    mPreferenceManager!!.getString(Constants.INVOICE_FROM_LAST).toString(),
+                    "invoice"
+                )
+                mPreferenceManager!!.setString(Constants.INVOICE_FROM_LAST, loadNo)
+            }
+
+        }*/
+        // ✅ Generate invoice number safely from DB
+       // loadNo = db!!.generateInvoiceNumber()
+        loadNo=invoiceNo
+        System.out.println("check invoice--> " + loadNo)
 
         var mOrder = Order()
         mOrder.orderNo = loadNo
@@ -2811,8 +3150,9 @@ class OrderConfirmActivity : BaseActivity() {
         mOrder.fdnCode = mVEFCode
         mOrder.fdnQR = mQRCode
         mOrder.invoiceType = mInvoiceType
-        mOrder.paymentMode="Credit"
-        mOrder.trip_id=mPreferenceManager!!.getString(Constants.TRIPID)
+        mOrder.paymentMode = "Credit"
+        mOrder.trip_id = mPreferenceManager!!.getString(Constants.TRIPID)
+        mOrder.discount_type=discount_type_pass
 
         if (mType == "Exchange") {
             mOrder.isExchange = "1"
@@ -2820,10 +3160,6 @@ class OrderConfirmActivity : BaseActivity() {
             mOrder.isExchange = "0"
         }
 
-        // db!!.insertInvoice(mOrder, orderItemsList)
-
-        //set Order Last Number
-        mPreferenceManager!!.setString(Constants.INVOICE_FROM_LAST, loadNo)
 
         if (mType != "Delivery") {
             if (mType == "Exchange") {
@@ -2877,6 +3213,8 @@ class OrderConfirmActivity : BaseActivity() {
         dismisDialog()
         if (mType == "Exchange") {
 
+            System.out.println("inoice-->"+loadNo)
+
             db!!.insertInvoice(mOrder, orderItemsList)
 
             db!!.markForInvoicePost(loadNo)
@@ -2909,6 +3247,11 @@ class OrderConfirmActivity : BaseActivity() {
                             this@OrderConfirmActivity, this@OrderConfirmActivity
                         )
                         printObject.execute("", jsonArray)
+                    } else if (printer_configue == "ssevdv") {
+                        val printObject = PrinterHelper(
+                            this@OrderConfirmActivity, this@OrderConfirmActivity
+                        )
+                        printObject.execute("", jsonArray)
                     } else {
                         val printObject = TanzaniaPrintLog(
                             this@OrderConfirmActivity, this@OrderConfirmActivity
@@ -2924,6 +3267,11 @@ class OrderConfirmActivity : BaseActivity() {
                 if (isPrint == "1") {
                     if (printer_configue == "movit") {
                         val printObject = PrintLog(
+                            this@OrderConfirmActivity, this@OrderConfirmActivity
+                        )
+                        printObject.execute("", jsonArray)
+                    } else if (printer_configue == "ssevdv") {
+                        val printObject = PrinterHelper(
                             this@OrderConfirmActivity, this@OrderConfirmActivity
                         )
                         printObject.execute("", jsonArray)
@@ -3005,7 +3353,7 @@ class OrderConfirmActivity : BaseActivity() {
                                     totalAmt.toString()
                                 )
                                 dialog.dismiss()
-                               // finish()
+                                // finish()
                                 var data_collection: JSONObject? = null
                                 try {
                                     jsonArrayCollection = createPrintPaymentData(loadNo)
@@ -3026,6 +3374,12 @@ class OrderConfirmActivity : BaseActivity() {
                                                     this@OrderConfirmActivity
                                                 )
                                                 printObject.execute("", jsonArrayCollection)
+                                            } else if (printer_configue == "ssevdv") {
+                                                val printObject = PrinterHelper(
+                                                    this@OrderConfirmActivity,
+                                                    this@OrderConfirmActivity
+                                                )
+                                                printObject.execute("", jsonArray)
                                             } else {
                                                 val printObject = TanzaniaPrintLog(
                                                     this@OrderConfirmActivity,
@@ -3040,7 +3394,6 @@ class OrderConfirmActivity : BaseActivity() {
                                     }
                                 })
                             }
-
 
 
                         }
@@ -3061,22 +3414,34 @@ class OrderConfirmActivity : BaseActivity() {
     private fun insertInvoiceDraftRequest(isPrint: String) {
         System.out.println("cpp--> " + draft_invoice)
         if (draft_invoice == "") {
-            if (loadNo.isEmpty()) Log.e(
+           /* if (loadNo.isEmpty()) Log.e(
                 "invoiceno", mPreferenceManager!!.getString(Constants.INVOICE_FROM_LAST).toString()
             )
             if (is_load_no_created == false) {
+                try {
+                    if (db!!.getBiggestInvoiceNumber()!!.isNotEmpty()) {
+                        mPreferenceManager!!.setString(
+                            Constants.INVOICE_FROM_LAST,
+                            db!!.getBiggestInvoiceNumber()
+                        )
+                    }
+                } catch (e: Exception) {
+                }
                 loadNo = Utils.getLastIndex(
                     mPreferenceManager!!.getString(Constants.INVOICE_FROM_LAST).toString(),
                     "invoice"
                 )
             }
             //set Order Last Number
-            mPreferenceManager!!.setString(Constants.INVOICE_FROM_LAST, loadNo)
+            mPreferenceManager!!.setString(Constants.INVOICE_FROM_LAST, loadNo)*/
+            loadNo = db!!.generateInvoiceNumber()
 
         } else {
             loadNo = draft_invoice
 
         }
+
+      //  loadNo = db!!.generateInvoiceNumber()
 
 
         var mOrder = Order()
@@ -3200,6 +3565,11 @@ class OrderConfirmActivity : BaseActivity() {
                             this@OrderConfirmActivity, this@OrderConfirmActivity
                         )
                         printObject.execute("", jsonArray)
+                    } else if (printer_configue == "ssevdv") {
+                        val printObject = PrinterHelper(
+                            this@OrderConfirmActivity, this@OrderConfirmActivity
+                        )
+                        printObject.execute("", jsonArray)
                     } else {
                         val printObject = TanzaniaPrintLog(
                             this@OrderConfirmActivity, this@OrderConfirmActivity
@@ -3221,12 +3591,14 @@ class OrderConfirmActivity : BaseActivity() {
             calculateOrderPrice()
         }
 
-        if (this.loadNo.isEmpty()) Log.e(
-            "Exchange", mPreferenceManager!!.getString(Constants.EXCHANGE_FROM_LAST).toString()
-        )
-        loadNo = Utils.getLastIndex(
-            mPreferenceManager!!.getString(Constants.EXCHANGE_FROM_LAST).toString(), "Exchange"
-        )
+//        if (this.loadNo.isEmpty()) Log.e(
+//            "Exchange", mPreferenceManager!!.getString(Constants.EXCHANGE_FROM_LAST).toString()
+//        )
+//        loadNo = Utils.getLastIndex(
+//            mPreferenceManager!!.getString(Constants.EXCHANGE_FROM_LAST).toString(), "Exchange"
+//        )
+        System.out.println("invoice->"+invoiceNo)
+        loadNo=db!!.generateExchangeNumber()
 
         var mOrder = Order()
         mOrder.orderNo = loadNo
@@ -3241,7 +3613,7 @@ class OrderConfirmActivity : BaseActivity() {
         mOrder.comment = ""
         mOrder.invoiceNo = invoiceNo
         mOrder.returnNo = return_no
-        mOrder.trip_id=mPreferenceManager!!.getString(Constants.TRIPID)
+        mOrder.trip_id = mPreferenceManager!!.getString(Constants.TRIPID)
 
         db!!.insertExchange(mOrder, returnItemsList)
 
@@ -3300,6 +3672,11 @@ class OrderConfirmActivity : BaseActivity() {
                           printObject.execute("", jsonArray)*/
                         if (printer_configue == "movit") {
                             val printObject = PrintLog(
+                                this@OrderConfirmActivity, this@OrderConfirmActivity
+                            )
+                            printObject.execute("", jsonArray)
+                        } else if (printer_configue == "ssevdv") {
+                            val printObject = PrinterHelper(
                                 this@OrderConfirmActivity, this@OrderConfirmActivity
                             )
                             printObject.execute("", jsonArray)
@@ -3408,7 +3785,7 @@ class OrderConfirmActivity : BaseActivity() {
             .setPositiveButton("Yes") { dialog, which ->
                 dialog.dismiss()
                 invoice_payment = "1"
-                insertInvoiceRequest("1")
+                insertInvoiceRequest("1",loadNo)
                 // callDirectPaymentActivity(mOrder)
             }.setNegativeButton("No") { dialog, which ->
                 dialog.dismiss()
@@ -3523,8 +3900,8 @@ class OrderConfirmActivity : BaseActivity() {
 
         alertDialog.findViewById<View>(R.id.btn_cancel).setOnClickListener { //your business logic
 
-                alertDialog.dismiss()
-            }
+            alertDialog.dismiss()
+        }
 
         alertDialog.show()
     }
@@ -3601,6 +3978,7 @@ class OrderConfirmActivity : BaseActivity() {
             this.putExtra("fdnQR", mQRCode)
             this.putExtra("invoice_total", invoice_send)
             this.putExtra("invoicetype", mInvoiceDrft)
+            this.putExtra("discount_type", discount_type_pass)
             this.putExtra("orderItemList", Gson().toJson(orderItemsList))
 
         })
@@ -3761,13 +4139,25 @@ class OrderConfirmActivity : BaseActivity() {
      * On permanent denial opens settings dialog
      */
     private fun requestStoragePermission(isCamera: Boolean) {
-        Dexter.withActivity(this).withPermissions(
+
+        val permissions = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            mutableListOf(
+                Manifest.permission.CAMERA,
+                Manifest.permission.READ_MEDIA_IMAGES
+            )
+        } else {
+            mutableListOf(
+                Manifest.permission.CAMERA,
                 Manifest.permission.READ_EXTERNAL_STORAGE,
-                Manifest.permission.WRITE_EXTERNAL_STORAGE,
-                Manifest.permission.CAMERA
-            ).withListener(object : MultiplePermissionsListener {
+                Manifest.permission.WRITE_EXTERNAL_STORAGE
+            )
+        }
+
+        Dexter.withActivity(this)
+            .withPermissions(permissions)
+            .withListener(object : MultiplePermissionsListener {
+
                 override fun onPermissionsChecked(report: MultiplePermissionsReport) {
-                    // check if all permissions are granted
                     if (report.areAllPermissionsGranted()) {
                         if (isCamera) {
                             dispatchTakePictureIntent()
@@ -3775,22 +4165,55 @@ class OrderConfirmActivity : BaseActivity() {
                             dispatchGalleryIntent()
                         }
                     }
-                    // check for permanent denial of any permission
+
                     if (report.isAnyPermissionPermanentlyDenied) {
-                        // show alert dialog navigating to Settings
                         showSettingsDialog()
                     }
                 }
 
                 override fun onPermissionRationaleShouldBeShown(
                     permissions: List<PermissionRequest>,
-                    token: PermissionToken,
+                    token: PermissionToken
                 ) {
                     token.continuePermissionRequest()
                 }
-            }).withErrorListener { error ->
-                Toast.makeText(applicationContext, "Error occurred! ", Toast.LENGTH_SHORT).show()
-            }.onSameThread().check()
+            })
+            .withErrorListener {
+                Toast.makeText(this, "Permission error", Toast.LENGTH_SHORT).show()
+            }
+            .check()
+    }
+    private fun requestStoragePermission1(isCamera: Boolean) {
+        Dexter.withActivity(this).withPermissions(
+            Manifest.permission.READ_EXTERNAL_STORAGE,
+            Manifest.permission.WRITE_EXTERNAL_STORAGE,
+            Manifest.permission.CAMERA
+        ).withListener(object : MultiplePermissionsListener {
+            override fun onPermissionsChecked(report: MultiplePermissionsReport) {
+                // check if all permissions are granted
+                if (report.areAllPermissionsGranted()) {
+                    if (isCamera) {
+                        dispatchTakePictureIntent()
+                    } else {
+                        dispatchGalleryIntent()
+                    }
+                }
+                // check for permanent denial of any permission
+                if (report.isAnyPermissionPermanentlyDenied) {
+                    // show alert dialog navigating to Settings
+                    showSettingsDialog()
+                }
+            }
+
+            override fun onPermissionRationaleShouldBeShown(
+                permissions: List<PermissionRequest>,
+                token: PermissionToken,
+            ) {
+                token.continuePermissionRequest()
+            }
+        }).withErrorListener { error ->
+            Toast.makeText(applicationContext, "Error occurred! ", Toast.LENGTH_SHORT).show()
+        }.onSameThread().check()
     }
 
     /**
@@ -3839,6 +4262,31 @@ class OrderConfirmActivity : BaseActivity() {
         return Base64.encodeToString(byteArray, Base64.NO_WRAP)
     }
 
+    fun compressBase64Image(
+        base64String: String,
+        format: Bitmap.CompressFormat = Bitmap.CompressFormat.JPEG,
+        quality: Int = 50 // 0..100
+    ): String? {
+        return try {
+            // 1. Decode Base64 to byte array
+            val decodedBytes = Base64.decode(base64String, Base64.DEFAULT)
+
+            // 2. Convert to Bitmap
+            val bitmap = BitmapFactory.decodeByteArray(decodedBytes, 0, decodedBytes.size)
+
+            // 3. Compress Bitmap to JPEG/PNG
+            val outputStream = ByteArrayOutputStream()
+            bitmap.compress(format, quality, outputStream)
+            val compressedBytes = outputStream.toByteArray()
+
+            // 4. Convert back to Base64
+            Base64.encodeToString(compressedBytes, Base64.DEFAULT)
+        } catch (e: Exception) {
+            e.printStackTrace()
+            null
+        }
+    }
+
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
         if (requestCode == TAKE_PHOTO_REQUEST && resultCode == RESULT_OK) {
@@ -3846,14 +4294,30 @@ class OrderConfirmActivity : BaseActivity() {
                 if (mType == "Return") {
                     if (isImage1) {
                         mPhotoFile = mCompressor!!.compressToFile(mPhotoFile!!)
-                        str_image_bit = uriToBase64(this, Uri.fromFile(mPhotoFile))
+                        //str_image_bit = uriToBase64(this, Uri.fromFile(mPhotoFile))
+                        val compressedBase64 = uriToBase64(this, Uri.fromFile(mPhotoFile))
+
+                        str_image_bit =
+                            compressBase64Image(
+                                compressedBase64,
+                                Bitmap.CompressFormat.JPEG,
+                                40
+                            ).toString()
+
                         img1.visibility = View.GONE
                         icPhoto1.visibility = View.VISIBLE
                         icPhoto1.setImageURI(Uri.fromFile(mPhotoFile))
                         mImag1Path = mPhotoFile!!.absolutePath
                     } else if (isImage2) {
                         mPhotoFile = mCompressor!!.compressToFile(mPhotoFile!!)
-                        str_image_bit2 = uriToBase64(this, Uri.fromFile(mPhotoFile))
+                       // str_image_bit2 = uriToBase64(this, Uri.fromFile(mPhotoFile))
+                        val compressedBase64_2 = uriToBase64(this, Uri.fromFile(mPhotoFile))
+                        str_image_bit2 =
+                            compressBase64Image(
+                                compressedBase64_2,
+                                Bitmap.CompressFormat.JPEG,
+                                40
+                            ).toString()
                         img2.visibility = View.GONE
                         icPhoto2.visibility = View.VISIBLE
                         icPhoto2.setImageURI(Uri.fromFile(mPhotoFile))
@@ -4047,6 +4511,11 @@ class OrderConfirmActivity : BaseActivity() {
             if (isPrint == "1") {
                 if (printer_configue == "movit") {
                     val printObject = PrintLog(
+                        this@OrderConfirmActivity, this@OrderConfirmActivity
+                    )
+                    printObject.execute("", jsonArray)
+                } else if (printer_configue == "ssevdv") {
+                    val printObject = PrinterHelper(
                         this@OrderConfirmActivity, this@OrderConfirmActivity
                     )
                     printObject.execute("", jsonArray)

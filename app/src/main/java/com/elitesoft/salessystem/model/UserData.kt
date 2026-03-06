@@ -15,6 +15,8 @@ data class UserData(
     data class UserInfo(
         @SerializedName("login_type")
         var login_type: String,
+        @SerializedName("customr_wise_discount")
+        var customr_wise_discount:String,
         @SerializedName("salesman_route_pass")
         var salesman_route_pass: String,
         @SerializedName("salesman_type_id")

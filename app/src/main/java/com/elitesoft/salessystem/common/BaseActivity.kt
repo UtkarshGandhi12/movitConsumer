@@ -1,5 +1,6 @@
 package com.elitesoft.salessystem.common
 
+import android.app.AlertDialog
 import android.app.Dialog
 import android.content.Context
 import android.content.Intent
@@ -23,12 +24,25 @@ import androidx.databinding.DataBindingUtil
 import androidx.drawerlayout.widget.DrawerLayout
 import com.bumptech.glide.Glide
 import com.bumptech.glide.request.RequestOptions
-import com.elitesoft.salessystem.directorRole.AdminMasterDashboardActivity
 import com.elitesoft.salessystem.BuildConfig
 import com.elitesoft.salessystem.R
-import com.elitesoft.salessystem.activity.*
+import com.elitesoft.salessystem.activity.AllCustomerMapActivity
+import com.elitesoft.salessystem.activity.AllDeliveryListActivity
+import com.elitesoft.salessystem.activity.AllEDSCustomerMapActivity
+import com.elitesoft.salessystem.activity.AllPaymentCollectionListActivity
+import com.elitesoft.salessystem.activity.CashDepositListActivity
+import com.elitesoft.salessystem.activity.CompetitorActivity
+import com.elitesoft.salessystem.activity.DailyReportActivity
+import com.elitesoft.salessystem.activity.DashboardActivity
+import com.elitesoft.salessystem.activity.DepoSupplyActivity
 import com.elitesoft.salessystem.activity.EDSCustomer.EDSCustomerRouteSelection
-import com.elitesoft.salessystem.activity.EDSCustomer.EDSDashboardActivity
+import com.elitesoft.salessystem.activity.EdsCustomerActivity
+import com.elitesoft.salessystem.activity.ExpenseListActivity
+import com.elitesoft.salessystem.activity.LoginActivity
+import com.elitesoft.salessystem.activity.MasterDataActivity
+import com.elitesoft.salessystem.activity.StockRequestActivity
+import com.elitesoft.salessystem.activity.UnloadStockActivity
+import com.elitesoft.salessystem.activity.VanInventoryActivity
 import com.elitesoft.salessystem.activity.managmentDashboard.CustomerDashboardActivity
 import com.elitesoft.salessystem.activity.managmentDashboard.MaterialAnalysisActivity
 import com.elitesoft.salessystem.activity.managmentDashboard.OrdersDashboardActivity
@@ -39,6 +53,7 @@ import com.elitesoft.salessystem.adapter.DrawarAdapter
 import com.elitesoft.salessystem.common.Constants.isSecurityCodeEntered
 import com.elitesoft.salessystem.databinding.ActivityBaseBinding
 import com.elitesoft.salessystem.directorRole.AdminDashboardActivity
+import com.elitesoft.salessystem.directorRole.AdminMasterDashboardActivity
 import com.elitesoft.salessystem.directorRole.AdminTransectionDashboardActivity
 import com.elitesoft.salessystem.directorRole.CustomerList.CustomerListActivity
 import com.elitesoft.salessystem.directorRole.DiscountList.DiscountListActivity
@@ -59,12 +74,15 @@ import com.elitesoft.salessystem.merchandiser.SensorySurveyActivity
 import com.elitesoft.salessystem.merchandiser.TaskActivity
 import com.elitesoft.salessystem.model.ItemData
 import com.elitesoft.salessystem.model.MenuListNavigation
+import com.elitesoft.salessystem.model.OtpValidateResponse
 import com.elitesoft.salessystem.model.UserData
 import com.elitesoft.salessystem.restAPI.ApiClient
 import com.elitesoft.salessystem.utils.Utils
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.gson.JsonObject
+import okhttp3.ResponseBody
+import org.json.JSONObject
 import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response
@@ -133,7 +151,14 @@ open class BaseActivity : AbstractBaseActivity() {
         }
         db = DatabaseHandler(this)
         baseBinding.btnMap.setOnClickListener {
-            startActivity(Intent(me, AllCustomerMapActivity::class.java))
+            if (mPreferenceManager!!.getUserInfo()!!.data.salesman_type_id.equals(
+                    "29"
+                )
+            ) {
+                startActivity(Intent(me, AllEDSCustomerMapActivity::class.java))
+            }else {
+                startActivity(Intent(me, AllCustomerMapActivity::class.java))
+            }
         }
 
 
@@ -259,6 +284,7 @@ open class BaseActivity : AbstractBaseActivity() {
     fun showQRButton() {
         baseBinding.btnScanQr.visibility = View.VISIBLE
     }
+
     fun hideQRButton() {
         baseBinding.btnScanQr.visibility = View.GONE
     }
@@ -318,7 +344,8 @@ open class BaseActivity : AbstractBaseActivity() {
     /*Setup toolbar and navigation drawer*/
     protected fun setNavigationView() {
         if (mPreferenceManager!!.getUserInfo() != null) {
-            if (userInfo!!.data.login_type == "salesman_login") {
+            /* if (userInfo!!.data.login_type == "salesman_login") {*/
+            if (mPreferenceManager!!.getUserInfo()!!.data.login_type == "salesman_login") {
                 if (type == "26") {
                     //  baseBinding.name.textSize = 12f
                     baseBinding.name.text =
@@ -335,16 +362,16 @@ open class BaseActivity : AbstractBaseActivity() {
                     baseBinding.vehicle.text =
                         "Warehouse: ${mPreferenceManager!!.getUserInfo()!!.data.warehouse_name}"
 
-                }else if (mPreferenceManager!!.getUserInfo()!!.data.salesman_type_id.equals("29")) {
+                } else if (mPreferenceManager!!.getUserInfo()!!.data.salesman_type_id.equals("29")) {
                     baseBinding.name.text =
                         "${mPreferenceManager!!.getUserInfo()!!.data.salesman_name}"
 
                     baseBinding.type.text =
                         "Salesman Type: ${mPreferenceManager!!.getUserInfo()!!.data.salesman_type_name}"
 
-                    baseBinding.route.visibility=View.GONE
-                    baseBinding.vehicle.text=""
-                    baseBinding.warehouse.text=""
+                    baseBinding.route.visibility = View.GONE
+                    baseBinding.vehicle.text = ""
+                    baseBinding.warehouse.text = ""
                 } else {
                     //set Navigation header data
                     baseBinding.name.text =
@@ -429,7 +456,6 @@ open class BaseActivity : AbstractBaseActivity() {
 
 
         }
-
 
 
         val drawer = baseBinding.drawerLayout
@@ -573,7 +599,10 @@ open class BaseActivity : AbstractBaseActivity() {
                         if (type.equals("3")) {
                             startActivity(Intent(me, JourneyPlanActivity::class.java))
                             finish()
-                        }else if (mPreferenceManager!!.getUserInfo()!!.data.salesman_type_id.equals("29")) {
+                        } else if (mPreferenceManager!!.getUserInfo()!!.data.salesman_type_id.equals(
+                                "29"
+                            )
+                        ) {
                             startActivity(Intent(me, EDSCustomerRouteSelection::class.java))
                             finish()
                         } else {
@@ -591,11 +620,10 @@ open class BaseActivity : AbstractBaseActivity() {
                             "You Are Using Old Version Of Application"
                         )
                     }
-                }else if (name == "Update Customer") {
+                } else if (name == "Update Customer") {
                     startActivity(Intent(me, EDSCustomerRouteSelection::class.java))
                     finish()
-                }
-                else if (name == "EDS Customer") {
+                } else if (name == "EDS Customer") {
                     startActivity(Intent(me, EdsCustomerActivity::class.java))
                     finish()
                 } else if (name == "Master Data") {
@@ -697,7 +725,7 @@ open class BaseActivity : AbstractBaseActivity() {
                 } else if (name == "Transaction") {
                     startActivity(Intent(me, AdminTransectionDashboardActivity::class.java))
                     finish()
-                } else {
+                }else {
                     if (type.equals("25") || type.equals("1") || type.equals("26") || type.equals("2")) {
                         var allItemList: java.util.ArrayList<ItemData.Data> =
                             java.util.ArrayList()
@@ -753,355 +781,225 @@ open class BaseActivity : AbstractBaseActivity() {
 
                     }
                 }
-                /*  when (type) {
-                      "1" -> {
-                          when (position) {
-                              0 -> {
 
-                                  startActivity(
-                                      Intent(me, DashboardActivity::class.java).putExtra(
-                                          "Type",
-                                          "Home"
-                                      )
-                                  )
-                                  finish()
-                              }
+                /*else {
+                    if (type.equals("25") || type.equals("1") || type.equals("26") || type.equals("2")) {
+                        var allItemList: java.util.ArrayList<ItemData.Data> =
+                            java.util.ArrayList()
+                        allItemList = db!!.getAllVanStockSaleItem()
+                        var unload_logout = "0"
 
-                              1 -> {
-                                  startActivity(Intent(me, StockRequestActivity::class.java))
-                                  finish()
-                              }
+                        if (allItemList.isEmpty()) {
+                            try {
 
-                              2 -> {
-                                  startActivity(Intent(me, VanInventoryActivity::class.java))
-                                  finish()
-                              }
+                                val count = db!!.getPostUnloadCount()
+                                if (count > 0) {
+                                    unload_logout =
+                                        mPreferenceManager!!.getString(Constants.UNLOAD_LOGOUT_FLAG)!!
+                                    // System.out.println("check-->" + unload_logout)
+                                    if (unload_logout == "1") {
+                                       // logoutPopup()
+                                        OTPRequired()
+                                    } else {
+                                        unloadSyncAlertPopup()
+                                    }
 
-                              3 -> {
-                                  startActivity(
-                                      Intent(me, DashboardActivity::class.java).putExtra(
-                                          "Type",
-                                          "Customer"
-                                      )
-                                  )
-                                  finish()
-                              }
+                                } else {
+                                   // logoutPopup()
+                                    OTPRequired()
+                                }
+                            } catch (e: Exception) {
 
-                              4 -> {
-                                  startActivity(Intent(me, UnloadStockActivity::class.java))
-                                  finish()
-                              }
+                            }
 
-                              5 -> {
-                                  startActivity(Intent(me, DepoSupplyActivity::class.java))
-                                  finish()
-                              }
+                        } else {
+                            if (mPreferenceManager!!.getString(Constants.IS_DAY_END) == "0") {
+                                unloadAlertPopup()
+                            } else {
+                                try {
+                                    val count = db!!.getPostUnloadCount()
+                                    if (count > 0) {
+                                        unload_logout =
+                                            mPreferenceManager!!.getString(Constants.UNLOAD_LOGOUT_FLAG)!!
+                                        if (unload_logout == "1") {
+                                          //  logoutPopup()
+                                            OTPRequired()
+                                        } else {
+                                            unloadSyncAlertPopup()
+                                        }
+                                    } else {
+                                      //  logoutPopup()
+                                        OTPRequired()
+                                    }
+                                } catch (e: Exception) {
 
-                              6 -> {
-                                  startActivity(Intent(me, ExpenseListActivity::class.java))
-                                  finish()
-                              }
+                                }
+                            }
+                        }
+                    } else {
 
-                              7 -> {
-                                  startActivity(Intent(me, CompetitorActivity::class.java))
-                                  finish()
-                              }
+                      //  logoutPopup()
+                        OTPRequired()
+                    }
+                }*/
 
-                              9 -> {
-                                  startActivity(Intent(me, CashDepositActivity::class.java))
-                                  finish()
-                              }
-
-                              10 -> {
-                                  startActivity(Intent(me, DailyReportActivity::class.java))
-                                  finish()
-                              }
-
-                              11 -> {
-                                  startActivity(Intent(me, AllDeliveryListActivity::class.java))
-                                  finish()
-                              }
-
-                              12 -> {
-                                  var allItemList: java.util.ArrayList<ItemData.Data> =
-                                      java.util.ArrayList()
-                                  allItemList = db!!.getAllVanStockSaleItem()
-
-                                  if (allItemList.isEmpty()) {
-                                      logoutPopup()
-                                  } else {
-                                      if (mPreferenceManager!!.getString(Constants.IS_DAY_END) == "0") {
-                                          unloadAlertPopup()
-                                      } else {
-                                          logoutPopup()
-                                      }
-                                  }
-                              }
-                          }
-                      }
-
-                      "21" -> {
-                          when (position) {
-                              0 -> {
-                                  startActivity(
-                                      Intent(me, DashboardActivity::class.java).putExtra(
-                                          "Type",
-                                          "Home"
-                                      )
-                                  )
-                                  finish()
-                              }
-
-                              1 -> {
-                                  if (mPreferenceManager!!.getString(AppConstants.IS_STARTDAY)
-                                          .equals("1", ignoreCase = true)
-                                  ) {
-                                      startActivity(
-                                          Intent(me, DashboardActivity::class.java).putExtra(
-                                              "Type",
-                                              "Customer"
-                                          )
-                                      )
-                                      finish()
-                                  }
-                              }
-
-                              2 -> {
-                                  if (mPreferenceManager!!.getString(AppConstants.IS_STARTDAY)
-                                          .equals("1", ignoreCase = true)
-                                  ) {
-                                      startActivity(Intent(me, ExpenseListActivity::class.java))
-                                      finish()
-                                  }
-                              }
-
-  //                           3 -> {
-  //                                startActivity(Intent(me, CompetitorActivity::class.java))
-  //                                finish()
-  //                            }
-                              5 -> {
-                                  if (mPreferenceManager!!.getString(AppConstants.IS_STARTDAY)
-                                          .equals("1", ignoreCase = true)
-                                  ) {
-                                      startActivity(Intent(me, CashDepositActivity::class.java))
-                                      finish()
-                                  }
-                              }
-
-                              6 -> {
-                                  startActivity(Intent(me, DailyReportActivity::class.java))
-                                  finish()
-                              }
-
-                              7 -> {
-                                  logoutPopup()
-                              }
-                          }
-                      }
-
-                      "25" -> {
-                          when (position) {
-                              0 -> {
-                                  startActivity(
-                                      Intent(me, DashboardActivity::class.java).putExtra(
-                                          "Type",
-                                          "Home"
-                                      )
-                                  )
-                                  finish()
-                              }
-
-                              1 -> {
-                                  if (mPreferenceManager!!.getString(AppConstants.IS_STARTDAY)
-                                          .equals("1", ignoreCase = true)
-                                  ) {
-                                      startActivity(
-                                          Intent(me, DashboardActivity::class.java).putExtra(
-                                              "Type",
-                                              "Customer"
-                                          )
-                                      )
-                                      finish()
-                                  }
-                              }
-
-                              2 -> {
-                                  if (mPreferenceManager!!.getString(AppConstants.IS_STARTDAY)
-                                          .equals("1", ignoreCase = true)
-                                  ) {
-                                      startActivity(Intent(me, ExpenseListActivity::class.java))
-                                      finish()
-                                  }
-                              }
-
-                              5 -> {
-                                  startActivity(Intent(me, CashDepositActivity::class.java))
-                                  finish()
-                              }
-
-                              6 -> {
-                                  startActivity(Intent(me, DailyReportActivity::class.java))
-                                  finish()
-                              }
-
-                              7 -> {
-                                  if (mPreferenceManager!!.getString(AppConstants.IS_STARTDAY)
-                                          .equals("1", ignoreCase = true)
-                                  ) {
-                                      startActivity(Intent(me, AllDeliveryListActivity::class.java))
-                                      finish()
-                                  }
-                              }
-
-                              8 -> {
-                                  logoutPopup()
-                              }
-                          }
-                      }
-
-                      "26" -> {
-                          when (position) {
-                              0 -> {
-                                  startActivity(
-                                      Intent(me, DashboardActivity::class.java).putExtra(
-                                          "Type",
-                                          "Home"
-                                      )
-                                  )
-                                  finish()
-                              }
-
-                              1 -> {
-                                  startActivity(Intent(me, StockRequestActivity::class.java))
-                                  finish()
-                              }
-
-                              2 -> {
-                                  startActivity(Intent(me, VanInventoryActivity::class.java))
-                                  finish()
-                              }
-
-                              3 -> {
-                                  startActivity(
-                                      Intent(me, DashboardActivity::class.java).putExtra(
-                                          "Type",
-                                          "Customer"
-                                      )
-                                  )
-                                  finish()
-                              }
-
-                              4 -> {
-                                  startActivity(Intent(me, UnloadStockActivity::class.java))
-                                  finish()
-                              }
-
-                              5 -> {
-                                  startActivity(Intent(me, DepoSupplyActivity::class.java))
-                                  finish()
-                              }
-
-                              6 -> {
-                                  startActivity(Intent(me, ExpenseListActivity::class.java))
-                                  finish()
-                              }
-
-                              7 -> {
-                                  startActivity(Intent(me, CompetitorActivity::class.java))
-                                  finish()
-                              }
-
-                              9 -> {
-                                  startActivity(Intent(me, CashDepositActivity::class.java))
-                                  finish()
-                              }
-
-                              10 -> {
-                                  startActivity(Intent(me, DailyReportActivity::class.java))
-                                  finish()
-                              }
-
-                              11 -> {
-                                  startActivity(Intent(me, AllDeliveryListActivity::class.java))
-                                  finish()
-                              }
-
-                              12 -> {
-                                  var allItemList: java.util.ArrayList<ItemData.Data> =
-                                      java.util.ArrayList()
-                                  allItemList = db!!.getAllVanStockSaleItem()
-
-                                  if (allItemList.isEmpty()) {
-                                      logoutPopup()
-                                  } else {
-                                      if (mPreferenceManager!!.getString(Constants.IS_DAY_END) == "0") {
-                                          unloadAlertPopup()
-                                      } else {
-                                          logoutPopup()
-                                      }
-                                  }
-                              }
-                          }
-                      }
-
-                      "3" -> {
-                          when (position) {
-                              0 -> {
-                                  startActivity(Intent(me, MechandiserDashboardActivity::class.java))
-                                  finish()
-                              }
-
-                              1 -> {
-                                  startActivity(Intent(me, JourneyPlanActivity::class.java))
-                                  finish()
-                              }
-
-                              2 -> {
-                                  startActivity(Intent(me, CompetitorInfoActivity::class.java))
-                                  finish()
-                              }
-
-                              3 -> {
-                                  startActivity(Intent(me, SensorySurveyActivity::class.java))
-                                  finish()
-                              }
-
-                              4 -> {
-                                  startActivity(Intent(me, TaskActivity::class.java))
-                                  finish()
-                              }
-
-                              5 -> {
-                                  startActivity(Intent(me, DataPostingActivity::class.java))
-                                  finish()
-                              }
-
-                              6 -> {
-  //                                startActivity(Intent(me, ProductCatalogActivity::class.java))
-                                  finish()
-                              }
-
-                              7 -> {
-  //                                startActivity(Intent(me, PromotionalActivity::class.java))
-  //                                finish()
-                              }
-
-                              8 -> {
-                                  startActivity(Intent(me, CashDepositActivity::class.java))
-                                  finish()
-                              }
-
-                              9 -> {
-                                  logoutPopup()
-                              }
-                          }
-                      }
-                  }*/
             }
         })
         baseBinding.lvLeftDrawer.setAdapter(mDrawerAdapter)
 
     }
+
+    private fun OTPRequired(){
+        var arrData = db!!.getAllTransactions()
+        var type = 0
+        if (arrData.size > 0) {
+            for (i in 0 until arrData.size) {
+                val item = arrData[i]
+                if (item.tr_is_posted != "Yes") {
+                    type++
+                }
+            }
+
+        }
+
+        if (type!=0){
+            val builder = MaterialAlertDialogBuilder(this)
+            builder.setTitle("Logout?")
+            builder.setMessage("Some transactions are not yet synced with the backend. To proceed with logout, please generate an OTP and get it validated by the back office.")
+            builder.setPositiveButton(
+                "Generate OTP"
+            ) { dialog, _ ->
+                dialog.cancel()
+                getGenerateOTP()
+            }
+            builder.setNegativeButton(
+                "Submit Otp"
+            ) { dialog, _ ->
+                dialog.cancel()
+                showAlertOTPDialog("")
+            }
+
+            builder.show()
+        }else{
+            logoutPopup()
+        }
+    }
+
+    private fun getGenerateOTP() {
+
+        Log.e("API CALL", "gerateOTP Call")
+        showOnlyProgressDialog()
+
+        var mROuteId = mPreferenceManager!!.getUserId()
+
+        var mURL = MyApplication.GENERATE_OTP + mROuteId
+
+        ApiClient.getClient(this).getGenerateOTP(mURL)
+            .enqueue(object : Callback<JsonObject> {
+                override fun onResponse(
+                    call: Call<JsonObject>,
+                    response: Response<JsonObject>
+                ) {
+                    if (response.isSuccessful) {
+                        dismissDialog()
+                        Log.e("API CALL", "gerateOTP res")
+                        if (response.body()!!["API_Status"].asInt == 1) {
+                            showAlertOTPDialog(response.body()!!["message"].toString())
+                           // Utils.displayAlert(this@BaseActivity,response.body()!!["message"].toString())
+                        }else{
+                            Utils.displayAlert(this@BaseActivity,response.body()!!["message"].toString())
+                        }
+                    }
+
+
+                }
+
+                override fun onFailure(call: Call<JsonObject>, error: Throwable) {
+                    //Utils.logData(this@DownloadingDataActivity, "Order Type Failed")
+                   dismissDialog()
+                }
+            })
+    }
+
+    private fun showAlertOTPDialog(mMessage: String) {
+        // Inflate the dialog with custom view
+        val dialogView = layoutInflater.inflate(R.layout.dialog_edittext, null)
+        val editText = dialogView.findViewById<EditText>(R.id.editText)
+
+        editText.hint="Enter OTP"
+
+        // Build the AlertDialog
+        val dialogBuilder = AlertDialog.Builder(this)
+            .setTitle("")
+            .setMessage("Some transactions are not yet synced with the backend. To proceed with logout, please generate an OTP and get it validated by the back office.\nEnter OTP")
+            .setView(dialogView)
+            .setPositiveButton("Submit") { dialog, which ->
+                // Handle the positive button click
+                val enteredText = editText.text.toString()
+
+                // Do something with enteredText
+                if (enteredText == "") {
+                    Toast.makeText(this, "Please enter OTP.", Toast.LENGTH_LONG).show()
+                } else {
+                    callOTPValidate(enteredText.toString())
+                    dialog.dismiss()
+
+                }
+            }
+
+
+        // Show the dialog
+        val alertDialog = dialogBuilder.create()
+        alertDialog.show()
+    }
+
+    private fun callOTPValidate(mOtp: String) {
+        showOnlyProgressDialog()
+
+        val jObj = JsonObject().apply {
+            addProperty("salesman_id", mPreferenceManager!!.getUserId())
+            addProperty("otp", mOtp)
+        }
+
+        ApiClient.getClient(this)
+            .getOTPValidate(jObj)
+            .enqueue(object : Callback<ResponseBody> {
+
+                override fun onResponse(
+                    call: Call<ResponseBody>,
+                    response: Response<ResponseBody>
+                ) {
+                    dismissDialog()
+
+                    val responseStr = response.body()?.string() ?: ""
+
+                    Log.d("OTP_RESPONSE", responseStr)
+
+                    try {
+                        val json = JSONObject(responseStr)
+
+                        if (json.optInt("api_status") == 1) {
+                            logoutPopup()
+                        } else {
+                            Utils.displayAlert(
+                                this@BaseActivity,
+                                json.optString("message", "Invalid OTP")
+                            )
+                        }
+
+                    } catch (e: Exception) {
+                        // 🔥 Response was plain string
+                        Utils.displayAlert(this@BaseActivity, responseStr)
+                    }
+                }
+
+                override fun onFailure(call: Call<ResponseBody>, t: Throwable) {
+                    dismissDialog()
+                    Utils.displayAlert(this@BaseActivity, "Network error")
+                }
+            })
+    }
+
 
     private fun unloadAlertPopup() {
         val builder = MaterialAlertDialogBuilder(this)

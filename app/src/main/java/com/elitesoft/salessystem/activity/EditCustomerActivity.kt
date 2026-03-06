@@ -4,6 +4,7 @@ import android.Manifest
 import android.content.DialogInterface
 import android.content.Intent
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.os.Environment
 import android.provider.MediaStore
@@ -184,6 +185,14 @@ class EditCustomerActivity : BaseActivity() {
             }catch (e:Exception){}
         }
 
+        if (binding.txtEFType.text.toString().trim() == "B2B") {
+            meftype = "1"
+        }   else if (binding.txtEFType.text.toString().trim() == "B2C") {
+            meftype = "2"
+        } else {
+            meftype = "3"
+        }
+
         binding.lytEfrtype.setOnClickListener {
             try {
                 builder = AlertDialog.Builder(this@EditCustomerActivity)
@@ -191,7 +200,14 @@ class EditCustomerActivity : BaseActivity() {
                 builder!!.setItems(arrEfris,
                     DialogInterface.OnClickListener { dialog, which ->
                         binding.txtEFType.text = arrEfris[which]
-                        meftype = arrEfris[which]!!
+                       // meftype = arrEfris[which]!!
+                        if (which == 0) {
+                            meftype = "1"
+                        } else if (which == 1) {
+                            meftype = "2"
+                        } else {
+                            meftype = "3"
+                        }
                     })
 
                 // create and show the alert dialog
@@ -468,7 +484,11 @@ class EditCustomerActivity : BaseActivity() {
         } else if (mCategoryId.isEmpty()) {
             showSnackBar(this, "Please Select Customer Category")
             return false
-        } /*else if (mPaymentTermId != "3") {
+        } else if (binding.txtEFType.text.toString().trim().isEmpty()) {
+            showSnackBar(this, "Please Select EFRIS Customer Type")
+            return false
+        }
+        /*else if (mPaymentTermId != "3") {
             if (binding.edtLimit.text.toString().trim().isEmpty()) {
                 showSnackBar(this, "Please Enter credit Limit")
                 return false
@@ -608,6 +628,51 @@ class EditCustomerActivity : BaseActivity() {
      * On permanent denial opens settings dialog
      */
     private fun requestStoragePermission(isCamera: Boolean) {
+
+        val permissions = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            mutableListOf(
+                Manifest.permission.CAMERA,
+                Manifest.permission.READ_MEDIA_IMAGES
+            )
+        } else {
+            mutableListOf(
+                Manifest.permission.CAMERA,
+                Manifest.permission.READ_EXTERNAL_STORAGE,
+                Manifest.permission.WRITE_EXTERNAL_STORAGE
+            )
+        }
+
+        Dexter.withActivity(this)
+            .withPermissions(permissions)
+            .withListener(object : MultiplePermissionsListener {
+
+                override fun onPermissionsChecked(report: MultiplePermissionsReport) {
+                    if (report.areAllPermissionsGranted()) {
+                        if (isCamera) {
+                            dispatchTakePictureIntent()
+                        } else {
+                            dispatchGalleryIntent()
+                        }
+                    }
+
+                    if (report.isAnyPermissionPermanentlyDenied) {
+                        showSettingsDialog()
+                    }
+                }
+
+                override fun onPermissionRationaleShouldBeShown(
+                    permissions: List<PermissionRequest>,
+                    token: PermissionToken
+                ) {
+                    token.continuePermissionRequest()
+                }
+            })
+            .withErrorListener {
+                Toast.makeText(this, "Permission error", Toast.LENGTH_SHORT).show()
+            }
+            .check()
+    }
+    private fun requestStoragePermission1(isCamera: Boolean) {
         Dexter.withActivity(this)
             .withPermissions(
                 Manifest.permission.READ_EXTERNAL_STORAGE,

@@ -9,7 +9,7 @@ import android.graphics.Bitmap
 import android.graphics.drawable.GradientDrawable
 import android.os.AsyncTask
 import android.os.Bundle
-import android.os.Environment
+import android.util.Base64
 import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
@@ -32,11 +32,19 @@ import com.elitesoft.salessystem.databinding.RowInvoiceUnloadListItemBinding
 import com.elitesoft.salessystem.databinding.RowItemUnloadBinding
 import com.elitesoft.salessystem.databinding.RowItemUnloadExpensesBinding
 import com.elitesoft.salessystem.databinding.RowItemVanstockBinding
-import com.elitesoft.salessystem.model.*
+import com.elitesoft.salessystem.model.CashDeposit
 import com.elitesoft.salessystem.model.Collection
+import com.elitesoft.salessystem.model.Expense
+import com.elitesoft.salessystem.model.Item
+import com.elitesoft.salessystem.model.ItemData
+import com.elitesoft.salessystem.model.Order
+import com.elitesoft.salessystem.model.Transaction
+import com.elitesoft.salessystem.model.UnloadSummary
+import com.elitesoft.salessystem.model.UomData
 import com.elitesoft.salessystem.printer.PrintLog
 import com.elitesoft.salessystem.printer.TanzaniaPrintLog
 import com.elitesoft.salessystem.restAPI.ApiClient
+import com.elitesoft.salessystem.utils.PrinterHelper
 import com.elitesoft.salessystem.utils.Utils
 import com.github.gcacace.signaturepad.views.SignaturePad
 import com.google.gson.Gson
@@ -48,16 +56,11 @@ import org.json.JSONObject
 import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response
-import java.io.File
-import java.io.FileOutputStream
-import java.io.IOException
+import java.io.ByteArrayOutputStream
 import java.lang.ref.WeakReference
 import java.lang.reflect.Type
-import java.text.SimpleDateFormat
-import java.util.*
-
-import android.util.Base64
-import java.io.ByteArrayOutputStream
+import java.util.Collections
+import java.util.Date
 
 class UnloadStockActivity : BaseActivity() {
 
@@ -66,6 +69,7 @@ class UnloadStockActivity : BaseActivity() {
     private var unloadStep = 6
     var allItemList: ArrayList<ItemData.Data> = ArrayList()
     var allItemList1: ArrayList<ItemData.Data> = ArrayList()
+    var allItemListVanStock: ArrayList<ItemData.Data> = ArrayList()
     var allDamageItemList: ArrayList<ItemData.Data> = ArrayList()
     var allDamageItemListSend: ArrayList<ItemData.Data> = ArrayList()
     var allDamageItemListDB: ArrayList<ItemData.Data> = ArrayList()
@@ -266,7 +270,13 @@ class UnloadStockActivity : BaseActivity() {
                     this@UnloadStockActivity
                 )
                 printObject.execute("", jsonArray)
-            } else {
+            } else if (printer_configue == "ssevdv") {
+                val printObject =PrinterHelper(
+                    this@UnloadStockActivity, this@UnloadStockActivity
+                )
+                printObject.execute("", jsonArray)
+            }
+            else {
                 val printObject = TanzaniaPrintLog(
                     this@UnloadStockActivity,
                     this@UnloadStockActivity
@@ -293,7 +303,13 @@ class UnloadStockActivity : BaseActivity() {
                     this@UnloadStockActivity
                 )
                 printObject.execute("", jsonArray)
-            } else {
+            }  else if (printer_configue == "ssevdv") {
+                val printObject = PrinterHelper(
+                    this@UnloadStockActivity, this@UnloadStockActivity
+                )
+                printObject.execute("", jsonArray)
+            }
+            else {
                 val printObject = TanzaniaPrintLog(
                     this@UnloadStockActivity,
                     this@UnloadStockActivity
@@ -320,7 +336,13 @@ class UnloadStockActivity : BaseActivity() {
                     this@UnloadStockActivity
                 )
                 printObject.execute("", jsonArray)
-            } else {
+            } else if (printer_configue == "ssevdv") {
+                val printObject = PrinterHelper(
+                    this@UnloadStockActivity, this@UnloadStockActivity
+                )
+                printObject.execute("", jsonArray)
+            }
+            else {
                 val printObject = TanzaniaPrintLog(
                     this@UnloadStockActivity,
                     this@UnloadStockActivity
@@ -346,7 +368,13 @@ class UnloadStockActivity : BaseActivity() {
                     this@UnloadStockActivity
                 )
                 printObject.execute("", jsonArray)
-            } else {
+            } else if (printer_configue == "ssevdv") {
+                val printObject = PrinterHelper(
+                    this@UnloadStockActivity, this@UnloadStockActivity
+                )
+                printObject.execute("", jsonArray)
+            }
+            else {
                 val printObject = TanzaniaPrintLog(
                     this@UnloadStockActivity,
                     this@UnloadStockActivity
@@ -374,7 +402,13 @@ class UnloadStockActivity : BaseActivity() {
                     this@UnloadStockActivity
                 )
                 printObject.execute("", jsonArray)
-            } else {
+            }  else if (printer_configue == "ssevdv") {
+                val printObject = PrinterHelper(
+                    this@UnloadStockActivity, this@UnloadStockActivity
+                )
+                printObject.execute("", jsonArray)
+            }
+            else {
                 val printObject = TanzaniaPrintLog(
                     this@UnloadStockActivity,
                     this@UnloadStockActivity
@@ -388,7 +422,7 @@ class UnloadStockActivity : BaseActivity() {
 
                 allVarianceList!!.clear()
 
-                for (i in allItemList!!) {
+                for (i in allItemListVanStock!!) {
                     if (i.itemSelectUOM != null) {
                         if (i.itemSelectUOM!!.isNotEmpty()) {
                             allVarianceList!!.add(i)
@@ -792,6 +826,8 @@ class UnloadStockActivity : BaseActivity() {
     fun getVanItemData() {
         allItemList.clear()
         allItemList = db!!.getAllVanStockSaleItem()
+        allItemListVanStock.clear()
+        allItemListVanStock = db!!.getAllVanStockSaleItem()
 
         Collections.sort(allItemList!!, object : Comparator<ItemData.Data> {
             override fun compare(o1: ItemData.Data?, o2: ItemData.Data?): Int {
@@ -803,6 +839,7 @@ class UnloadStockActivity : BaseActivity() {
     }
 
     var allItemListVan: ArrayList<Item> = ArrayList()
+
     fun getClosingItemData1() {
 
 
@@ -902,295 +939,100 @@ class UnloadStockActivity : BaseActivity() {
     }
 
     fun getClosingItemData() {
-        //if (allClosingListShow.isEmpty()) {
         allItemList1.clear()
         allItemList1 = db!!.getAllVanStockUn()
-        allClosingList.clear()
 
-        //Good
-        allGoodItemList.clear()
-        allGoodItemList = db!!.getAllGoodItem()
+        allClosingList.clear()
+        allItemList.clear()
 
         try {
-            if (allDamageItemListDB.size > 0) {
+            if (allDamageItemListDB.isNotEmpty()) {
                 allDamageItemListSend.clear()
-                for (i in allDamageItemListDB!!) {
-                    if (i.itemSelectUOM != null) {
-                        if (i.itemSelectUOM!!.isNotEmpty()) {
-                            allDamageItemListSend!!.add(i)
-                        }
+                for (i in allDamageItemListDB) {
+                    if (!i.itemSelectUOM.isNullOrEmpty()) {
+                        allDamageItemListSend.add(i)
+                        allItemList1.add(i)
                     }
                 }
             }
-            if (allDamageItemListDB.size > 0) {
+
+            println("Van--> $allItemList1")
+            println("Damage--> $allDamageItemListDB")
+
+            if (allDamageItemListSend.isNotEmpty()) {
                 val uniqueToAllDamageItemList = allDamageItemListSend.filterNot {
                     it in allItemList1
                 }
                 println("Items in allDamageItemList but not in allItemList: $uniqueToAllDamageItemList")
-                for (mData in uniqueToAllDamageItemList!!) {
-                    var mQty = 0
-                    for (mUOM in mData.itemSelectUOM) {
-                        if (mUOM.uomId == "3") {
-                            mQty += mUOM.baseQty.toInt()
-                        } else {
-                            mQty += Utils.getUOMLowerQty(mUOM.uomUPC, mUOM.uomQty).toInt()
-                        }
 
-                    }
+                // Group by itemName
+                val groupedByCategory = allItemList1.groupBy { it.itemName }
 
-                    var existQty =
-                        db!!.getItemVanQty(mData.itemId.toString(), "Remaining").toDouble()
-
-                    var mUpdateQty = existQty - mQty
-
-                    // db!!.updateVanStockQty1(mData.itemId.toString(), mUpdateQty.toString())
-                    for (mUOM in mData.itemSelectUOM) {
-                        mUOM.uomQty = mUpdateQty.toString()
-                        mUOM.uomId = "3" // Update uomId
-                    }
-                    allDamageItemListSend.addAll(uniqueToAllDamageItemList)
+                // Sort within each group
+                val sortedByCategory = groupedByCategory.mapValues { entry ->
+                    entry.value.sortedBy { it.itemName }
                 }
+                println("DamageAdd--> $sortedByCategory")
 
+                sortedByCategory.forEach { (category, items) ->
+                    println("Category: $category")
+
+                    // Merge all UOM quantities into totalHeight (in pieces)
+                    var totalHeight = 0
+
+                    items.forEach { item ->
+                        println("  ${item.itemName}")
+                        println("  ${item.itemSelectUOM}")
+
+                        item.itemSelectUOM.forEach { uom ->
+                            val qty = uom.uomQty?.toIntOrNull() ?: 0
+                            val upc = uom.uomUPC ?.toIntOrNull()?: 1
+
+                             if (uom.uomId == "1") {
+                                 if(totalHeight!=0) {
+                                     totalHeight-= qty * upc   // Carton → Pcs
+                                 }else{
+                                     totalHeight=qty*upc
+                                 }
+                            } else {
+                                 if(totalHeight!=0) {
+                                     totalHeight-=qty
+                                 }else{
+                                     totalHeight=qty
+                                 }
+                                         // Already in Pcs
+                            }
+                            System.out.println("total->"+item.itemName+" -> "+totalHeight)
+
+                        }
+                    }
+
+                    // Take the first item as representative and update its quantity
+                    val mergedItem = items.first()
+                    if (mergedItem.itemSelectUOM.isNotEmpty()) {
+                        mergedItem.itemSelectUOM[0].uomQty = totalHeight.toString()
+                    }
+
+                    if (!allItemList.contains(mergedItem)) {
+                        allItemList.add(mergedItem)
+                    }
+
+                    println("final--> $allItemList")
+                }
             }
-
         } catch (e: Exception) {
-
+            println(e.toString())
         }
-        /* allItemList1.clear()
-         allItemList1.addAll(allDamageItemListSend)*/
-        for (damageItem in allDamageItemListSend) {
-            val existingItem = allItemList1.find { it.itemId == damageItem.itemId }
-            if (existingItem != null) {
-                // existingItem.itemSelectUOM = damageItem.itemSelectUOM // Update UOM details
-                var mQty = 0
-                for (mUOM in damageItem.itemSelectUOM) {
-                    if (mUOM.uomId == "3") {
-                        mQty += mUOM.baseQty.toDouble().toInt()
-                    } else {
-                        mQty += Utils.getUOMLowerQty(mUOM.uomUPC, mUOM.uomQty).toDouble()
-                            .toInt()
-                    }
-
-                }
-
-                var existQty =
-                    db!!.getItemVanQty(damageItem.itemId.toString(), "Remaining").toDouble()
-
-                var mUpdateQty = existQty - mQty
-                //  var mUpdateQty = existQty - mUpdateQty1
-
-                // db!!.updateVanStockQty1(mData.itemId.toString(), mUpdateQty.toString())
-                for (mUOM in existingItem.itemSelectUOM) {
-                    mUOM.uomQty = mUpdateQty.toString()
-                    mUOM.uomId = "3" // Update uomId
-                }
-                existingItem.itemSelectUOM = damageItem.itemSelectUOM
-            } else {
-                allItemList1.add(damageItem) // If not found, add it to the list
-            }
-        }
-        // Convert allItemList to a Set for quick lookup
-        val existingItemIds = allItemList1.map { it.itemId }.toSet()
-
-        // Merge with allGoodItemList
-
-        val groupedByCategory = allGoodItemList.groupBy { it.itemName }
-
-        // Sort within each category by name or value, or any other attribute
-        val sortedByCategory = groupedByCategory.mapValues { entry ->
-            entry.value.sortedBy { it.itemName }
-        }
-//
-
-        sortedByCategory.forEach { (category, items) ->
-            println("Category: $category")
-            var totalHeight = 0
-            var item_size = 0
-            items.forEach {
-                println("  ${it.itemName}")
-                println("  ${it.itemSelectUOM}")
-                /*  val totalHeight = items.sumOf { it.itemQty!!.toInt() }*/
-                for (in_qty in it.itemSelectUOM) {
-                    if (in_qty.uomUPC == "3") {
-                        totalHeight += in_qty.uomQty!!.toInt()
-                        in_qty.uomQty = totalHeight.toString()
-                        in_qty.uomUPC = "1"
-                    } else {
-                        item_size = in_qty.uomQty!!.toDouble().toInt() * in_qty.uomUPC!!.toDouble().toInt()
-                        totalHeight += item_size
-                        in_qty.uomQty = totalHeight.toString()
-                        in_qty.uomUPC = "1"
-                        System.out.println("id-> " + totalHeight + "name->" + in_qty.itemName)
-                    }
-
-
-                    if (allItemList1.contains(it)) {
-
-                    } else {
-                        try {
-                            allItemList1.removeAll(items)
-                        } catch (e: java.lang.Exception) {
-
-                        }
-                        allItemList1.add(it)
-                    }
-
-                }
-            }
-        }
-
-
-        val groupedByCategory1 = allItemList1.groupBy { it.itemName }
-
-        // Sort within each category by name or value, or any other attribute
-        val sortedByCategory1 = groupedByCategory1.mapValues { entry ->
-            entry.value.sortedBy { it.itemName }
-        }
-        sortedByCategory1.forEach { (category, items) ->
-            println("Categorygood: $category")
-            var totalHeight = 0
-            var item_size = 0
-            items.forEach {
-                println("  ${it.itemName}")
-                println("  ${it.itemSelectUOM}")
-                /*  val totalHeight = items.sumOf { it.itemQty!!.toInt() }*/
-                for (in_qty in it.itemSelectUOM) {
-
-                    if (in_qty.uomUPC == "3") {
-                        try {
-                            totalHeight += in_qty.uomQty!!.toInt()
-                            in_qty.uomQty = totalHeight.toString()
-                            in_qty.uomId = "3"
-                        } catch (e: Exception) {
-                            val mQty = in_qty.uomQty.toDouble().toInt()
-                            totalHeight += mQty
-                            in_qty.uomQty = totalHeight.toString()
-                            in_qty.uomId = "1"
-                        }
-                    } else {
-                        item_size = in_qty.uomQty!!.toDouble().toInt() * in_qty.uomUPC!!.toDouble().toInt()
-                        totalHeight += item_size
-                        in_qty.uomQty = totalHeight.toString()
-                        in_qty.uomId = "3"
-                        System.out.println("id-> " + totalHeight + "name->" + in_qty.itemName)
-                    }
-
-
-                    if (allItemList1.contains(it)) {
-                        System.out.println("Contains-->")
-                        allItemList1.removeAll(items)
-                        allItemList1.add(it)
-                    } else {
-                        try {
-                            allItemList1.removeAll(items)
-                        } catch (e: java.lang.Exception) {
-
-                        }
-                        allItemList1.add(it)
-                    }
-
-                }
-            }
-        }
-        val mergedItems1 =
-            mutableMapOf<String, ItemData.Data>()  // Assuming YourItemModel has itemId and quantity fields
-
-        var display_qty = 0
-        var previous_id = ""
-// Merge allItemList1 into the HashMap
-        for (item in allItemList1) {
-            if (mergedItems1.contains(item.itemName)) {
-                for (item_qty in mergedItems1[item.itemName]!!.itemSelectUOM) {
-                    if (item_qty.itemId == previous_id || previous_id == "") {
-                        // display_qty = 0
-                    } else {
-                        display_qty = 0
-                    }
-                    if (item_qty.uomUPC == "1") {
-                        display_qty += item_qty.uomQty.toInt() * item_qty.uomUPC.toInt()
-                        item_qty.uomQty = display_qty.toString()
-                        item_qty.uomId = "3" // Update uomId
-                        previous_id = item_qty.itemId
-                    } else {
-                        previous_id = item_qty.itemId
-                        try {
-                            display_qty += item_qty.uomQty.toInt()
-                            item_qty.uomQty = display_qty.toString()
-                            item_qty.uomId = "3" // Update uomId
-                            System.out.println("pp1--> " + item_qty.uomQty)
-                        } catch (e: Exception) {
-                            System.out.println("error--> " + item_qty.uomQty)
-                        }
-
-                    }
-                }
-
-            } else {
-                mergedItems1[item.itemName] = item
-
-            }
-            // }
-        }
-
-
-// Convert mergedItems back into a list
-        val finalMergedList = ArrayList(mergedItems1.values)
-
-        println("cloasing but not in allItemList: ${finalMergedList}")
-        println("cloasing but not in allItemList1: ${allItemList1}")
-        // Find items in allGoodItemList that are NOT in allItemList
-        val missingItems = allItemList1.filterNot { it.itemId in existingItemIds }
-
-        // Create a map to hold merged items (key: itemId, value: item with updated qty)
-        val mergedItems = mutableMapOf<String, ItemData.Data>()
-
-        // Add items from allItemList
-        for (item in allItemList1) {
-            for (item_qty in item.itemSelectUOM) {
-                if (item_qty.itemId == previous_id || previous_id == "") {
-                    // display_qty = 0
-                } else {
-                    display_qty = 0
-                }
-                if (item_qty.uomId == "1") {
-                    display_qty += item_qty.uomQty.toInt() * item_qty.uomUPC.toInt()
-                    item_qty.uomQty = display_qty.toString()
-                    item_qty.uomId = "3" // Update uomId
-                    previous_id = item_qty.itemId
-                } else {
-                    previous_id = item_qty.itemId
-                    try {
-                        display_qty += item_qty.uomQty.toInt()
-                        item_qty.uomQty = display_qty.toString()
-                        item_qty.uomId = "3" // Update uomId
-                        System.out.println("Dhya--> " + item_qty.uomQty + "name-->" + item_qty.itemName)
-                    } catch (e: Exception) {
-                        System.out.println("error--> " + item_qty.uomQty)
-                    }
-
-                }
-            }
-
-            // Assign the updated item back to the merged map
-            mergedItems[item.itemId.toString()] = item
-        }
-
-
-// Convert merged map back to a list
-        allClosingList.clear()
-        allClosingList.addAll(mergedItems.values)
-
-        if (allClosingListShow.isEmpty()) {
-            allClosingListShow.addAll(allClosingList)
-        }
-        /*} else {
+        if (allDamageItemListSend.isNotEmpty()) {
             allClosingList.clear()
-            allClosingList.addAll(allClosingListShow)
-        }*/
+            allClosingList.addAll(allItemList)
+        }else{
+            allClosingList.clear()
+            allClosingList.addAll(allItemList1)
+        }
 
-
-
-        Collections.sort(allClosingList!!, object : Comparator<ItemData.Data> {
+        // Sort by name (descending)
+        Collections.sort(allClosingList, object : Comparator<ItemData.Data> {
             override fun compare(o1: ItemData.Data?, o2: ItemData.Data?): Int {
                 return o2!!.itemName!!.compareTo(o1!!.itemName!!)
             }
@@ -1198,6 +1040,7 @@ class UnloadStockActivity : BaseActivity() {
 
         setClosingAdapter()
     }
+
 
     fun getVanDamageItemData() {
         allDamageItemList.clear()
@@ -1363,26 +1206,64 @@ class UnloadStockActivity : BaseActivity() {
 
     fun addUnloadItem() {
 
-        var unloadNumber = Utils.getLastIndex(
+       /* var unloadNumber = Utils.getLastIndex(
             mPreferenceManager!!.getString(Constants.UNLOAD_FROM_LAST).toString(), "unload"
-        )
-
-
-
+        )*/
+        var unloadNumber=db!!.generateUnloadNumber()
+        System.out.println("pp->"+allItemListVanStock.size)
         if (allVarianceList.size > 0) {
-            db!!.insertUnloadRequest(unloadNumber, "1", "1", allVarianceList,str_image_bit!!,mPreferenceManager!!.getString(Constants.TRIPID).toString())
+            db!!.insertUnloadRequest(
+                unloadNumber,
+                "1",
+                "1",
+                allVarianceList,
+                str_image_bit!!,
+                mPreferenceManager!!.getString(Constants.TRIPID).toString()
+            )
         }
-
-        if (allItemList.size > 0) {
-            db!!.insertUnloadRequest(unloadNumber, "2", "1", allItemList,str_image_bit,mPreferenceManager!!.getString(Constants.TRIPID).toString())
+        System.out.println("pp1->"+allItemList.size)
+        if (allItemListVanStock.size > 0) {
+            db!!.insertUnloadRequest(
+                unloadNumber,
+                "2",
+                "1",
+                allItemListVanStock,
+                str_image_bit,
+                mPreferenceManager!!.getString(Constants.TRIPID).toString()
+            )
+        }else{
+            db!!.insertUnloadRequest(
+                unloadNumber,
+                "2",
+                "1",
+                allItemListVanStock,
+                str_image_bit,
+                mPreferenceManager!!.getString(Constants.TRIPID).toString()
+            )
         }
 
         if (allBadItemList.size > 0) {
-            db!!.insertUnloadRequest(unloadNumber, "3", "2", allBadItemList,str_image_bit,mPreferenceManager!!.getString(Constants.TRIPID).toString())
+            db!!.insertUnloadRequest(
+                unloadNumber,
+                "3",
+                "2",
+                allBadItemList,
+                str_image_bit,
+                mPreferenceManager!!.getString(Constants.TRIPID).toString()
+            )
         }
+
         if (allGoodItemList.size > 0) {
-            db!!.insertUnloadRequest(unloadNumber, "3", "1", allGoodItemList,str_image_bit,mPreferenceManager!!.getString(Constants.TRIPID).toString())
+            db!!.insertUnloadRequest(
+                unloadNumber,
+                "3",
+                "1",
+                allGoodItemList,
+                str_image_bit,
+                mPreferenceManager!!.getString(Constants.TRIPID).toString()
+            )
         }
+
         try {
             if (allDamageItemListDB.size > 0) {
                 allDamageItemListSend.clear()
@@ -1401,17 +1282,20 @@ class UnloadStockActivity : BaseActivity() {
                         }
                     }
                 }
-                /*
-                                for (mUOM in allDamageItemListSend) {
-                                    for (i in mUOM.itemSelectUOM) {
-                                        i.uomQty=i.baseQty
-                                    }
-
-                                }*/
-                db!!.insertUnloadRequest(unloadNumber, "4", "2", allDamageItemListSend,str_image_bit,mPreferenceManager!!.getString(Constants.TRIPID).toString())
+                System.out.println("close damage->"+allDamageItemListSend.toString())
+                db!!.insertUnloadRequest(
+                    unloadNumber,
+                    "4",
+                    "2",
+                    allDamageItemListSend,
+                    str_image_bit,
+                    mPreferenceManager!!.getString(Constants.TRIPID).toString()
+                )
             }
 
         } catch (e: Exception) {
+
+            System.out.println("err-->"+e.toString())
 
         }
 
@@ -2568,7 +2452,8 @@ class UnloadStockActivity : BaseActivity() {
          }*/
         finish()
     }
-    var str_image_bit=""
+
+    var str_image_bit = ""
 
     fun showCustomerSignCapture() {
 
@@ -2600,7 +2485,7 @@ class UnloadStockActivity : BaseActivity() {
 
                 bmpSign = viewSign.signatureBitmap
                 str_image_bit = bitmapToBase64(bmpSign!!)
-                System.out.println("bit-->"+str_image_bit)
+                System.out.println("bit-->" + str_image_bit)
                 //showOnlyProgressDialog()
                 closeTrip()
 
@@ -2620,9 +2505,6 @@ class UnloadStockActivity : BaseActivity() {
             }
         }
     }
-
-
-
 
 
     fun closeTrip() {

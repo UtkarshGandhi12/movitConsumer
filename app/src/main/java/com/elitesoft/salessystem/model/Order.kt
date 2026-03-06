@@ -5,6 +5,7 @@ import android.os.Parcelable
 
 open class Order : Parcelable {
     var orderNo: String? = null
+    var stockId: String? = null
     var orderType: String? = null
     var orderDate: String? = null
     var deliveryDate: String? = null
@@ -65,6 +66,10 @@ open class Order : Parcelable {
     var image2: String? = null
     var paymentMode: String? = null
     var trip_id: String? = null
+    var discount_type:String?=null
+
+    var latitude: String? = null
+    var longitude:String?=null
 
     constructor() {}
     protected constructor(`in`: Parcel) {
@@ -74,6 +79,7 @@ open class Order : Parcelable {
         customerId = `in`.readString()
         gross = `in`.readString()
         discount = `in`.readString()
+        discount_type = `in`.readString()
         net = `in`.readString()
         vat = `in`.readString()
         total = `in`.readString()
@@ -133,6 +139,9 @@ open class Order : Parcelable {
         image2=`in`.readString()
         paymentMode=`in`.readString()
         trip_id=`in`.readString()
+
+        latitude=`in`.readString()
+        longitude=`in`.readString()
     }
 
     override fun describeContents(): Int {
@@ -141,6 +150,7 @@ open class Order : Parcelable {
 
     override fun writeToParcel(dest: Parcel, flags: Int) {
         dest.writeString(orderNo)
+        dest.writeString(stockId)
         dest.writeString(orderDate)
         dest.writeString(deliveryDate)
         dest.writeString(customerId)
@@ -202,6 +212,11 @@ open class Order : Parcelable {
         dest.writeString(image2)
         dest.writeString(paymentMode)
         dest.writeString(trip_id)
+        dest.writeString(stockId)
+        dest.writeString(discount_type)
+
+        dest.writeString(latitude)
+        dest.writeString(longitude)
 
     }
 

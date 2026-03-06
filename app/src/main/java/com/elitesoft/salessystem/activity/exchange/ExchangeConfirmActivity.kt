@@ -845,6 +845,7 @@ class ExchangeConfirmActivity : BaseActivity() {
         mOrder.vat = vatAmt.toString()
         mOrder.total = totalAmt.toString()
         mOrder.comment = ""
+        mOrder.trip_id = mPreferenceManager!!.getString(Constants.TRIPID)
 
         db!!.insertReturn(mOrder, orderItemsList)
 

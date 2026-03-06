@@ -1,6 +1,7 @@
 package com.elitesoft.salessystem.activity
 
 import DiscountData
+import DiscountNewData
 import android.content.Intent
 import android.os.Bundle
 import android.os.Handler
@@ -473,11 +474,45 @@ class DownloadingActivity : BaseActivity() {
                     }
                 }
 
-                getPendingCustomerList()
+                getDiscountListNew()
             }
 
             override fun onFailure(call: Call<DiscountData>, error: Throwable) {
                 //Utils.logData(this@DownloadingDataActivity, "Order Type Failed")
+                getDiscountListNew()
+            }
+        })
+    }
+
+    private fun getDiscountListNew() {
+
+        Log.e("API CALL", "Discount Call")
+
+        var mWarehouse_id = mPreferenceManager!!.getString(Constants.WAREHOUSE_ID)
+        var mURL = MyApplication.DISCOUNT_LIST_CATEGORY_WISE
+
+        ApiClient.getClient(this).getDiscountCategoryList(mURL).enqueue(object : Callback<DiscountNewData> {
+            override fun onResponse(
+                call: Call<DiscountNewData>,
+                response: Response<DiscountNewData>
+            ) {
+                if (response.isSuccessful) {
+                    Log.e("API CALL DiscountNewData", Gson().toJson(response.body()!!.Result))
+                    if (response.body()!!.status == true) {
+                        if (mWarehouse_id == "25") {
+
+                        } else {
+                            db!!.insertDiscountCategory(response.body()!!.Result)
+                        }
+                    }
+                }
+
+                getPendingCustomerList()
+            }
+
+            override fun onFailure(call: Call<DiscountNewData>, error: Throwable) {
+               // Utils.logData(this@DownloadingDataActivity, "Order Type Failed")
+                System.out.println("dis->"+error.toString())
                 getPendingCustomerList()
             }
         })
@@ -752,6 +787,7 @@ class DownloadingActivity : BaseActivity() {
         var mCountryId = mPreferenceManager!!.getUserInfo()!!.data.country_id
 
         var mURL = MyApplication.LANGUAGE_LIST + "/" + mCountryId
+        System.out.println("language->"+mURL)
 
         ApiClient.getClient(this).getLanguageList(mURL)
             .enqueue(object : Callback<LanguageData> {
@@ -832,6 +868,44 @@ class DownloadingActivity : BaseActivity() {
                             db!!.insertSubCategoryData(response.body()!!.data)
                         }
                     }
+                   /* if (!mPreferenceManager!!.getUserInfo()!!.data.salesman_type_id.equals("29")) {
+                        getBankList()
+                    } else {
+                        getEDSInfo()
+                    }*/
+                    getEDSInfo()
+                }
+
+                override fun onFailure(call: Call<SubCategoryData>, error: Throwable) {
+                    //Utils.logData(this@DownloadingDataActivity, "Order Type Failed")
+                   /* if (!mPreferenceManager!!.getUserInfo()!!.data.salesman_type_id.equals("29")) {
+                        getBankList()
+                    } else {
+                        launchScreen()
+                    }*/
+                    getEDSInfo()
+                }
+            })
+    }
+
+    private fun getEDSInfo() {
+
+        Log.e("API CALL", "Sub Category Call")
+
+        var mURL = MyApplication.EDS_INFORMATION_VALIDATION
+
+        ApiClient.getClient(this).getEDSInfo(mURL)
+            .enqueue(object : Callback<EdsInfoData> {
+                override fun onResponse(
+                    call: Call<EdsInfoData>,
+                    response: Response<EdsInfoData>
+                ) {
+                    if (response.isSuccessful) {
+
+                        if (response.body()!!.status == "success") {
+                            db!!.insertEDSInfo(response.body()!!.data)
+                        }
+                    }
                     if (!mPreferenceManager!!.getUserInfo()!!.data.salesman_type_id.equals("29")) {
                         getBankList()
                     } else {
@@ -839,7 +913,7 @@ class DownloadingActivity : BaseActivity() {
                     }
                 }
 
-                override fun onFailure(call: Call<SubCategoryData>, error: Throwable) {
+                override fun onFailure(call: Call<EdsInfoData>, error: Throwable) {
                     //Utils.logData(this@DownloadingDataActivity, "Order Type Failed")
                     if (!mPreferenceManager!!.getUserInfo()!!.data.salesman_type_id.equals("29")) {
                         getBankList()
@@ -1358,13 +1432,15 @@ class DownloadingActivity : BaseActivity() {
                         }
 
                     }
-                    getReturnAgainstInvoiceCall()
+                   // getReturnAgainstInvoiceCall()
+                    launchScreen()
 
                 }
 
                 override fun onFailure(call: Call<CashDepositData>, error: Throwable) {
                     //Utils.logData(this@ManagmentDashboardFragment, "Order Type Failed")
-                    getReturnAgainstInvoiceCall()
+                   // getReturnAgainstInvoiceCall()
+                    launchScreen()
                 }
             })
     }
@@ -1378,12 +1454,15 @@ class DownloadingActivity : BaseActivity() {
         jObj.addProperty("page_limit", "10")
         jObj.addProperty("page", "1")
 
+        System.out.println("pp-->"+jObj.toString())
+
         ApiClient.getClient(this).getReturnAgainstInvoice(jObj)
             .enqueue(object : Callback<ReturnAgainsInvoiceData> {
                 override fun onResponse(
                     call: Call<ReturnAgainsInvoiceData>,
                     response: Response<ReturnAgainsInvoiceData>
                 ) {
+                    System.out.println("pp-->"+response.body())
                     if (response.isSuccessful) {
                         Log.e("Return CALL", response.body()!!.data.toString())
                         if (response.body()!!.status == 1) {

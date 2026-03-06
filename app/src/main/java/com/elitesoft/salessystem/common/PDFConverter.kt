@@ -826,18 +826,19 @@ class PDFConverter {
             totalHeight += holder.itemView.measuredHeight
             /*  recylerview_currentHeight+= holder.itemView.measuredHeight*/
             if (i < 9) {
+
                 recylerview_currentHeight += holder.itemView.measuredHeight
+                System.out.println("iff->"+recylerview_currentHeight)
             } else {
 
                 recylerview_currentHeight_remain += holder.itemView.measuredHeight
-
 
             }
             holder.itemView.isDrawingCacheEnabled = false
         }
         val bitmap_footer = createBitmapFromView_footer(context, view, pdfDetails, activity)
         bitmaps.add(bitmap_footer)
-        totalHeight += 760
+        totalHeight += 1240
         val bigBitmap =
             Bitmap.createBitmap(rvList.measuredWidth, totalHeight, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bigBitmap)
@@ -863,9 +864,11 @@ class PDFConverter {
         if (pdfDetails.ItemDetailsList.size > 8) {
             //   partHeight = 1580
             partHeight = recylerview_currentHeight + 680
+
         } else {
             /*partHeight = recylerview_currentHeight_remain-700*/
             partHeight = totalHeight
+            System.out.println("iffh->"+partHeight)
         }
 
         val bitmapParts = splitBitmapByFixedHeight(bigBitmap, partHeight)

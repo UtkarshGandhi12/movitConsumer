@@ -246,7 +246,7 @@ class JourneyPlanActivity : BaseActivity(), OnItemClickListener , OnMapItemClick
         var drawable =
             menu!!.findItem(R.id.action_search).icon
 
-        drawable = DrawableCompat.wrap(drawable)
+        drawable = DrawableCompat.wrap(drawable!!)
         DrawableCompat.setTint(drawable, color)
         menu!!.findItem(R.id.action_search).icon = drawable
 

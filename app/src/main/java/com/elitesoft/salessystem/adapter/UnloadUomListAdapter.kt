@@ -43,7 +43,10 @@ class UnloadUomListAdapter(
                 qtyList.filterIsInstance<UomData>()
             val mListData = list[position]
             (holder as View1ViewHolder).binding.item = mListData
-            System.out.println("ada-->"+ mListData.baseQty)
+            System.out.println("ada-->"+ mListData.uomUPC)
+            /*mListData.uomId="3"
+            mListData.uomType="Pcs"*/
+
             (holder as View1ViewHolder).binding.tvUomPrice.text =
                 "Price: " + Utils.getCurrency(context!!) + " " + Utils.getCurrencyFormate(
                     context!!,

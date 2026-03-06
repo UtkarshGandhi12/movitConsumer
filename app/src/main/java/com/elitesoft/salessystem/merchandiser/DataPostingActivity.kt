@@ -42,7 +42,6 @@ import com.elitesoft.salessystem.printer.PrintLog
 import com.elitesoft.salessystem.printer.TanzaniaPrintLog
 import com.elitesoft.salessystem.restAPI.ApiClient
 import com.elitesoft.salessystem.sync.SyncData
-import com.elitesoft.salessystem.utils.PrinterHelper
 import com.elitesoft.salessystem.utils.Utils
 import com.google.gson.Gson
 import com.google.gson.JsonArray
@@ -93,7 +92,7 @@ class DataPostingActivity : BaseActivity() {
     var fdn_code: String = ""
     var fdn_QR: String = ""
     var discountAmt_send: Double = 0.0
-    var printer_configue:String=""
+    var printer_configue: String = ""
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -138,7 +137,7 @@ class DataPostingActivity : BaseActivity() {
             for (i in 0 until arrData.size) {
                 Log.e("datapost", arrData[i].tr_is_posted + " " + arrData[i].tr_isCheck)
                 val item = arrData[i]
-                if (item.tr_isCheck == "true"||item.tr_isCheck == "false") {
+                if (item.tr_isCheck == "true" || item.tr_isCheck == "false") {
                     if ((item.tr_is_posted == "Fail" || item.tr_is_posted == "No"
                                 || item.tr_is_posted == "")
                     ) {
@@ -402,7 +401,7 @@ class DataPostingActivity : BaseActivity() {
                         fdn_no = allInvoice.fdnNumber.toString()
                         fdn_code = allInvoice.fdnCode.toString()
                         fdn_QR = allInvoice.fdnQR.toString()
-                        discountAmt_send=allInvoice.discount!!.toDouble()
+                        discountAmt_send = allInvoice.discount!!.toDouble()
                         Handler().postDelayed({
                             calculateOrderPrice()
                         }, 300)
@@ -463,7 +462,7 @@ class DataPostingActivity : BaseActivity() {
                         fdn_no = allInvoice.fdnNumber.toString()
                         fdn_code = allInvoice.fdnCode.toString()
                         fdn_QR = allInvoice.fdnQR.toString()
-                        discountAmt_send=allInvoice.discount!!.toDouble()
+                        discountAmt_send = allInvoice.discount!!.toDouble()
                         Handler().postDelayed({
                             calculateOrderPrice()
                         }, 300)
@@ -725,6 +724,7 @@ class DataPostingActivity : BaseActivity() {
                     }
 
                 }
+
                 Constants.TRANSACTION_TYPES.TT_COMPLAINT_FEEDBACK -> {
                     (holder.binding).tvCode.visibility = View.GONE
                     (holder.binding).tvCustomer.visibility = View.GONE
@@ -834,7 +834,7 @@ class DataPostingActivity : BaseActivity() {
             if (item.tr_is_posted.equals("Yes")) {
                 (holder.binding).ivSync.setImageResource(R.drawable.ic_icon_verified_sel)
                 (holder.binding).ivInfo.visibility = View.GONE
-                (holder.binding).layShareJson.visibility = View.GONE
+                (holder.binding).layShareJson.visibility = View.VISIBLE
             } else if (item.tr_is_posted.equals("Fail")) {
                 (holder.binding).ivSync.setImageResource(R.drawable.ic_action_sync)
                 (holder.binding).ivInfo.visibility = View.VISIBLE
@@ -868,17 +868,23 @@ class DataPostingActivity : BaseActivity() {
 
                             if (selection.equals("yes", ignoreCase = true)) {
 
-                               /* val printObject = PrinterHelper(
-                                    this@DataPostingActivity,
-                                    this@DataPostingActivity
-                                )*/
+                                /* val printObject = PrinterHelper(
+                                     this@DataPostingActivity,
+                                     this@DataPostingActivity
+                                 )*/
                                 if (printer_configue == "movit") {
                                     val printObject = PrintLog(
                                         this@DataPostingActivity,
                                         this@DataPostingActivity
                                     )
                                     printObject.execute("", jsonArray)
-                                }else{
+                                } else if (printer_configue == "ssevdv") {
+                                    val printObject = PrintLog(
+                                        this@DataPostingActivity,
+                                        this@DataPostingActivity
+                                    )
+                                    printObject.execute("", jsonArray)
+                                } else {
                                     val printObject = TanzaniaPrintLog(
                                         this@DataPostingActivity,
                                         this@DataPostingActivity
@@ -1041,13 +1047,19 @@ class DataPostingActivity : BaseActivity() {
         netAmt = 0.0
         vatAmt = 0.0
         totalAmt = 0.0
+        var mVat = 0.0
 
         Log.e("itemlist", Gson().toJson(allItem))
         for (i in 0 until allItem!!.size) {
+            var vat_check = db!!.getItemVATId(allItem[i].itemId.toString())
+            if (vat_check != "0") {
 
-            var mVat =
-                (allItem[i]!!.itemQty!!.toFloat() * allItem[i]!!.itemPrice!!.toDouble()) - ((allItem[i]!!.itemQty!!.toFloat() * allItem[i]!!.itemPrice!!.toDouble()) / 1.18).toDouble()
-            vatAmt = vatAmt.plus(mVat)
+                mVat =
+                    (allItem[i]!!.itemQty!!.toFloat() * allItem[i]!!.itemPrice!!.toDouble()) - ((allItem[i]!!.itemQty!!.toFloat() * allItem[i]!!.itemPrice!!.toDouble()) / 1.18).toDouble()
+                vatAmt = vatAmt.plus(mVat)
+            } else {
+                vatAmt = vatAmt.plus(0.0)
+            }
             basisAmount =
                 basisAmount.plus((allItem[i]!!.itemQty!!.toFloat() * allItem[i]!!.itemPrice!!.toDouble()) / 1.18)
             var mNetAmt =
@@ -1069,11 +1081,11 @@ class DataPostingActivity : BaseActivity() {
         var discountType = ""
 
 
-       /* totalAmt = totalAmt - discountAmt_send
-        netAmt = netAmt - discountAmt_send
-        discountAmt = itemDiscountAmt*/
+        /* totalAmt = totalAmt - discountAmt_send
+         netAmt = netAmt - discountAmt_send
+         discountAmt = itemDiscountAmt*/
         totalAmt = totalAmt - discountAmt_send
-       // totalAmt=totalAmt+vatAmt
+        // totalAmt=totalAmt+vatAmt
         netAmt = netAmt - itemDiscountAmt
         discountAmt = itemDiscountAmt
 
@@ -1138,6 +1150,7 @@ class DataPostingActivity : BaseActivity() {
         dismisDialog()
 
     }
+
     fun callbackFunctionExchange() {
         startActivity(Intent(me, DataPostingActivity::class.java))
         finish()
@@ -1231,6 +1244,7 @@ class DataPostingActivity : BaseActivity() {
             jObj.addProperty("invoice_number", mOrder.orderNo)
             jObj.addProperty("route_id", mPreferenceManager!!.getString(Constants.ROUTEID))
             jObj.addProperty("trip_id", mPreferenceManager!!.getString(Constants.TRIPID))
+            jObj.addProperty("discount_type", mOrder.discount_type)
             jObj.addProperty("salesman", mPreferenceManager!!.getUserId())
             jObj.addProperty("warehouse", mPreferenceManager!!.getString(Constants.WAREHOUSE_ID))
             jObj.addProperty("customer_name", mOrder.customerId.toString())
@@ -1289,6 +1303,7 @@ class DataPostingActivity : BaseActivity() {
             jObj.addProperty("invoice_number", mOrder.orderNo)
             jObj.addProperty("route_id", mPreferenceManager!!.getString(Constants.ROUTEID))
             jObj.addProperty("trip_id", mPreferenceManager!!.getString(Constants.TRIPID))
+            jObj.addProperty("discount_type", mOrder.discount_type)
             jObj.addProperty("salesman", mPreferenceManager!!.getUserId())
             jObj.addProperty("warehouse", mPreferenceManager!!.getString(Constants.WAREHOUSE_ID))
             jObj.addProperty("customer_name", mOrder.customerId.toString())
@@ -1413,6 +1428,8 @@ class DataPostingActivity : BaseActivity() {
 
         try {
             jObj.addProperty("order_number", mOrder.orderNo)
+            jObj.addProperty("latitude", mOrder.latitude)
+            jObj.addProperty("longitude", mOrder.longitude)
             jObj.addProperty("route_id", mPreferenceManager!!.getString(Constants.ROUTEID))
             jObj.addProperty("trip_id", mOrder.trip_id)
             jObj.addProperty("salesman_id", mPreferenceManager!!.getUserId())
@@ -1502,6 +1519,8 @@ class DataPostingActivity : BaseActivity() {
 
         try {
             jObj.addProperty("collection_number", mOrder.collectionNo)
+            jObj.addProperty("latitude", mOrder.latitude)
+            jObj.addProperty("longitude", mOrder.longitude)
             jObj.addProperty("route_id", mPreferenceManager!!.getString(Constants.ROUTEID))
             jObj.addProperty("trip_id", mOrder.tripId)
             jObj.addProperty("salesman_id", mPreferenceManager!!.getUserId())
@@ -1724,22 +1743,17 @@ class DataPostingActivity : BaseActivity() {
         if (mPreferenceManager!!.getUserInfo()!!.data.salesman_type_id.equals("29")) {
             try {
                 jObj = db!!.getPostEdsUpdateCustomerDetailSync(trOrderId)
-               // jObj.addProperty("route_id", mPreferenceManager!!.getString(Constants.ROUTEID))
                 jObj.addProperty("trip_id", mPreferenceManager!!.getString(Constants.TRIPID))
-              /*  jObj.addProperty(
-                    "warehouse",
-                    mPreferenceManager!!.getString(Constants.WAREHOUSE_ID)
-                )*/
                 jObj.addProperty("salesman_id", mPreferenceManager!!.getUserId())
                 jObj.addProperty(
                     "distributor_id",
                     mPreferenceManager!!.getString(Constants.DISTRIBUTORID)
                 )
-
+                System.out.println("esit->"+trOrderId)
             } catch (e: JsonIOException) {
                 e.printStackTrace()
             }
-        }else {
+        } else {
 
 
             try {
@@ -1761,7 +1775,8 @@ class DataPostingActivity : BaseActivity() {
             }
 
         }
-            return jObj
+
+        return jObj
 
     }
 
@@ -1770,9 +1785,9 @@ class DataPostingActivity : BaseActivity() {
         var jObj = JsonObject()
         try {
             jObj = db!!.getPostEDSCustomerDetailSync(trOrderId)
-           // jObj.addProperty("route_id", mPreferenceManager!!.getString(Constants.ROUTEID))
+            // jObj.addProperty("route_id", mPreferenceManager!!.getString(Constants.ROUTEID))
             jObj.addProperty("trip_id", mPreferenceManager!!.getString(Constants.TRIPID))
-           // jObj.addProperty("warehouse", mPreferenceManager!!.getString(Constants.WAREHOUSE_ID))
+            // jObj.addProperty("warehouse", mPreferenceManager!!.getString(Constants.WAREHOUSE_ID))
             jObj.addProperty("salesman_id", mPreferenceManager!!.getUserId())
             jObj.addProperty(
                 "distributor_id",
@@ -1813,7 +1828,10 @@ class DataPostingActivity : BaseActivity() {
                     "0"
                 )
             }
-            jObj.addProperty("currency_id",  mPreferenceManager!!.getUserInfo()!!.data.currency_id.toString())
+            jObj.addProperty(
+                "currency_id",
+                mPreferenceManager!!.getUserInfo()!!.data.currency_id.toString()
+            )
 
         } catch (e: JsonIOException) {
             e.printStackTrace()

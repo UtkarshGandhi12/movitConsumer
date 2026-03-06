@@ -1,11 +1,13 @@
 package com.elitesoft.salessystem.restAPI
 
 import DiscountData
+import DiscountNewData
 import com.elitesoft.salessystem.common.MyApplication
 import com.elitesoft.salessystem.model.*
 import com.google.gson.JsonObject
 import okhttp3.MultipartBody
 import okhttp3.RequestBody
+import okhttp3.ResponseBody
 import retrofit2.Call
 import retrofit2.http.*
 
@@ -85,6 +87,9 @@ interface ApiInterface {
     fun getDiscountList(@Url url: String?): Call<DiscountData>
 
     @GET
+    fun getDiscountCategoryList(@Url url: String?): Call<DiscountNewData>
+
+    @GET
     fun getRouteCustomerList(@Url url: String?): Call<CustomerData>
 
     @GET
@@ -107,6 +112,10 @@ interface ApiInterface {
 
     @GET
     fun getDeliveryList(@Url url: String?): Call<DeliveryData>
+
+    @GET
+    fun getGenerateOTP(@Url url: String?): Call<JsonObject>
+
 
     @GET
     fun getLoadList(@Url url: String?): Call<LoadData>
@@ -160,6 +169,9 @@ interface ApiInterface {
     fun getSubCategoryList(@Url url: String?): Call<SubCategoryData>
 
     @GET
+    fun getEDSInfo(@Url url: String?): Call<EdsInfoData>
+
+    @GET
     fun getOutstandingList(@Url url: String?): Call<OutstandingData>
 
     @GET
@@ -188,6 +200,11 @@ interface ApiInterface {
     fun getReturnWithFDN(
         @Body data: JsonObject?
     ): Call<ReturnWithFdn>
+
+    @POST(MyApplication.OTP_VALIDATE)
+    fun getOTPValidate(
+        @Body data: JsonObject?
+    ): Call<ResponseBody>
 
     @POST(MyApplication.DAILY_SALES_API)
     fun getDailySalesData(
@@ -620,6 +637,7 @@ interface ApiInterface {
         @Part("comments")comments:RequestBody?,
         @Part("outlet_manager_con_no")outlet_manager_con_no:RequestBody?,
         @Part("EDS_customer_from")EDS_customer_from:RequestBody?,
+        @Part("estimated_revenue_stockholding")estimated_revenue_stockholding:RequestBody?,
         @Part files: MultipartBody.Part?
     ): Call<JsonObject>
 
@@ -663,6 +681,7 @@ interface ApiInterface {
         @Part("customer_id") customer_id: RequestBody?,
         @Part("EDS_customer_from")EDS_customer_from:RequestBody?,
         @Part("status")status:RequestBody?,
+        @Part("estimated_revenue_stockholding")estimated_revenue_stockholding:RequestBody?,
         @Part files: MultipartBody.Part?
     ): Call<JsonObject>
 

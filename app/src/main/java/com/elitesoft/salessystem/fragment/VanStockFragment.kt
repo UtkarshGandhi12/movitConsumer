@@ -32,7 +32,7 @@ class VanStockFragment : Fragment() {
         allItemList = db!!.getAllVanStockItem()
 
         for (item in allItemList){
-            System.out.println("Item-->"+item.itemDisplayUnitName)
+            System.out.println("Item-->"+item.itemCode)
             if (itemList.contains(item)){
                 itemList.add(item)
             }else{

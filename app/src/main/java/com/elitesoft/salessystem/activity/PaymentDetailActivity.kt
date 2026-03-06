@@ -7,6 +7,7 @@ import android.os.Bundle
 import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
+import com.elitesoft.salessystem.common.AppConstants
 import com.elitesoft.salessystem.common.BaseActivity
 import com.elitesoft.salessystem.common.Constants
 import com.elitesoft.salessystem.common.MyApplication
@@ -88,7 +89,7 @@ class PaymentDetailActivity : BaseActivity() {
         paidAmt = binding.edtAmount.text.toString()
         paidAmt=paidAmt.replace(",","")
 
-        if (collectionNo.isEmpty())
+      /*  if (collectionNo.isEmpty())
             Log.e(
                 "collectionno",
                 mPreferenceManager!!.getString(Constants.COLLECTION_FROM_LAST).toString()
@@ -97,7 +98,8 @@ class PaymentDetailActivity : BaseActivity() {
             Utils.getLastIndex(
                 mPreferenceManager!!.getString(Constants.COLLECTION_FROM_LAST).toString(),
                 "collection"
-            )
+            )*/
+        collectionNo=db!!.generateCollectionNumber()
 
         bankName = ""
         chequeDate = ""
@@ -118,7 +120,10 @@ class PaymentDetailActivity : BaseActivity() {
             "",
             "",
             "",
-            mPreferenceManager!!.getString(Constants.TRIPID).toString()
+            mPreferenceManager!!.getString(Constants.TRIPID).toString(),
+            AppConstants.Longitude,
+            AppConstants.Latitude
+
         )
 
         //set Order Last Number
@@ -152,7 +157,7 @@ class PaymentDetailActivity : BaseActivity() {
             override fun onItemSelected(selection: String?) {
 
                 if (selection.equals("yes", ignoreCase = true)) {
-                    val printObject = PrintLog(
+                    val printObject = PrinterHelper(
                         this@PaymentDetailActivity,
                         this@PaymentDetailActivity
                     )

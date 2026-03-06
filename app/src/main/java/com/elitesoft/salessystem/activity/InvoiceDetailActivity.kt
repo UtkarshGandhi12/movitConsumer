@@ -21,6 +21,7 @@ class InvoiceDetailActivity : BaseActivity() {
     lateinit var binding: ActivityInvoiceDetailBinding
     var mType: String = ""
     var mInvoiceNo: String = ""
+    var mOrderId:String=""
     var allItem: ArrayList<Item> = ArrayList()
     private var mAdapter: CommonAdapter<Item>? = null
     var vatAmt: Double = 0.0
@@ -53,7 +54,17 @@ class InvoiceDetailActivity : BaseActivity() {
             allItem = db!!.getAllInvoiceItem(mInvoiceNo)
         } else if (mType == "Order") {
             setToolbarTitle("Order Details")
-            allItem = db!!.getAllOrderItem(mInvoiceNo)
+            mOrderId = intent.getStringExtra("orderID").toString()
+            try {
+                if (mOrderId == "") {
+                    allItem = db!!.getAllOrderItem(mInvoiceNo)
+                } else {
+                    allItem = db!!.getAllOrderItemById(mOrderId)
+                }
+            }catch (e:Exception){
+                allItem = db!!.getAllOrderItem(mInvoiceNo)
+            }
+
         } else if (mType == "Return") {
             setToolbarTitle("Return Details")
             allItem = db!!.getAllReturnItem(mInvoiceNo)

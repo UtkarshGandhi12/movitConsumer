@@ -10,7 +10,6 @@ import android.os.Bundle
 import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
-import com.elitesoft.salessystem.BuildConfig
 import com.elitesoft.salessystem.R
 import com.elitesoft.salessystem.common.AppConstants
 import com.elitesoft.salessystem.common.BaseActivity
@@ -22,6 +21,7 @@ import com.elitesoft.salessystem.model.UserData
 import com.elitesoft.salessystem.restAPI.ApiClient
 import com.elitesoft.salessystem.utils.PrinterHelper
 import com.elitesoft.salessystem.utils.Utils
+import com.karumi.dexter.BuildConfig
 import com.telpo.tps550.api.util.StringUtil
 import com.telpo.tps550.api.util.SystemUtil
 import retrofit2.Call
@@ -67,8 +67,8 @@ class LoginActivity : BaseActivity(), View.OnClickListener {
         binding.tvForgotPwd.setOnClickListener(this)
         // binding.tvAppInfo.text = "Build Version Dev " + BuildConfig.VERSION_NAME
         // binding.tvAppInfo.text = "Build Version Prod " + BuildConfig.VERSION_NAME
-        binding.tvAppInfo.text =
-            getString(R.string.app_version_name) + " " + BuildConfig.VERSION_NAME
+       /* binding.tvAppInfo.text =
+            getString(R.string.app_version_name) + " " + BuildConfig.VERSION_NAME*/
     }
 
     var app_version: String = ""
@@ -84,6 +84,7 @@ class LoginActivity : BaseActivity(), View.OnClickListener {
         sb.append(pInfo!!.versionName)
         app_version = pInfo!!.versionName
         binding.tvAppInfo.text = sb.toString()
+
 
 //        versionName = pInfo!!.versionName
 //        deviceName = android.os.Build.MANUFACTURER + android.os.Build.MODEL
@@ -138,7 +139,7 @@ class LoginActivity : BaseActivity(), View.OnClickListener {
                         userInfo = response.body()
 
                         Log.e("login_res", response.body().toString())
-                        AppConstants.ROLE = userInfo!!.data!!.salesman_type_id
+                        AppConstants.ROLE = userInfo!!.data!!.salesman_type_id.toString()
                         AppConstants.LOGIN_TYPE = userInfo!!.data!!.login_type
 
                         mPreferenceManager!!.setString(
@@ -164,6 +165,9 @@ class LoginActivity : BaseActivity(), View.OnClickListener {
                                 userInfo!!.accessToken
                             )
 
+
+
+
                             db!!.insertMenuNavigation(response.body()!!.data.permission)
                             mPreferenceManager!!.setIsLogin("true")
                             mPreferenceManager!!.setUserId(userInfo!!.data.user_id.toString())
@@ -175,12 +179,26 @@ class LoginActivity : BaseActivity(), View.OnClickListener {
                                 Constants.SALESMAN_MOBILE,
                                 userInfo!!.data.contact_number.toString()
                             )
+                            try {
+                                mPreferenceManager!!.setString(
+                                    AppConstants.CUSTOMER_WISE_DISCOUNT,
+                                    userInfo!!.data!!.customr_wise_discount
+                                )
+                            }catch (e:Exception){}
 
                         } else {
                             Log.e("security_code", userInfo!!.data!!.security_code)
                             Log.e("load_code", userInfo!!.data.load_from)
 
 
+                            try{
+                                mPreferenceManager!!.setString(
+                                    AppConstants.CUSTOMER_WISE_DISCOUNT,
+                                    userInfo!!.data!!.customr_wise_discount
+                                )
+                            }catch (e:Exception){
+
+                            }
                             mPreferenceManager!!.setString(
                                 Constants.ROUTEID,
                                 userInfo!!.data.route_id
@@ -341,7 +359,7 @@ class LoginActivity : BaseActivity(), View.OnClickListener {
                                 )
                             }
                             AppConstants.ROLE =
-                                mPreferenceManager!!.getUserInfo()!!.data.salesman_type_id
+                                mPreferenceManager!!.getUserInfo()!!.data.salesman_type_id.toString()
 
                             mPreferenceManager!!.setUserId(userInfo!!.data.salesman_id)
                             mPreferenceManager!!.setIsLogin("true")
@@ -353,27 +371,33 @@ class LoginActivity : BaseActivity(), View.OnClickListener {
                                 Constants.CUSTOMER_FROM_LAST,
                                 userInfo!!.data.customer_from
                             )
+                            db!!.saveCustomerFromServer(userInfo!!.data.customer_from)
+                            //load
                             mPreferenceManager!!.setString(
                                 Constants.LOAD_FROM_LAST,
                                 userInfo!!.data.load_from
                             )
-                           /* mPreferenceManager!!.setString(
-                                Constants.LOAD_FROM_LAST,
-                                ""
-                            )*/
+                            db!!.saveStockFromServer(userInfo!!.data.load_from)
+                          //Order
                             mPreferenceManager!!.setString(
                                 Constants.ORDER_FROM_LAST,
                                 userInfo!!.data.order_from
                             )
+                            db!!.saveOrderFromServer(userInfo!!.data.order_from)
+                            //Invoice
                             mPreferenceManager!!.setString(
                                 Constants.INVOICE_FROM_LAST,
                                 userInfo!!.data.invoice_from
                             )
+                            db!!.saveInvoiceFromServer(userInfo!!.data.invoice_from)
+                            //Complaint
                             mPreferenceManager!!.setString(
                                 Constants.COMPLAINT_FROM_LAST,
                                 userInfo!!.data.complaint_no
                             )
-
+                            try {
+                                db!!.saveComplainFromServer(userInfo!!.data.complaint_no)
+                            }catch (e:Exception){}
                             mPreferenceManager!!.setString(
                                 Constants.CURRENCY_ID,
                                 userInfo!!.data.currency_id
@@ -382,22 +406,30 @@ class LoginActivity : BaseActivity(), View.OnClickListener {
                                 Constants.CURRENCY_NAME,
                                 userInfo!!.data.currency_notation
                             )
+                            //Return
                             mPreferenceManager!!.setString(
                                 Constants.RETURN_FROM_LAST,
                                 userInfo!!.data.return_order_from
                             )
+                            db!!.saveReturnFromServer(userInfo!!.data.return_order_from)
+                            //Collection
                             mPreferenceManager!!.setString(
                                 Constants.COLLECTION_FROM_LAST,
                                 userInfo!!.data.collection_from
                             )
+                            db!!.saveCollectionFromServer(userInfo!!.data.collection_from)
+                            //Exchange
                             mPreferenceManager!!.setString(
                                 Constants.EXCHANGE_FROM_LAST,
                                 userInfo!!.data.exchange_from
                             )
+                            db!!.saveExchangeFromServer(userInfo!!.data.exchange_from)
+                            //Expense
                             mPreferenceManager!!.setString(
                                 Constants.EXPENSE_FROM_LAST,
                                 userInfo!!.data.expense_from
                             )
+                            db!!.saveExpenseFromServer(userInfo!!.data.expense_from)
 
                             mPreferenceManager!!.setString(
                                 Constants.PRINTER_CONFIGURE,
@@ -409,6 +441,7 @@ class LoginActivity : BaseActivity(), View.OnClickListener {
                                     Constants.UNLOAD_FROM_LAST,
                                     userInfo!!.data.unload_from
                                 )
+                                db!!.saveUnloadFromServer(userInfo!!.data.unload_from)
                             } else {
                                 mPreferenceManager!!.setString(
                                     Constants.UNLOAD_FROM_LAST,

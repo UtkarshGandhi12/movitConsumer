@@ -744,8 +744,12 @@ class CustomerDetailActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
-        setTransactionData()
-        setUpRecycler()
+        try {
+            setTransactionData()
+            setUpRecycler()
+        } catch (e: Exception) {
+
+        }
 
     }
 
@@ -754,46 +758,50 @@ class CustomerDetailActivity : AppCompatActivity() {
     }
 
     private fun callPostVisitAPI(jObj: JsonObject) {
-        Log.e("Visit Body", jObj.toString())
-        ApiClient.getClient(this)
-            .postVisit(
-                jObj
-            )
-            .enqueue(object :
-                Callback<JsonObject> {
-                override fun onResponse(
-                    call: Call<JsonObject>,
-                    response: Response<JsonObject>
-                ) {
-                    if (response.isSuccessful) {
+        try {
+            Log.e("Visit Body", jObj.toString())
+            ApiClient.getClient(this)
+                .postVisit(
+                    jObj
+                )
+                .enqueue(object :
+                    Callback<JsonObject> {
+                    override fun onResponse(
+                        call: Call<JsonObject>,
+                        response: Response<JsonObject>
+                    ) {
+                        if (response.isSuccessful) {
 
-                        if (response.body() != null) {
-                            val planningId = response.body()!!.getAsJsonPrimitive("Planing_id")
-                            if (planningId != null) {
-                                mVisitId = planningId.asString
-                                db!!.updateVisitPost(
-                                    jObj["id"].asString, "1", mVisitId.toString()
-                                )
+                            if (response.body() != null) {
+                                val planningId = response.body()!!.getAsJsonPrimitive("Planing_id")
+                                if (planningId != null) {
+                                    mVisitId = planningId.asString
+                                    db!!.updateVisitPost(
+                                        jObj["id"].asString, "1", mVisitId.toString()
+                                    )
+                                }
                             }
                         }
+                        Constants.isVisitSync = false
+                        sendBroadcast(intent)
+                        InvoiceCount = 0
+                        OrderCount = 0
+                        completedTask = 0
                     }
-                    Constants.isVisitSync = false
-                    sendBroadcast(intent)
-                    InvoiceCount = 0
-                    OrderCount = 0
-                    completedTask = 0
-                }
 
-                override fun onFailure(call: Call<JsonObject>, error: Throwable) {
-                    // Fail to Post
-                    try {
-                        db!!.updateVisitPost(jObj["id"].asString, "2", "")
-                    } catch (e: Exception) {
+                    override fun onFailure(call: Call<JsonObject>, error: Throwable) {
+                        // Fail to Post
+                        try {
+                            db!!.updateVisitPost(jObj["id"].asString, "2", "")
+                        } catch (e: Exception) {
 
+                        }
+                        Constants.isVisitSync = false
                     }
-                    Constants.isVisitSync = false
-                }
-            })
+                })
+        } catch (e: Exception) {
+
+        }
     }
 
     private fun getVisitForPost(): JsonObject? {
@@ -938,7 +946,7 @@ class CustomerDetailActivity : AppCompatActivity() {
             mCustomSpaceDialog.setContentView(R.layout.close_popup_view)
             var txt_cmt = mCustomSpaceDialog.findViewById(R.id.txt_name) as TextView
             lytReason = mCustomSpaceDialog.findViewById(R.id.lytShopclose) as LinearLayout
-            lytReason.visibility=View.GONE
+            lytReason.visibility = View.GONE
 
             edt_comment = mCustomSpaceDialog.findViewById(R.id.edt_comment) as EditText
             edt_comment.visibility = View.VISIBLE

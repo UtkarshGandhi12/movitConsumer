@@ -452,8 +452,10 @@ object Utils {
         val strPadd: String
         var `val` = 0
         var mSplit: List<String> = ArrayList()
+        val regex = "(\\D*)(\\d+)".toRegex() // Split into letters and digits
+        val matchResult = regex.find(mNumber)
         if (mType == "order") {
-            var mSper = separate(mNumber)
+            /* var mSper = separate(mNumber)
             mSplit = mNumber.split(mSper)
             val lastInvNo: String = mSplit[1]
             // val lastInvNo: String = mSplit[mSplit.size - 1]
@@ -463,9 +465,37 @@ object Utils {
             `val` += 1
             padLenth = "%0" + lastInvNo.length + "d"
             strPadd = String.format(padLenth, `val`)
-            lastNo = firstInv + strPadd
+            lastNo = firstInv + strPadd*/
+            val prefix = matchResult!!.groupValues[1] // SM
+            val numericPart = matchResult.groupValues[2] // 9087822003339
+
+            val newNumber = numericPart.toLong() + 1 // Increment by 1
+            val paddedNumber = newNumber.toString().padStart(numericPart.length, '0')
+
+            lastNo = prefix + paddedNumber
+            Log.e("Generated", lastNo)
         } else if (mType == "invoice") {
-            var mSper = separate(mNumber)
+            /* var mSper = separate(mNumber)
+            mSplit = mNumber.split(mSper)
+
+            val lastInvNo: String = mSplit[mSplit.size - 1]
+            var firstInv = mSplit[0] + mSper
+            `val` = lastInvNo.toInt()
+
+            `val` += 1
+            padLenth = "%0" + lastInvNo.length + "d"
+            strPadd = String.format(padLenth, `val`)
+            lastNo = firstInv + strPadd*/
+            val prefix = matchResult!!.groupValues[1] // SM
+            val numericPart = matchResult.groupValues[2] // 9087822003339
+
+            val newNumber = numericPart.toLong() + 1 // Increment by 1
+            val paddedNumber = newNumber.toString().padStart(numericPart.length, '0')
+
+            lastNo = prefix + paddedNumber
+            Log.e("Generated", lastNo) // SM9087822003340
+        } else if (mType == "complaint") {
+            /*  var mSper = separate(mNumber)
             mSplit = mNumber.split(mSper)
 
 //            val lastInvNo: String = mSplit[1]
@@ -476,22 +506,17 @@ object Utils {
             `val` += 1
             padLenth = "%0" + lastInvNo.length + "d"
             strPadd = String.format(padLenth, `val`)
-            lastNo = firstInv + strPadd
-        }else if (mType == "complaint") {
-            var mSper = separate(mNumber)
-            mSplit = mNumber.split(mSper)
+            lastNo = firstInv + strPadd*/
+            val prefix = matchResult!!.groupValues[1] // SM
+            val numericPart = matchResult.groupValues[2] // 9087822003339
 
-//            val lastInvNo: String = mSplit[1]
-            val lastInvNo: String = mSplit[mSplit.size - 1]
-            var firstInv = mSplit[0] + mSper
-            `val` = lastInvNo.toInt()
+            val newNumber = numericPart.toLong() + 1 // Increment by 1
+            val paddedNumber = newNumber.toString().padStart(numericPart.length, '0')
 
-            `val` += 1
-            padLenth = "%0" + lastInvNo.length + "d"
-            strPadd = String.format(padLenth, `val`)
-            lastNo = firstInv + strPadd
+            lastNo = prefix + paddedNumber
+            Log.e("Generated", lastNo)
         } else if (mType == "return") {
-            var mSper = separate(mNumber)
+            /*  var mSper = separate(mNumber)
             mSplit = mNumber.split(mSper)
 
 //            val lastInvNo: String = mSplit[1]
@@ -501,9 +526,17 @@ object Utils {
             `val` += 1
             padLenth = "%0" + lastInvNo.length + "d"
             strPadd = String.format(padLenth, `val`)
-            lastNo = firstInv + strPadd
+            lastNo = firstInv + strPadd*/
+            val prefix = matchResult!!.groupValues[1] // SM
+            val numericPart = matchResult.groupValues[2] // 9087822003339
+
+            val newNumber = numericPart.toLong() + 1 // Increment by 1
+            val paddedNumber = newNumber.toString().padStart(numericPart.length, '0')
+
+            lastNo = prefix + paddedNumber
+            Log.e("Generated", lastNo) // SM9087822003340
         } else if (mType == "badreturn") {
-            var mSper = separate(mNumber)
+            /* var mSper = separate(mNumber)
             mSplit = mNumber.split(mSper)
 
 //            val lastInvNo: String = mSplit[1]
@@ -513,9 +546,17 @@ object Utils {
             `val` += 1
             padLenth = "%0" + lastInvNo.length + "d"
             strPadd = String.format(padLenth, `val`)
-            lastNo = firstInv + strPadd
+            lastNo = firstInv + strPadd*/
+            val prefix = matchResult!!.groupValues[1] // SM
+            val numericPart = matchResult.groupValues[2] // 9087822003339
+
+            val newNumber = numericPart.toLong() + 1 // Increment by 1
+            val paddedNumber = newNumber.toString().padStart(numericPart.length, '0')
+
+            lastNo = prefix + paddedNumber
+            Log.e("Generated", lastNo)
         } else if (mType == "collection") {
-            var mSper = separate(mNumber)
+            /* var mSper = separate(mNumber)
             mSplit = mNumber.split(mSper)
 
             val lastInvNo: String = mSplit[1]
@@ -525,9 +566,17 @@ object Utils {
             `val` += 1
             padLenth = "%0" + lastInvNo.length + "d"
             strPadd = String.format(padLenth, `val`)
-            lastNo = firstInv + strPadd
+            lastNo = firstInv + strPadd*/
+            val prefix = matchResult!!.groupValues[1] // SM
+            val numericPart = matchResult.groupValues[2] // 9087822003339
+
+            val newNumber = numericPart.toLong() + 1 // Increment by 1
+            val paddedNumber = newNumber.toString().padStart(numericPart.length, '0')
+
+            lastNo = prefix + paddedNumber
+            Log.e("Generated", lastNo)
         } else if (mType == "unload") {
-            var mSper = separate(mNumber)
+            /* var mSper = separate(mNumber)
             mSplit = mNumber.split(mSper)
 
 //            val lastInvNo: String = mSplit[1]
@@ -537,9 +586,17 @@ object Utils {
             `val` += 1
             padLenth = "%0" + lastInvNo.length + "d"
             strPadd = String.format(padLenth, `val`)
-            lastNo = firstInv + strPadd
+            lastNo = firstInv + strPadd*/
+            val prefix = matchResult!!.groupValues[1] // SM
+            val numericPart = matchResult.groupValues[2] // 9087822003339
+
+            val newNumber = numericPart.toLong() + 1 // Increment by 1
+            val paddedNumber = newNumber.toString().padStart(numericPart.length, '0')
+
+            lastNo = prefix + paddedNumber
+            Log.e("Generated", lastNo)
         } else if (mType == "expense") {
-            var mSper = separate(mNumber)
+            /* var mSper = separate(mNumber)
             mSplit = mNumber.split(mSper)
 
 //            val lastInvNo: String = mSplit[1]
@@ -549,9 +606,17 @@ object Utils {
             `val` += 1
             padLenth = "%0" + lastInvNo.length + "d"
             strPadd = String.format(padLenth, `val`)
-            lastNo = firstInv + strPadd
+            lastNo = firstInv + strPadd*/
+            val prefix = matchResult!!.groupValues[1] // SM
+            val numericPart = matchResult.groupValues[2] // 9087822003339
+
+            val newNumber = numericPart.toLong() + 1 // Increment by 1
+            val paddedNumber = newNumber.toString().padStart(numericPart.length, '0')
+
+            lastNo = prefix + paddedNumber
+            Log.e("Generated", lastNo)
         } else if (mType == "Exchange") {
-            var mSper = separate(mNumber)
+            /*  var mSper = separate(mNumber)
             mSplit = mNumber.split(mSper)
 
 //            val lastInvNo: String = mSplit[1]
@@ -561,10 +626,18 @@ object Utils {
             `val` += 1
             padLenth = "%0" + lastInvNo.length + "d"
             strPadd = String.format(padLenth, `val`)
-            lastNo = firstInv + strPadd
+            lastNo = firstInv + strPadd*/
+            val prefix = matchResult!!.groupValues[1] // SM
+            val numericPart = matchResult.groupValues[2] // 9087822003339
+
+            val newNumber = numericPart.toLong() + 1 // Increment by 1
+            val paddedNumber = newNumber.toString().padStart(numericPart.length, '0')
+
+            lastNo = prefix + paddedNumber
+            Log.e("Generated", lastNo)
         } else if (mType == "load") {
 
-            var mSper = separate(mNumber)
+            /*  var mSper = separate(mNumber)
             mSplit = mNumber.split(mSper)
 
 //            val lastInvNo: String = mSplit[1]
@@ -575,26 +648,35 @@ object Utils {
             `val` += 1
             padLenth = "%0" + lastInvNo.length + "d"
             strPadd = String.format(padLenth, `val`)
-            lastNo = firstInv + strPadd
+            lastNo = firstInv + strPadd*/
+            val prefix = matchResult!!.groupValues[1] // SM
+            val numericPart = matchResult.groupValues[2] // 9087822003339
+
+            val newNumber = numericPart.toLong() + 1 // Increment by 1
+            val paddedNumber = newNumber.toString().padStart(numericPart.length, '0')
+
+            lastNo = prefix + paddedNumber
+            Log.e("Generated", lastNo)
         } else if (mType == "customer") {
+            if (mNumber.isNotEmpty()) {
+                // Extract numeric part from end
+                val numberPart = mNumber.takeLastWhile { it.isDigit() }
+                val prefixPart = mNumber.dropLast(numberPart.length)
 
-            var mSper = separate(mNumber)
-            mSplit = mNumber.split(mSper)
+                Log.d("SerialGen", "Original: $mNumber")
+                Log.d("SerialGen", "Prefix: $prefixPart")
+                Log.d("SerialGen", "NumberPart: $numberPart")
 
-//            val lastInvNo: String = mSplit[1]
-            val lastInvNo: String = mSplit[mSplit.size - 1]
-            var firstInv = mSplit[0] + mSper
-            Log.d("firstInv", "getLastIndex: $firstInv")
-            Log.d("firstInv", "mNumber: $mNumber")
-            Log.d("firstInv", "lastInvNo: $lastInvNo")
-            Log.d("firstInv", "mSplit: $mSplit")
-            Log.d("firstInv", "mSper: $mSper")
-            Log.e("laststring", firstInv + "--" + lastInvNo.toString())
-            `val` = lastInvNo.toInt()
-            `val` += 1
-            padLenth = "%0" + lastInvNo.length + "d"
-            strPadd = String.format(padLenth, `val`)
-            lastNo = firstInv + strPadd
+                val number = numberPart.toLongOrNull() ?: 0L
+                val incremented = number + 1
+
+                val paddedNumber = String.format(
+                    "%0${numberPart.length}d",
+                    incremented
+                )
+
+                lastNo = prefixPart + paddedNumber
+            }
         }
 
         return lastNo

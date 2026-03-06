@@ -1,6 +1,7 @@
 package com.elitesoft.salessystem.localdb
 
 import DiscountData
+import DiscountNewData
 import android.annotation.SuppressLint
 import android.content.ContentValues
 import android.content.Context
@@ -36,6 +37,7 @@ import com.elitesoft.salessystem.model.DistributionItem
 import com.elitesoft.salessystem.model.DistributionItemData
 import com.elitesoft.salessystem.model.EDSRouteData
 import com.elitesoft.salessystem.model.EDSTredingData
+import com.elitesoft.salessystem.model.EdsInfoData
 import com.elitesoft.salessystem.model.ExpenceTypeData
 import com.elitesoft.salessystem.model.Expense
 import com.elitesoft.salessystem.model.Item
@@ -95,7 +97,7 @@ class DatabaseHandler(var context: Context) :
     SQLiteOpenHelper(context, DATABASE_NAME, null, DATABASE_VERSION) {
 
     companion object {
-        private val DATABASE_VERSION = 17
+        private val DATABASE_VERSION = 18
         private val DATABASE_NAME = "SalesSystem.db"
 
         private val TABLE_MENU_NAVIGATION = "menu_role"
@@ -132,6 +134,16 @@ class DatabaseHandler(var context: Context) :
 
         private val TABLE_SAMPLE_HEADER = "sample_header"
         private val TABLE_SAMPLE_ITEM = "sample_item"
+        private val TABLE_STOCK_COUNTER = "stock_counter"
+        private val TABLE_ORDER_COUNTER = "order_counter"
+        private val TABLE_INVOICE_COUNTER = "invoice_counter"
+        private val TABLE_RETURN_COUNTER = "return_counter"
+        private val TABLE_EXCHANGE_COUNTER = "exchange_counter"
+        private val TABLE_COLLECTION_COUNTER = "collection_counter"
+        private val TABLE_UNLOAD_COUNTER = "unload_counter"
+        private val TABLE_EXPENSE_COUNTER = "expense_counter"
+        private val TABLE_CUSTOMER_COUNTER = "customer_counter"
+        private val TABLE_COMPLAIN_COUNTER = "complain_counter"
 
         private val TABLE_ROUTE_GRAPH_HEADER = "route_graph_header"
         private val TABLE_ROUTE_GRAPH_DATA = "route_graph_data"
@@ -177,6 +189,7 @@ class DatabaseHandler(var context: Context) :
         private val TABLE_EDS_WAREHOUSE = "eds_warehouse"
         private val TABLE_EDS_ROUTE = "eds_route"
         private val TABLE_EDS_TRADING = "eds_trading"
+        private val TABLE_EDS_INFO = "eds_info"
 
         private val TABLE_DISPLAY_TOOL = "display_tool"
         private val TABLE_DISPLAY_TOOL_ITEM = "display_tool_item"
@@ -255,6 +268,7 @@ class DatabaseHandler(var context: Context) :
         private val KEY_WAREHOUSE_ID = "eds_warehouse_id"
         private val KEY_WAREHOUSE_CODE = "eds_warehouse_code"
         private val KEY_WAREHOUSE_NAME = "eds_warehouse_name"
+        private val KEY_ESTIMATED_SCALE = "estimated_scale"
 
 
         private val KEY_ID = "id"
@@ -277,11 +291,16 @@ class DatabaseHandler(var context: Context) :
         private val TABLE_DISCOUNT_ITEM = "discount_item"
         private val TABLE_DISCOUNT_RANGE = "discount_range"
         private val TABLE_DISCOUNT_MATERIALS = "discount_material"
+        private val TABLE_DISCOUNT_CUSTOMER = "discount_customer"
+
+        private val TABLE_DISCOUNT_ITEM_CATEGORY = "discount_category_item"
+        private val TABLE_DISCOUNT_RANGE_CATEGORY = "discount_category_range"
         private val KEY_NEW_PRICE = "new_price"
         private val KEY_CURRENT_PRICE = "current_price"
         private val KEY_DAMAGED_QTY = "damaged_qty"
         private val KEY_EXPIRY_QTY = "expiry_qty"
         private val KEY_SAMPLE_MATERIAL_PERMISSION = "sample_material_permission"
+
 
         private val KEY_SALEABLE_QTY = "salebale_qty"
         private val KEY_OUT_OF_STOCK = "out_of_stock"
@@ -430,6 +449,9 @@ class DatabaseHandler(var context: Context) :
         private val KEY_APPROVE_QTY = "approve_qty"
         private val KEY_IS_DELETED = "is_deleted"
 
+        private val KEY_BEFORE_60K = "before_60"
+        private val KEY_ABOVE_60K = "above_60"
+
         private val KEY_QTY = "qty"
         private val KEY_BASE_QTY = "base_qty"
         private val KEY_TOTAL = "total_amount"
@@ -464,6 +486,7 @@ class DatabaseHandler(var context: Context) :
         private val KEY_DISCOUNT_ID = "discount_id"
         private val KEY_REMARK = "remark"
         private val KEY_ORDER_NO = "order_no"
+        private val KEY_ORDER_ID = "order_id"
         private val KEY_DELIVERY_DATE = "delivery_date"
         private val KEY_LOAD_STATUS = "load_status"
         private val KEY_FDN_No = "fdn_no"
@@ -473,7 +496,7 @@ class DatabaseHandler(var context: Context) :
         private val KEY_IS_EXCHANGE = "mIsExchange"
         private val KEY_INVOICE_DRAFT = "invoice_no_draft"
         private val KEY_PAYMENT_MODE = "payment_mode_invoice"
-        private val KEY_TRIP_ID="trip_id"
+        private val KEY_TRIP_ID = "trip_id"
 
         private val KEY_RETURN_TYPE = "return_type"
         private val KEY_REASON_ID = "reason_id"
@@ -629,6 +652,13 @@ class DatabaseHandler(var context: Context) :
                 + KEY_ROUTE_ID + " TEXT"
                 + ")")
 
+        val CREATE_EDS_INFO_TABLE = ("CREATE TABLE IF NOT EXISTS " + TABLE_EDS_INFO + "("
+                + KEY_ID + " INTEGER PRIMARY KEY,"
+                + KEY_EDS_CODE + " TEXT," + KEY_CUSTOMER_ID + " TEXT," + KEY_MOBILE_NUMBER + " TEXT,"
+                + KEY_CUSTOMER_NAME + " TEXT,"
+                + KEY_CUSTOMER_CODE + " TEXT"
+                + ")")
+
         val CREATE_EDS_WAREHOUSE_TABLE = ("CREATE TABLE IF NOT EXISTS " + TABLE_EDS_WAREHOUSE + "("
                 + KEY_ID + " INTEGER PRIMARY KEY,"
                 + KEY_WAREHOUSE_ID + " TEXT," + KEY_WAREHOUSE_CODE + " TEXT,"
@@ -665,10 +695,11 @@ class DatabaseHandler(var context: Context) :
                 + KEY_REASON_NANE + " TEXT," + KEY_RETURN_TYPE_ID + " TEXT,"
                 + KEY_RETURN_TYPE + " TEXT" + ")")
 
-        val CREATE_SHOP_CLOSE_REASON_TABLE = ("CREATE TABLE IF NOT EXISTS " + TABLE_SHOP_CLOSE_REASON + "("
-                + KEY_ID + " INTEGER PRIMARY KEY," + KEY_REASON_ID + " TEXT,"
-                + KEY_REASON_NANE + " TEXT," + KEY_STATUS + " TEXT,"
-                + KEY_REASON_CODE + " TEXT" + ")")
+        val CREATE_SHOP_CLOSE_REASON_TABLE =
+            ("CREATE TABLE IF NOT EXISTS " + TABLE_SHOP_CLOSE_REASON + "("
+                    + KEY_ID + " INTEGER PRIMARY KEY," + KEY_REASON_ID + " TEXT,"
+                    + KEY_REASON_NANE + " TEXT," + KEY_STATUS + " TEXT,"
+                    + KEY_REASON_CODE + " TEXT" + ")")
 
 
         val CREATE_GRAPH_HEADER_TABLE = ("CREATE TABLE IF NOT EXISTS " + TABLE_GRAPH_HEADER + "("
@@ -711,7 +742,7 @@ class DatabaseHandler(var context: Context) :
                 + KEY_EXPENSE_NANE + " TEXT" + ")")
 
         val CREATE_EXPENSE_TABLE = ("CREATE TABLE IF NOT EXISTS " + TABLE_EXPENSE + "("
-                + KEY_ID + " INTEGER PRIMARY KEY," + KEY_EXPENSE_NO + " TEXT,"
+                + KEY_ID + " INTEGER PRIMARY KEY," + KEY_EXPENSE_NO + " TEXT UNIQUE,"
                 + KEY_EXPENSE_TYPE + " TEXT," + KEY_EXPENSE_TYPE_ID + " TEXT," + KEY_DATE + " TEXT,"
                 + KEY_EXPENSE_AMOUNT + " TEXT," + KEY_COMMENT + " TEXT," + KEY_CURRENCY + " TEXT," + KEY_IMAGE1 + " TEXT,"
                 + KEY_IMAGE2 + " TEXT," + KEY_IMAGE3 + " TEXT," + KEY_ROUTE_ID + " TEXT,"
@@ -763,11 +794,13 @@ class DatabaseHandler(var context: Context) :
                 + KEY_OUTLET_TAG + " TEXT," + KEY_STOCK_HOLDING + " TEXT," + KEY_STOCK_REVENUE + " TEXT,"
                 + KEY_CATEGORY_SUB_ID + " TEXT," + KEY_COMMENT + " TEXT," + KEY_EDS_CUSTOMER_TYPE + " TEXT,"
                 + KEY_EDS_CODE + " TEXT," + KEY_STATUS + " TEXT,"
+                + KEY_BEFORE_60K + " TEXT,"
+                + KEY_ABOVE_60K + " TEXT,"
                 + DATA_MARK_POST + " TEXT" + ")")
 
         val CREATE_PENDING_CUSTOMER_TABLE =
             ("CREATE TABLE IF NOT EXISTS " + TABLE_PENDING_CUSTOMER + "("
-                    + KEY_ID + " INTEGER PRIMARY KEY," + KEY_CUSTOMER_ID + " TEXT," + KEY_CUSTOMER_CODE + " TEXT,"
+                    + KEY_ID + " INTEGER PRIMARY KEY," + KEY_CUSTOMER_ID + " TEXT," + KEY_CUSTOMER_CODE + " TEXT UNIQUE,"
                     + KEY_CUSTOMER_NAME + " TEXT," + KEY_CUSTOMER_EMAIL + " TEXT," + KEY_CUSTOMER_PHONE + " TEXT,"
                     + KEY_CUSTOMER_TRN + " TEXT," + KEY_CUSTOMER_TYPE + " TEXT,"
                     + KEY_CATEGORY_ID + " TEXT," + KEY_CATEGORY_NAME + " TEXT,"
@@ -785,6 +818,7 @@ class DatabaseHandler(var context: Context) :
                     + KEY_OWNER_CONTACT + " TEXT," + KEY_OWNER_BUSINESS_NAME + " TEXT,"
                     + KEY_OUTLET_TAG + " TEXT," + KEY_STOCK_HOLDING + " TEXT," + KEY_STOCK_REVENUE + " TEXT,"
                     + KEY_COMMENT + " TEXT," + KEY_EDS_CUSTOMER_TYPE + " TEXT,"
+                    + KEY_ESTIMATED_SCALE + " TEXT,"
                     + KEY_EDS_CODE + " TEXT," + KEY_STATUS + " TEXT," + KEY_WAREHOUSE_ID + " TEXT,"
                     + DATA_MARK_POST + " TEXT" + ")")
 
@@ -806,6 +840,7 @@ class DatabaseHandler(var context: Context) :
                     + KEY_LATITUDE + " TEXT," + KEY_LONGITUDE + " TEXT,"
                     + KEY_RADIUS + " TEXT," + KEY_OUTSTANDING + " TEXT,"
                     + KEY_TRADING_ID + " TEXT," + KEY_TRADING + " TEXT,"
+                    + KEY_ESTIMATED_SCALE + " TEXT,"
                     + KEY_MODFICATION_TYPE + " TEXT," + KEY_EFRIS_TYPE + " TEXT," + KEY_IMAGE1 + " TEXT," + KEY_CUSTOMER_STATUS + " TEXT," + KEY_CATEGORY_SUB_ID + " TEXT,"
                     + KEY_COMMENT + " TEXT," + KEY_EDS_CODE + " TEXT," + KEY_STATUS + " TEXT," + KEY_WAREHOUSE_ID + " TEXT,"
                     + DATA_MARK_POST + " TEXT" + ")")
@@ -829,6 +864,8 @@ class DatabaseHandler(var context: Context) :
                 + KEY_OUTLET_TAG + " TEXT," + KEY_STOCK_HOLDING + " TEXT," + KEY_STOCK_REVENUE + " TEXT,"
                 + KEY_CATEGORY_SUB_ID + " TEXT," + KEY_COMMENT + " TEXT," + KEY_EDS_CUSTOMER_TYPE + " TEXT,"
                 + KEY_EDS_CODE + " TEXT," + KEY_STATUS + " TEXT,"
+                + KEY_BEFORE_60K + " TEXT,"
+                + KEY_ABOVE_60K + " TEXT,"
                 + DATA_MARK_POST + " TEXT" + ")")
 
         val CREATE_LOAD_REQUEST_HEADER_TABLE =
@@ -842,13 +879,14 @@ class DatabaseHandler(var context: Context) :
         val CREATE_LOAD_REQUEST_ITEM_TABLE =
             ("CREATE TABLE IF NOT EXISTS " + TABLE_LOAD_REQUEST_ITEM + "("
                     + KEY_ID + " INTEGER PRIMARY KEY," + KEY_LOAD_NO + " TEXT,"
+                    + KEY_LOAD_ID + " TEXT,"
                     + KEY_ITEM_ID + " TEXT," + KEY_UOM_ID + " TEXT," + KEY_QTY + " TEXT," + KEY_BASE_QTY + " TEXT,"
                     + KEY_UOM_PRICE + " TEXT," + KEY_APPROVE_QTY + " TEXT,"
                     + KEY_TOTAL + " TEXT" + ")")
 
         val CREATE_INVOICE_HEADER_TABLE =
             ("CREATE TABLE IF NOT EXISTS " + TABLE_INVOICE_HEADER + "("
-                    + KEY_ID + " INTEGER PRIMARY KEY," + KEY_INVOICE_NO + " TEXT,"
+                    + KEY_ID + " INTEGER PRIMARY KEY AUTOINCREMENT," + KEY_INVOICE_NO + " TEXT UNIQUE,"
                     + KEY_DATE + " TEXT," + KEY_CUSTOMER_ID + " TEXT," + KEY_GROSS + " TEXT,"
                     + KEY_VAT + " TEXT," + KEY_NET + " TEXT," + KEY_DISCOUNT + " TEXT," + KEY_TOTAL + " TEXT,"
                     + KEY_REMARK + " TEXT," + KEY_FDN_No + " TEXT," + KEY_FDN_VERIFY_CODE + " TEXT," + KEY_FDN_QR + " TEXT,"
@@ -856,12 +894,13 @@ class DatabaseHandler(var context: Context) :
                     + KEY_IS_POSTED + " TEXT,"
                     + KEY_INVOICE_DRAFT + " TEXT,"
                     + KEY_PAYMENT_MODE + " TEXT,"
+                    + KEY_DISCOUNT_TYPE + " TEXT,"
                     + KEY_TRIP_ID + " TEXT,"
                     + DATA_MARK_POST + " TEXT" + ")")
 
         val CREATE_INVOICE_DIRECT_HEADER_TABLE =
             ("CREATE TABLE IF NOT EXISTS " + TABLE_INVOICE_DIRECT_HEADER + "("
-                    + KEY_ID + " INTEGER PRIMARY KEY," + KEY_INVOICE_NO + " TEXT,"
+                    + KEY_ID + " INTEGER PRIMARY KEY," + KEY_INVOICE_NO + " TEXT UNIQUE,"
                     + KEY_DATE + " TEXT," + KEY_CUSTOMER_ID + " TEXT," + KEY_GROSS + " TEXT,"
                     + KEY_VAT + " TEXT," + KEY_NET + " TEXT," + KEY_DISCOUNT + " TEXT," + KEY_TOTAL + " TEXT,"
                     + KEY_REMARK + " TEXT," + KEY_FDN_No + " TEXT," + KEY_FDN_VERIFY_CODE + " TEXT," + KEY_FDN_QR + " TEXT,"
@@ -870,20 +909,85 @@ class DatabaseHandler(var context: Context) :
                     + KEY_CHEQUE_NO + " TEXT," + KEY_CHEQUE_DATE + " TEXT," + KEY_BANK + " TEXT,"
                     + KEY_MOBILE_NUMBER + " TEXT," + KEY_MOBILE_NAME + " TEXT," + KEY_IS_EXCHANGE + " TEXT,"
                     + KEY_IS_POSTED + " TEXT,"
-                    + KEY_PAYMENT_MODE+ " TEXT,"
+                    + KEY_PAYMENT_MODE + " TEXT,"
                     + KEY_TRIP_ID + " TEXT,"
+                    + KEY_DISCOUNT_TYPE + " TEXT,"
+                    + KEY_LATITUDE + " TEXT,"
+                    + KEY_LONGITUDE + " TEXT,"
                     + DATA_MARK_POST + " TEXT" + ")")
 
         val CREATE_INVOICE_HEADERDRAFT_TABLE =
             ("CREATE TABLE IF NOT EXISTS " + TABLE_INVOICE_DRAFT_HEADER + "("
-                    + KEY_ID + " INTEGER PRIMARY KEY," + KEY_INVOICE_NO + " TEXT,"
+                    + KEY_ID + " INTEGER PRIMARY KEY," + KEY_INVOICE_NO + " TEXT UNIQUE,"
                     + KEY_DATE + " TEXT," + KEY_CUSTOMER_ID + " TEXT," + KEY_GROSS + " TEXT,"
                     + KEY_VAT + " TEXT," + KEY_NET + " TEXT," + KEY_DISCOUNT + " TEXT," + KEY_TOTAL + " TEXT,"
                     + KEY_REMARK + " TEXT," + KEY_FDN_No + " TEXT," + KEY_FDN_VERIFY_CODE + " TEXT," + KEY_FDN_QR + " TEXT,"
+                    + KEY_DISCOUNT_TYPE + " TEXT,"
                     + KEY_IS_EXCHANGE + " TEXT,"
                     + KEY_IS_POSTED + " TEXT,"
                     + KEY_INVOICE_DRAFT + " TEXT,"
                     + DATA_MARK_POST + " TEXT" + ")")
+
+        val CREATE_INVOICE_COUNTER_TABLE =
+            ("CREATE TABLE IF NOT EXISTS " + TABLE_INVOICE_COUNTER + "("
+                    + "prefix TEXT PRIMARY KEY, "
+                    + "last_number INTEGER"
+                    + ")")
+
+        val CREATE_ORDER_COUNTER_TABLE =
+            ("CREATE TABLE IF NOT EXISTS " + TABLE_ORDER_COUNTER + "("
+                    + "prefix TEXT PRIMARY KEY, "
+                    + "last_number INTEGER"
+                    + ")")
+
+        val CREATE_STOCK_COUNTER_TABLE =
+            ("CREATE TABLE IF NOT EXISTS " + TABLE_STOCK_COUNTER + "("
+                    + "prefix TEXT PRIMARY KEY, "
+                    + "last_number INTEGER"
+                    + ")")
+
+        val CREATE_RETURN_COUNTER_TABLE =
+            ("CREATE TABLE IF NOT EXISTS " + TABLE_RETURN_COUNTER + "("
+                    + "prefix TEXT PRIMARY KEY, "
+                    + "last_number INTEGER"
+                    + ")")
+
+        val CREATE_EXCHANGE_COUNTER_TABLE =
+            ("CREATE TABLE IF NOT EXISTS " + TABLE_EXCHANGE_COUNTER + "("
+                    + "prefix TEXT PRIMARY KEY, "
+                    + "last_number INTEGER"
+                    + ")")
+
+        val CREATE_COLLECTION_COUNTER_TABLE =
+            ("CREATE TABLE IF NOT EXISTS " + TABLE_COLLECTION_COUNTER + "("
+                    + "prefix TEXT PRIMARY KEY, "
+                    + "last_number INTEGER"
+                    + ")")
+
+
+        val CREATE_UNLOAD_COUNTER_TABLE =
+            ("CREATE TABLE IF NOT EXISTS " + TABLE_UNLOAD_COUNTER + "("
+                    + "prefix TEXT PRIMARY KEY, "
+                    + "last_number INTEGER"
+                    + ")")
+
+        val CREATE_EXPENSE_COUNTER_TABLE =
+            ("CREATE TABLE IF NOT EXISTS " + TABLE_EXPENSE_COUNTER + "("
+                    + "prefix TEXT PRIMARY KEY, "
+                    + "last_number INTEGER"
+                    + ")")
+
+        val CREATE_CUSTOMER_COUNTER_TABLE =
+            ("CREATE TABLE IF NOT EXISTS " + TABLE_CUSTOMER_COUNTER + "("
+                    + "prefix TEXT PRIMARY KEY, "
+                    + "last_number INTEGER"
+                    + ")")
+
+        val CREATE_COMPLAIN_COUNTER_TABLE =
+            ("CREATE TABLE IF NOT EXISTS " + TABLE_COMPLAIN_COUNTER + "("
+                    + "prefix TEXT PRIMARY KEY, "
+                    + "last_number INTEGER"
+                    + ")")
 
 
         val CREATE_SAMPLE_HEADER_TABLE =
@@ -903,7 +1007,7 @@ class DatabaseHandler(var context: Context) :
 
         val CREATE_EXCHANGE_HEADER_TABLE =
             ("CREATE TABLE IF NOT EXISTS " + TABLE_EXCHANGE_HEADER + "("
-                    + KEY_ID + " INTEGER PRIMARY KEY," + KEY_EXCHANGE_NO + " TEXT," + KEY_INVOICE_NO + " TEXT,"
+                    + KEY_ID + " INTEGER PRIMARY KEY," + KEY_EXCHANGE_NO + " TEXT UNIQUE," + KEY_INVOICE_NO + " TEXT,"
                     + KEY_ORDER_NO + " TEXT," + KEY_DATE + " TEXT," + KEY_CUSTOMER_ID + " TEXT," + KEY_GROSS + " TEXT,"
                     + KEY_VAT + " TEXT," + KEY_NET + " TEXT," + KEY_DISCOUNT + " TEXT," + KEY_TOTAL + " TEXT,"
                     + KEY_REMARK + " TEXT,"
@@ -968,11 +1072,14 @@ class DatabaseHandler(var context: Context) :
 
         val CREATE_ORDER_HEADER_TABLE =
             ("CREATE TABLE IF NOT EXISTS " + TABLE_ORDER_HEADER + "("
-                    + KEY_ID + " INTEGER PRIMARY KEY," + KEY_ORDER_NO + " TEXT,"
+                    + KEY_ID + " INTEGER PRIMARY KEY," + KEY_ORDER_NO + " TEXT UNIQUE,"
+                    + KEY_ORDER_ID + " TEXT,"
                     + KEY_DATE + " TEXT," + KEY_CUSTOMER_ID + " TEXT," + KEY_GROSS + " TEXT,"
                     + KEY_VAT + " TEXT," + KEY_NET + " TEXT," + KEY_DISCOUNT + " TEXT," + KEY_TOTAL + " TEXT,"
                     + KEY_REMARK + " TEXT," + KEY_IS_POSTED + " TEXT," + KEY_DELIVERY_DATE + " TEXT," + KEY_LOAD_STATUS + " TEXT," + KEY_BASIC_AMT + " TEXT,"
                     + KEY_TRIP_ID + " TEXT,"
+                    + KEY_LATITUDE + " TEXT,"
+                    + KEY_LONGITUDE + " TEXT,"
                     + DATA_MARK_POST + " TEXT" + ")")
 
         val CREATE_ORDER_AMONT_TABLE =
@@ -983,6 +1090,7 @@ class DatabaseHandler(var context: Context) :
         val CREATE_ORDER_ITEM_TABLE =
             ("CREATE TABLE IF NOT EXISTS " + TABLE_ORDER_ITEM + "("
                     + KEY_ID + " INTEGER PRIMARY KEY," + KEY_ORDER_NO + " TEXT,"
+                    + KEY_ORDER_ID + " TEXT,"
                     + KEY_ITEM_ID + " TEXT," + KEY_UOM_ID + " TEXT," + KEY_QTY + " TEXT,"
                     + KEY_UOM_PRICE + " TEXT," + KEY_GROSS + " TEXT," + KEY_DISCOUNT + " TEXT," + KEY_NET + " TEXT,"
                     + KEY_VAT + " TEXT," + KEY_TOTAL + " TEXT,"
@@ -997,6 +1105,18 @@ class DatabaseHandler(var context: Context) :
                     + KEY_DISCOUNT_ID + " TEXT," + KEY_STATUS + " TEXT,"
                     + KEY_DISTRIBUTION + " TEXT" + ")")
 
+
+        val CREATE_DISCOUNT_CATEGORYNEW_TABLE =
+            ("CREATE TABLE IF NOT EXISTS " + TABLE_DISCOUNT_ITEM_CATEGORY + "("
+                    + KEY_ID + " INTEGER PRIMARY KEY,"
+                    + KEY_CAT_DISTRIBUTION + " TEXT" + ")")
+
+        val CREATE_DISCOUNT_CATEGORYRANGENEW_TABLE =
+            ("CREATE TABLE IF NOT EXISTS " + TABLE_DISCOUNT_RANGE_CATEGORY + "("
+                    + KEY_ID + " INTEGER PRIMARY KEY,"
+                    + KEY_DISCOUNT_TYPE + " TEXT," + KEY_LOWER_RANGE + " TEXT,"
+                    + KEY_UPPER_RANGE + " TEXT," + KEY_DISCOUNT_VALUE + " TEXT" + ")")
+
         val CREATE_DISCOUNT_CATEGORY_TABLE =
             ("CREATE TABLE IF NOT EXISTS " + TABLE_DISCOUNT_RANGE + "("
                     + KEY_ID + " INTEGER PRIMARY KEY," + KEY_DISCOUNT_ID + " TEXT,"
@@ -1007,6 +1127,12 @@ class DatabaseHandler(var context: Context) :
             ("CREATE TABLE IF NOT EXISTS " + TABLE_DISCOUNT_MATERIALS + "("
                     + KEY_ID + " INTEGER PRIMARY KEY," + KEY_ITEM_ID + " TEXT"
                     + ")")
+
+        val CREATE_DISCOUNT_CUSTOMER_TABLE =
+            ("CREATE TABLE IF NOT EXISTS " + TABLE_DISCOUNT_CUSTOMER + "("
+                    + KEY_ID + " INTEGER PRIMARY KEY," + KEY_CUSTOMER_ID + " TEXT"
+                    + ")")
+
 
         val CREATE_DELIVERY_HEADER_TABLE =
             ("CREATE TABLE IF NOT EXISTS " + TABLE_DELIVERY_HEADER + "("
@@ -1030,15 +1156,15 @@ class DatabaseHandler(var context: Context) :
 
         val CREATE_RETURN_HEADER_TABLE =
             ("CREATE TABLE IF NOT EXISTS " + TABLE_RETURN_HEADER + "("
-                    + KEY_ID + " INTEGER PRIMARY KEY," + KEY_ORDER_NO + " TEXT,"
+                    + KEY_ID + " INTEGER PRIMARY KEY," + KEY_ORDER_NO + " TEXT UNIQUE,"
                     + KEY_DATE + " TEXT," + KEY_CUSTOMER_ID + " TEXT," + KEY_GROSS + " TEXT,"
                     + KEY_VAT + " TEXT," + KEY_NET + " TEXT," + KEY_DISCOUNT + " TEXT," + KEY_TOTAL + " TEXT,"
                     + KEY_RETURN_INVOICE_TYPE + " TEXT,"
                     + KEY_FDN_No + " TEXT,"
                     + KEY_INVOICE_ID + " TEXT,"
                     + KEY_REMARK + " TEXT," + KEY_IS_EXCHANGE + " TEXT," + KEY_IS_POSTED + " TEXT,"
-                    + KEY_IMAGE1 + " TEXT,"
-                    + KEY_IMAGE2 + " TEXT,"
+                    + KEY_IMAGE1 + " BLOB,"
+                    + KEY_IMAGE2 + " BLOB,"
                     + KEY_TRIP_ID + " TEXT,"
                     + DATA_MARK_POST + " TEXT" + ")")
 
@@ -1088,7 +1214,7 @@ class DatabaseHandler(var context: Context) :
 
         val CREATE_COLLECTION_TABLE =
             ("CREATE TABLE IF NOT EXISTS " + TABLE_COLLECTION + "("
-                    + KEY_ID + " INTEGER PRIMARY KEY," + KEY_COLLECTION_NO + " TEXT,"
+                    + KEY_ID + " INTEGER PRIMARY KEY," + KEY_COLLECTION_NO + " TEXT UNIQUE,"
                     + KEY_INVOICE_ID + " TEXT," + KEY_CUSTOMER_ID + " TEXT," + KEY_DATE + " TEXT,"
                     + KEY_PAID_AMT + " TEXT," + KEY_COL_TYPE + " TEXT," + KEY_COL_FROM + " TEXT,"
                     + KEY_CHEQUE_NO + " TEXT," + KEY_CHEQUE_DATE + " TEXT," + KEY_BANK + " TEXT,"
@@ -1096,6 +1222,8 @@ class DatabaseHandler(var context: Context) :
                     + KEY_IMAGES + " TEXT,"
                     + KEY_TRIP_ID + " TEXT,"
                     + KEY_IS_POSTED + " TEXT,"
+                    + KEY_LATITUDE + " TEXT,"
+                    + KEY_LONGITUDE + " TEXT,"
                     + DATA_MARK_POST + " TEXT" + ")")
 
         val CREATE_VAN_STOCK_TABLE =
@@ -1120,7 +1248,7 @@ class DatabaseHandler(var context: Context) :
 
         val CREATE_UNLOAD_HEADER_TABLE =
             ("CREATE TABLE IF NOT EXISTS " + TABLE_UNLOAD_HEADER + "("
-                    + KEY_ID + " INTEGER PRIMARY KEY," + KEY_UNLOAD_NO + " TEXT,"
+                    + KEY_ID + " INTEGER PRIMARY KEY," + KEY_UNLOAD_NO + " TEXT UNIQUE,"
                     + KEY_DATE + " TEXT,"
                     + KEY_IMAGES + " TEXT,"
                     + KEY_TRIP_ID + " TEXT,"
@@ -1332,6 +1460,7 @@ class DatabaseHandler(var context: Context) :
         db?.execSQL(CREATE_PAYMENTTERM_TABLE)
         db?.execSQL(CREATE_TRADING_TABLE)
         db?.execSQL(CREATE_EDS_TRADING_TABLE)
+        db?.execSQL(CREATE_EDS_INFO_TABLE)
         db?.execSQL(CREATE_EDS_WAREHOUSE_TABLE)
         db?.execSQL(CREATE_EDS_ROUTE_TABLE)
         db?.execSQL(CREATE_LANGUAGE_TABLE)
@@ -1349,6 +1478,16 @@ class DatabaseHandler(var context: Context) :
         db?.execSQL(CREATE_INVOICE_HEADER_TABLE)
         db?.execSQL(CREATE_INVOICE_DIRECT_HEADER_TABLE)
         db?.execSQL(CREATE_INVOICE_HEADERDRAFT_TABLE)
+        db?.execSQL(CREATE_INVOICE_COUNTER_TABLE)
+        db?.execSQL(CREATE_ORDER_COUNTER_TABLE)
+        db?.execSQL(CREATE_STOCK_COUNTER_TABLE)
+        db?.execSQL(CREATE_RETURN_COUNTER_TABLE)
+        db?.execSQL(CREATE_EXCHANGE_COUNTER_TABLE)
+        db?.execSQL(CREATE_COLLECTION_COUNTER_TABLE)
+        db?.execSQL(CREATE_UNLOAD_COUNTER_TABLE)
+        db?.execSQL(CREATE_EXPENSE_COUNTER_TABLE)
+        db?.execSQL(CREATE_CUSTOMER_COUNTER_TABLE)
+        db?.execSQL(CREATE_COMPLAIN_COUNTER_TABLE)
         db?.execSQL(CREATE_SAMPLE_HEADER_TABLE)
         db?.execSQL(CREATE_SAMPLE_ITEM_TABLE)
         db?.execSQL(CREATE_EXCHANGE_HEADER_TABLE)
@@ -1392,6 +1531,9 @@ class DatabaseHandler(var context: Context) :
         db?.execSQL(CREATE_DISCOUNT_TABLE)
         db?.execSQL(CREATE_DISCOUNT_CATEGORY_TABLE)
         db?.execSQL(CREATE_DISCOUNT_MATERIAL_TABLE)
+        db?.execSQL(CREATE_DISCOUNT_CUSTOMER_TABLE)
+        db?.execSQL(CREATE_DISCOUNT_CATEGORYNEW_TABLE)
+        db?.execSQL(CREATE_DISCOUNT_CATEGORYRANGENEW_TABLE)
         db?.execSQL(CREATE_BANK_TABLE)
         db?.execSQL(CREATE_DISPLAY_TOOL_TABLE)
         db?.execSQL(CREATE_DISPLAY_TOOL_ITEM_TABLE)
@@ -1477,6 +1619,38 @@ class DatabaseHandler(var context: Context) :
         }
     }
 
+    fun insertDiscountCategory(mItemData: List<DiscountNewData.Results>) {
+        val db = this.writableDatabase
+
+        for (mData in mItemData) {
+            // if (!checkDiscountExist(mData.discount_id.toString())) {
+            val contentValue = ContentValues()
+
+            contentValue.put(KEY_CAT_DISTRIBUTION, mData.customer_category.toString())
+
+            db.insert(TABLE_DISCOUNT_ITEM_CATEGORY, null, contentValue)
+
+            if (mData.customer_category.isNotEmpty()) {
+                for (itm in mData.customer_category) {
+                    val contentValue = ContentValues()
+                    contentValue.put(KEY_CUSTOMER_ID, itm.toString())
+                    db.insert(TABLE_DISCOUNT_CUSTOMER, null, contentValue)
+                }
+            }
+            if (mData.discounts.isNotEmpty()) {
+                for (mUOM in mData.discounts) {
+                    val contentValue = ContentValues()
+                    contentValue.put(KEY_DISCOUNT_TYPE, mUOM.discount_type)
+                    contentValue.put(KEY_LOWER_RANGE, mUOM.lower_limit)
+                    contentValue.put(KEY_UPPER_RANGE, mUOM.upper_limit)
+                    contentValue.put(KEY_DISCOUNT_VALUE, mUOM.discount_value.toString())
+                    db.insert(TABLE_DISCOUNT_RANGE_CATEGORY, null, contentValue)
+                }
+            }
+            // }
+        }
+    }
+
     fun insertItem(mItemData: List<ItemData.Data>) {
         val db = this.writableDatabase
 
@@ -1496,7 +1670,7 @@ class DatabaseHandler(var context: Context) :
                 if (mData.vatPercentage != null) {
                     contentValue.put(KEY_ITEM_VAT_PERC, mData.vatPercentage)
                 } else {
-                    contentValue.put(KEY_ITEM_VAT_PERC, "1")
+                    contentValue.put(KEY_ITEM_VAT_PERC, "0")
                 }
                 contentValue.put(KEY_ITEM_LOWER_UNIT, mData.uom_id)
                 db.insert(TABLE_ITEM, null, contentValue)
@@ -2039,6 +2213,30 @@ class DatabaseHandler(var context: Context) :
             val count = cursor.getCount()
             if (count > 0)
                 name = cursor.getString(cursor.getColumnIndex(KEY_BRAND_NAME))
+            cursor.close()
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
+
+        return name
+    }
+
+
+    @SuppressLint("Range")
+    fun getItemVATId(mItemId: String): String {
+        var name: String = ""
+
+        val db = this.readableDatabase
+        try {
+            var cursor = db.rawQuery(
+                ("SELECT * FROM " +
+                        TABLE_ITEM + " WHERE " +
+                        KEY_ITEM_ID + "=?"), arrayOf<String>(mItemId)
+            )
+            cursor.moveToFirst()
+            val count = cursor.getCount()
+            if (count > 0)
+                name = cursor.getString(cursor.getColumnIndex(KEY_ITEM_VAT_PERC))
             cursor.close()
         } catch (e: Exception) {
             e.printStackTrace()
@@ -2914,7 +3112,8 @@ class DatabaseHandler(var context: Context) :
         mCustStatus: String,
         mComment: String,
         mEdsCode: String,
-        mWarehouseId: String
+        mWarehouseId: String,
+        mEstimatedScale: String
     ) {
         val db = this.writableDatabase
         val contentValue = ContentValues()
@@ -2967,6 +3166,7 @@ class DatabaseHandler(var context: Context) :
             contentValue.put(KEY_WAREHOUSE_ID, mWarehouseId)
             contentValue.put(DATA_MARK_POST, "M")
             contentValue.put(KEY_MODFICATION_TYPE, modifyType)
+            contentValue.put(KEY_ESTIMATED_SCALE, mEstimatedScale)
 
             db.insert(TABLE_PENDING_CUSTOMER, null, contentValue)
         } else {
@@ -3015,6 +3215,7 @@ class DatabaseHandler(var context: Context) :
             contentValue.put(KEY_EDS_CODE, mEdsCode)
             contentValue.put(KEY_STATUS, mCustStatus)
             contentValue.put(KEY_WAREHOUSE_ID, mWarehouseId)
+            contentValue.put(KEY_ESTIMATED_SCALE, mEstimatedScale)
             db.update(
                 TABLE_PENDING_CUSTOMER, contentValue,
                 "$KEY_CUSTOMER_CODE = ?", arrayOf<String>(mCode)
@@ -3057,7 +3258,8 @@ class DatabaseHandler(var context: Context) :
         mCustStatus: String,
         mComment: String,
         mEdsCode: String,
-        mWarehouseId: String
+        mWarehouseId: String,
+        mEstimatedScale: String
     ) {
         val db = this.writableDatabase
         val contentValue = ContentValues()
@@ -3109,6 +3311,7 @@ class DatabaseHandler(var context: Context) :
         contentValue.put(DATA_MARK_POST, "M")
         contentValue.put(KEY_MODFICATION_TYPE, modifyType)
         contentValue.put(KEY_WAREHOUSE_ID, mWarehouseId)
+        contentValue.put(KEY_ESTIMATED_SCALE, mEstimatedScale)
 
 
         db.insert(TABLE_EDS_CUTOMER, null, contentValue)
@@ -3176,7 +3379,9 @@ class DatabaseHandler(var context: Context) :
         deposit_type: String,
         upload_receipt: String,
         bank_name1: String,
-        mTripId:String
+        mTripId: String,
+        str_lat: String,
+        str_lng: String
 
     ) {
         val db = this.writableDatabase
@@ -3196,8 +3401,8 @@ class DatabaseHandler(var context: Context) :
         contentValue.put(KEY_BRANCH, branch)
         contentValue.put(KEY_BANK, bank_name)
         contentValue.put(KEY_DEPOSIT_TYPE, deposit_type)
-        contentValue.put(KEY_LATITUDE, AppConstants.Latitude)
-        contentValue.put(KEY_LONGITUDE, AppConstants.Longitude)
+        contentValue.put(KEY_LATITUDE, str_lat)
+        contentValue.put(KEY_LONGITUDE, str_lng)
         contentValue.put(KEY_IMAGES, upload_receipt)
         contentValue.put(KEY_STATUS, "Pending")
         contentValue.put(KEY_BANK_NAME, bank_name1)
@@ -3514,6 +3719,17 @@ class DatabaseHandler(var context: Context) :
                     if (mData.cus_status != null) mData.cus_status else ""
                 )
 
+                contentValue.put(
+                    KEY_BEFORE_60K,
+                    if (mData.discount_below_60k != null) mData.discount_below_60k else ""
+                )
+
+
+                contentValue.put(
+                    KEY_ABOVE_60K,
+                    if (mData.discount_above_60k != null) mData.discount_above_60k else ""
+                )
+
 
 
                 contentValue.put(DATA_MARK_POST, "Y")
@@ -3620,6 +3836,10 @@ class DatabaseHandler(var context: Context) :
                 contentValue.put(
                     KEY_STATUS,
                     if (mData.cus_status != null) mData.cus_status else ""
+                )
+                contentValue.put(
+                    KEY_CATEGORY_SUB_ID,
+                    if (mData.customer_sub_category != null) mData.customer_sub_category else ""
                 )
                 contentValue.put(DATA_MARK_POST, "Y")
 
@@ -4232,6 +4452,22 @@ class DatabaseHandler(var context: Context) :
         }
     }
 
+    fun insertEDSInfo(mDeliveryData: List<EdsInfoData.Data>) {
+        val db = this.writableDatabase
+        for (mData in mDeliveryData) {
+
+            val contentValue = ContentValues()
+            contentValue.put(KEY_CUSTOMER_ID, mData.Customer_id.toString())
+            contentValue.put(KEY_CUSTOMER_CODE, mData.customer_code.toString())
+            contentValue.put(KEY_CUSTOMER_NAME, mData.customer_name.toString())
+            contentValue.put(KEY_EDS_CODE, mData.EDS_code.toString())
+            contentValue.put(KEY_MOBILE_NUMBER, mData.contact_no.toString())
+
+            db.insert(TABLE_EDS_INFO, null, contentValue)
+
+        }
+    }
+
     fun insertBankData(mDeliveryData: List<BankData.Data>) {
         val db = this.writableDatabase
         for (mData in mDeliveryData) {
@@ -4351,6 +4587,145 @@ class DatabaseHandler(var context: Context) :
         return mList
     }
 
+
+    //riddhi check
+    @SuppressLint("Range")
+    fun getEdsCode(mCategoryId: String): ArrayList<SubCategoryData.Data> {
+        var mList: ArrayList<SubCategoryData.Data> = ArrayList()
+
+
+        val db = this.readableDatabase
+
+        val cursor = db.rawQuery(
+            ("SELECT * FROM " +
+                    TABLE_EDS_INFO + " WHERE " +
+                    KEY_EDS_CODE + "=?"), arrayOf<String>(mCategoryId)
+        )
+
+        try {
+            if (cursor.moveToFirst()) {
+                do {
+
+                    var mCustomer = SubCategoryData.Data(
+                        cursor.getString(
+                            cursor.getColumnIndex(
+                                KEY_CATEGORY_SUB_ID
+                            )
+                        ).toInt(),
+                        cursor.getString(
+                            cursor.getColumnIndex(
+                                KEY_CATEGORY_SUB_CODE
+                            )
+                        ),
+                        cursor.getString(
+                            cursor.getColumnIndex(
+                                KEY_CATEGORY_SUB_NAME
+                            )
+                        ),
+                        cursor.getString(
+                            cursor.getColumnIndex(
+                                KEY_CATEGORY_ID
+                            )
+                        ).toInt(),
+                        "",
+                        cursor.getString(
+                            cursor.getColumnIndex(
+                                KEY_CATEGORY_NAME
+                            )
+                        ),
+                        cursor.getString(
+                            cursor.getColumnIndex(
+                                KEY_STATUS
+                            )
+                        )
+
+                    )
+                    mList.add(mCustomer)
+                } while (cursor.moveToNext())
+            }
+        } finally {
+            try {
+                db.close()
+            } catch (ignore: Exception) {
+            }
+        }
+
+        return mList
+    }
+
+    fun checkEDSCode(itemId: String): Boolean {
+        val db = this.writableDatabase
+        var userExist = false
+        val c = db.query(
+            TABLE_EDS_INFO, null,
+            "$KEY_EDS_CODE = ?", arrayOf<String>(itemId), null, null, null
+        )
+            ?: return userExist
+        while (c.moveToNext()) {
+            userExist = true
+        }
+        c.close()
+        return userExist
+    }
+
+    @SuppressLint("Range")
+    fun getMobileNumber(mItemId: String): String {
+        var mList: String = ""
+
+        val db = this.readableDatabase
+
+        try {
+            var cursor = db.rawQuery(
+                ("SELECT * FROM " +
+                        TABLE_CUSTOMER + " WHERE " +
+                        KEY_CUSTOMER_CODE + "=?"), arrayOf<String>(mItemId)
+            )
+
+            if (cursor.moveToFirst()) {
+                do {
+
+                    mList = cursor.getString(cursor.getColumnIndex(KEY_CUSTOMER_PHONE))
+
+
+                } while (cursor.moveToNext())
+            }
+            cursor.close()
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
+
+        return mList
+    }
+
+    fun checkEDSMobileCheck(itemId: String): Boolean {
+        val db = this.writableDatabase
+        var userExist = false
+        val c = db.query(
+            TABLE_EDS_INFO, null,
+            "$KEY_MOBILE_NUMBER = ?", arrayOf<String>(itemId), null, null, null
+        )
+            ?: return userExist
+        while (c.moveToNext()) {
+            userExist = true
+        }
+        c.close()
+        return userExist
+    }
+
+    fun checkEDSMobileCheckUpdate(itemId: String): Boolean {
+        val db = this.writableDatabase
+        var userExist = false
+        val c = db.query(
+            TABLE_CUSTOMER, null,
+            "$KEY_CUSTOMER_PHONE", arrayOf<String>(itemId), null, null, null
+        )
+            ?: return userExist
+        while (c.moveToNext()) {
+            userExist = true
+        }
+        c.close()
+        return userExist
+    }
 
     @SuppressLint("Range")
     fun getAllSubCategoryDataList(): ArrayList<SubCategoryData.Data> {
@@ -4510,6 +4885,15 @@ class DatabaseHandler(var context: Context) :
                     KEY_EDS_CUSTOMER_TYPE,
                     if (mData.customer_business_type != null) mData.customer_business_type else ""
                 )
+                contentValue.put(
+                    KEY_BEFORE_60K,
+                    if (mData.discount_below_60k != null) mData.discount_below_60k else ""
+                )
+
+                contentValue.put(
+                    KEY_ABOVE_60K,
+                    if (mData.discount_above_60k != null) mData.discount_above_60k else ""
+                )
 
                 contentValue.put(DATA_MARK_POST, "Y")
 
@@ -4522,7 +4906,7 @@ class DatabaseHandler(var context: Context) :
         val db = this.writableDatabase
 
         for (mData in mLoadData) {
-            if (!checkLoadExist(mData.load_number.toString())) {
+            if (!checkLoadExist(mData.id.toString())) {
                 val contentValue = ContentValues()
                 contentValue.put(KEY_LOAD_ID, mData.id.toString())
                 contentValue.put(KEY_LOAD_NO, mData.load_number)
@@ -4540,6 +4924,7 @@ class DatabaseHandler(var context: Context) :
                 for (mItem in mData.item) {
 
                     val contentValue = ContentValues()
+                    contentValue.put(KEY_LOAD_ID, mData.id.toString())
                     contentValue.put(KEY_LOAD_NO, mData.load_number)
                     contentValue.put(KEY_ITEM_ID, mItem.material_id)
                     contentValue.put(KEY_UOM_ID, mItem.uom_id)
@@ -4555,7 +4940,7 @@ class DatabaseHandler(var context: Context) :
                 val contentValue = ContentValues()
                 contentValue.put(KEY_LOAD_ID, mData.id.toString())
                 contentValue.put(KEY_LOAD_NO, mData.load_number)
-                var status = getLoadStatus(mData.load_number)
+                var status = getLoadStatus(mData.id.toString())
 
                 if (status == "Confirm") {
                     if (mData.status == "Approved") {
@@ -4570,17 +4955,18 @@ class DatabaseHandler(var context: Context) :
                 contentValue.put(ORDER_AMOUNT, mData.total)
                 db.update(
                     TABLE_LOAD_REQUEST_HEADER, contentValue,
-                    "$KEY_LOAD_NO = ?", arrayOf<String>(mData.load_number)
+                    "$KEY_LOAD_ID = ?", arrayOf<String>(mData.id.toString())
                 )
 
                 for (mItem in mData.item) {
                     if (!checkLoadRequestItemExist(
-                            mData.load_number.toString(),
+                            mData.id.toString(),
                             mItem.material_id.toString(),
                             mItem.uom_id.toString()
                         )
                     ) {
                         val contentValue = ContentValues()
+                        contentValue.put(KEY_LOAD_ID, mData.id)
                         contentValue.put(KEY_LOAD_NO, mData.load_number)
                         contentValue.put(KEY_ITEM_ID, mItem.material_id)
                         contentValue.put(KEY_UOM_ID, mItem.uom_id)
@@ -4599,9 +4985,9 @@ class DatabaseHandler(var context: Context) :
                         db.update(
                             TABLE_LOAD_REQUEST_ITEM,
                             contentValue,
-                            "$KEY_LOAD_NO =? AND $KEY_ITEM_ID =? AND $KEY_UOM_ID =? ",
+                            "$KEY_LOAD_ID =? AND $KEY_ITEM_ID =? AND $KEY_UOM_ID =? ",
                             arrayOf<String>(
-                                mData.load_number,
+                                mData.id.toString(),
                                 mItem.material_id.toString(),
                                 mItem.uom_id
                             )
@@ -4637,6 +5023,579 @@ class DatabaseHandler(var context: Context) :
         }
 
     }
+
+    //Stock
+    fun saveStockFromServer(OrderFrom: String) {
+
+        val db = writableDatabase
+
+        val prefix = OrderFrom.takeWhile { !it.isDigit() }
+        val number = OrderFrom.drop(prefix.length).toLong()
+
+        val values = ContentValues()
+        values.put("prefix", prefix)
+        values.put("last_number", number)
+
+        db.insertWithOnConflict(
+            TABLE_STOCK_COUNTER,
+            null,
+            values,
+            SQLiteDatabase.CONFLICT_REPLACE
+        )
+
+        db.close()
+    }
+
+    fun generateStockNumber(): String {
+
+        val db = writableDatabase
+        db.beginTransaction()
+
+        try {
+            val cursor = db.rawQuery(
+                "SELECT prefix, last_number FROM " + TABLE_STOCK_COUNTER + " LIMIT 1",
+                null
+            )
+
+            if (!cursor.moveToFirst()) {
+                throw Exception("Stock counter not initialized")
+            }
+
+            val prefix = cursor.getString(0)
+            val last = cursor.getLong(1)
+            cursor.close()
+
+            val next = last + 1
+
+            val updateValues = ContentValues()
+            updateValues.put("last_number", next)
+
+            db.update(TABLE_STOCK_COUNTER, updateValues, null, null)
+
+            db.setTransactionSuccessful()
+
+            return prefix + next.toString()
+
+        } finally {
+            db.endTransaction()
+        }
+    }
+
+    //Invoice
+
+    fun saveInvoiceFromServer(invoiceFrom: String) {
+
+        val db = writableDatabase
+
+        val prefix = invoiceFrom.takeWhile { !it.isDigit() }
+        val number = invoiceFrom.drop(prefix.length).toLong()
+
+        val values = ContentValues()
+        values.put("prefix", prefix)
+        values.put("last_number", number)
+
+        db.insertWithOnConflict(
+            TABLE_INVOICE_COUNTER,
+            null,
+            values,
+            SQLiteDatabase.CONFLICT_REPLACE
+        )
+
+        db.close()
+    }
+
+    fun generateInvoiceNumber(): String {
+
+        val db = writableDatabase
+        db.beginTransaction()
+
+        try {
+
+            val cursor = db.rawQuery(
+                "SELECT prefix, last_number FROM " + TABLE_INVOICE_COUNTER + " LIMIT 1",
+                null
+            )
+
+            if (!cursor.moveToFirst()) {
+                throw Exception("Invoice counter not initialized")
+            }
+
+            val prefix = cursor.getString(0)
+            val last = cursor.getLong(1)
+            cursor.close()
+
+            val next = last + 1
+
+            val updateValues = ContentValues()
+            updateValues.put("last_number", next)
+
+            db.update(TABLE_INVOICE_COUNTER, updateValues, null, null)
+
+            db.setTransactionSuccessful()
+
+            return prefix + next.toString()
+
+        } finally {
+            db.endTransaction()
+        }
+    }
+
+    //Order
+    fun saveOrderFromServer(OrderFrom: String) {
+
+        val db = writableDatabase
+
+        val prefix = OrderFrom.takeWhile { !it.isDigit() }
+        val number = OrderFrom.drop(prefix.length).toLong()
+
+        val values = ContentValues()
+        values.put("prefix", prefix)
+        values.put("last_number", number)
+
+        db.insertWithOnConflict(
+            TABLE_ORDER_COUNTER,
+            null,
+            values,
+            SQLiteDatabase.CONFLICT_REPLACE
+        )
+
+        db.close()
+    }
+
+    fun generateOrderNumber(): String {
+
+        val db = writableDatabase
+        db.beginTransaction()
+
+        try {
+            val cursor = db.rawQuery(
+                "SELECT prefix, last_number FROM " + TABLE_ORDER_COUNTER + " LIMIT 1",
+                null
+            )
+
+            if (!cursor.moveToFirst()) {
+                throw Exception("Order counter not initialized")
+            }
+
+            val prefix = cursor.getString(0)
+            val last = cursor.getLong(1)
+            cursor.close()
+
+            val next = last + 1
+
+            val updateValues = ContentValues()
+            updateValues.put("last_number", next)
+
+            db.update(TABLE_ORDER_COUNTER, updateValues, null, null)
+
+            db.setTransactionSuccessful()
+
+            return prefix + next.toString()
+
+        } finally {
+            db.endTransaction()
+        }
+    }
+
+    //Return
+    fun saveReturnFromServer(OrderFrom: String) {
+
+        val db = writableDatabase
+
+        val prefix = OrderFrom.takeWhile { !it.isDigit() }
+        val number = OrderFrom.drop(prefix.length).toLong()
+
+        val values = ContentValues()
+        values.put("prefix", prefix)
+        values.put("last_number", number)
+
+        db.insertWithOnConflict(
+            TABLE_RETURN_COUNTER,
+            null,
+            values,
+            SQLiteDatabase.CONFLICT_REPLACE
+        )
+
+        db.close()
+    }
+
+    fun generateReturnNumber(): String {
+
+        val db = writableDatabase
+        db.beginTransaction()
+
+        try {
+            val cursor = db.rawQuery(
+                "SELECT prefix, last_number FROM " + TABLE_RETURN_COUNTER + " LIMIT 1",
+                null
+            )
+
+            if (!cursor.moveToFirst()) {
+                throw Exception("Return counter not initialized")
+            }
+
+            val prefix = cursor.getString(0)
+            val last = cursor.getLong(1)
+            cursor.close()
+
+            val next = last + 1
+
+            val updateValues = ContentValues()
+            updateValues.put("last_number", next)
+
+            db.update(TABLE_RETURN_COUNTER, updateValues, null, null)
+
+            db.setTransactionSuccessful()
+
+            return prefix + next.toString()
+
+        } finally {
+            db.endTransaction()
+        }
+    }
+
+    //Exchange
+    fun saveExchangeFromServer(OrderFrom: String) {
+
+        val db = writableDatabase
+
+        val prefix = OrderFrom.takeWhile { !it.isDigit() }
+        val number = OrderFrom.drop(prefix.length).toLong()
+
+        val values = ContentValues()
+        values.put("prefix", prefix)
+        values.put("last_number", number)
+
+        db.insertWithOnConflict(
+            TABLE_EXCHANGE_COUNTER,
+            null,
+            values,
+            SQLiteDatabase.CONFLICT_REPLACE
+        )
+
+        db.close()
+    }
+
+    fun generateExchangeNumber(): String {
+
+        val db = writableDatabase
+        db.beginTransaction()
+
+        try {
+            val cursor = db.rawQuery(
+                "SELECT prefix, last_number FROM " + TABLE_EXCHANGE_COUNTER + " LIMIT 1",
+                null
+            )
+
+            if (!cursor.moveToFirst()) {
+                throw Exception("Exchange counter not initialized")
+            }
+
+            val prefix = cursor.getString(0)
+            val last = cursor.getLong(1)
+            cursor.close()
+
+            val next = last + 1
+
+            val updateValues = ContentValues()
+            updateValues.put("last_number", next)
+
+            db.update(TABLE_EXCHANGE_COUNTER, updateValues, null, null)
+
+            db.setTransactionSuccessful()
+
+            return prefix + next.toString()
+
+        } finally {
+            db.endTransaction()
+        }
+    }
+
+    //collection
+    fun saveCollectionFromServer(OrderFrom: String) {
+
+        val db = writableDatabase
+
+        val prefix = OrderFrom.takeWhile { !it.isDigit() }
+        val number = OrderFrom.drop(prefix.length).toLong()
+
+        val values = ContentValues()
+        values.put("prefix", prefix)
+        values.put("last_number", number)
+
+        db.insertWithOnConflict(
+            TABLE_COLLECTION_COUNTER,
+            null,
+            values,
+            SQLiteDatabase.CONFLICT_REPLACE
+        )
+
+        db.close()
+    }
+
+    fun generateCollectionNumber(): String {
+
+        val db = writableDatabase
+        db.beginTransaction()
+
+        try {
+            val cursor = db.rawQuery(
+                "SELECT prefix, last_number FROM " + TABLE_COLLECTION_COUNTER + " LIMIT 1",
+                null
+            )
+
+            if (!cursor.moveToFirst()) {
+                throw Exception("Collection counter not initialized")
+            }
+
+            val prefix = cursor.getString(0)
+            val last = cursor.getLong(1)
+            cursor.close()
+
+            val next = last + 1
+
+            val updateValues = ContentValues()
+            updateValues.put("last_number", next)
+
+            db.update(TABLE_COLLECTION_COUNTER, updateValues, null, null)
+
+            db.setTransactionSuccessful()
+
+            return prefix + next.toString()
+
+        } finally {
+            db.endTransaction()
+        }
+    }
+
+    //unload
+    fun saveUnloadFromServer(OrderFrom: String) {
+
+        val db = writableDatabase
+
+        val prefix = OrderFrom.takeWhile { !it.isDigit() }
+        val number = OrderFrom.drop(prefix.length).toLong()
+
+        val values = ContentValues()
+        values.put("prefix", prefix)
+        values.put("last_number", number)
+
+        db.insertWithOnConflict(
+            TABLE_UNLOAD_COUNTER,
+            null,
+            values,
+            SQLiteDatabase.CONFLICT_REPLACE
+        )
+
+        db.close()
+    }
+
+    fun generateUnloadNumber(): String {
+
+        val db = writableDatabase
+        db.beginTransaction()
+
+        try {
+            val cursor = db.rawQuery(
+                "SELECT prefix, last_number FROM " + TABLE_UNLOAD_COUNTER + " LIMIT 1",
+                null
+            )
+
+            if (!cursor.moveToFirst()) {
+                throw Exception("Unload counter not initialized")
+            }
+
+            val prefix = cursor.getString(0)
+            val last = cursor.getLong(1)
+            cursor.close()
+
+            val next = last + 1
+
+            val updateValues = ContentValues()
+            updateValues.put("last_number", next)
+
+            db.update(TABLE_UNLOAD_COUNTER, updateValues, null, null)
+
+            db.setTransactionSuccessful()
+
+            return prefix + next.toString()
+
+        } finally {
+            db.endTransaction()
+        }
+    }
+
+    //expense
+    fun saveExpenseFromServer(OrderFrom: String) {
+
+        val db = writableDatabase
+
+        val prefix = OrderFrom.takeWhile { !it.isDigit() }
+        val number = OrderFrom.drop(prefix.length).toLong()
+
+        val values = ContentValues()
+        values.put("prefix", prefix)
+        values.put("last_number", number)
+
+        db.insertWithOnConflict(
+            TABLE_EXPENSE_COUNTER,
+            null,
+            values,
+            SQLiteDatabase.CONFLICT_REPLACE
+        )
+
+        db.close()
+    }
+
+    fun generateExpenseNumber(): String {
+
+        val db = writableDatabase
+        db.beginTransaction()
+
+        try {
+            val cursor = db.rawQuery(
+                "SELECT prefix, last_number FROM " + TABLE_EXPENSE_COUNTER + " LIMIT 1",
+                null
+            )
+
+            if (!cursor.moveToFirst()) {
+                throw Exception("Expense counter not initialized")
+            }
+
+            val prefix = cursor.getString(0)
+            val last = cursor.getLong(1)
+            cursor.close()
+
+            val next = last + 1
+
+            val updateValues = ContentValues()
+            updateValues.put("last_number", next)
+
+            db.update(TABLE_EXPENSE_COUNTER, updateValues, null, null)
+
+            db.setTransactionSuccessful()
+
+            return prefix + next.toString()
+
+        } finally {
+            db.endTransaction()
+        }
+    }
+
+    //customer
+    fun saveCustomerFromServer(OrderFrom: String) {
+
+        val db = writableDatabase
+
+        val prefix = OrderFrom.takeWhile { !it.isDigit() }
+        val number = OrderFrom.drop(prefix.length).toLong()
+
+        val values = ContentValues()
+        values.put("prefix", prefix)
+        values.put("last_number", number)
+
+        db.insertWithOnConflict(
+            TABLE_CUSTOMER_COUNTER,
+            null,
+            values,
+            SQLiteDatabase.CONFLICT_REPLACE
+        )
+
+        db.close()
+    }
+
+    fun generateCustomerNumber(): String {
+
+        val db = writableDatabase
+        db.beginTransaction()
+
+        try {
+            val cursor = db.rawQuery(
+                "SELECT prefix, last_number FROM " + TABLE_CUSTOMER_COUNTER + " LIMIT 1",
+                null
+            )
+
+            if (!cursor.moveToFirst()) {
+                throw Exception("Customer counter not initialized")
+            }
+
+            val prefix = cursor.getString(0)
+            val last = cursor.getLong(1)
+            cursor.close()
+
+            val next = last + 1
+
+            val updateValues = ContentValues()
+            updateValues.put("last_number", next)
+
+            db.update(TABLE_CUSTOMER_COUNTER, updateValues, null, null)
+
+            db.setTransactionSuccessful()
+
+            return prefix + next.toString()
+
+        } finally {
+            db.endTransaction()
+        }
+    }
+
+    //complain
+    fun saveComplainFromServer(OrderFrom: String) {
+
+        val db = writableDatabase
+
+        val prefix = OrderFrom.takeWhile { !it.isDigit() }
+        val number = OrderFrom.drop(prefix.length).toLong()
+
+        val values = ContentValues()
+        values.put("prefix", prefix)
+        values.put("last_number", number)
+
+        db.insertWithOnConflict(
+            TABLE_COMPLAIN_COUNTER,
+            null,
+            values,
+            SQLiteDatabase.CONFLICT_REPLACE
+        )
+
+        db.close()
+    }
+
+    fun generateComplainNumber(): String {
+
+        val db = writableDatabase
+        db.beginTransaction()
+
+        try {
+            val cursor = db.rawQuery(
+                "SELECT prefix, last_number FROM " + TABLE_COMPLAIN_COUNTER + " LIMIT 1",
+                null
+            )
+
+            if (!cursor.moveToFirst()) {
+                throw Exception("Complain counter not initialized")
+            }
+
+            val prefix = cursor.getString(0)
+            val last = cursor.getLong(1)
+            cursor.close()
+
+            val next = last + 1
+
+            val updateValues = ContentValues()
+            updateValues.put("last_number", next)
+
+            db.update(TABLE_COMPLAIN_COUNTER, updateValues, null, null)
+
+            db.setTransactionSuccessful()
+
+            return prefix + next.toString()
+
+        } finally {
+            db.endTransaction()
+        }
+    }
+
 
     fun insertInvoiceDraft(mOrder: Order, mItemList: List<ItemData.Data>) {
 
@@ -4679,21 +5638,21 @@ class DatabaseHandler(var context: Context) :
                 db.insert(TABLE_INVOICE_DRAFT_ITEM, null, contentValueUOM)
 
                 //Update VanSTock
-             /*   var mLowerQty = 0
-                if (mUOM.uomId == getItemLowerUOM(mUOM.itemId.toString())) {
-                    mLowerQty += mUOM.uomQty.toInt()
-                } else {
-                    mLowerQty = mUOM.uomQty.toInt() * mUOM.uomUPC.toInt()
-                }
-                var remainQty = getItemVanQty(mUOM.itemId, "Remaining")
+                /*   var mLowerQty = 0
+                   if (mUOM.uomId == getItemLowerUOM(mUOM.itemId.toString())) {
+                       mLowerQty += mUOM.uomQty.toInt()
+                   } else {
+                       mLowerQty = mUOM.uomQty.toInt() * mUOM.uomUPC.toInt()
+                   }
+                   var remainQty = getItemVanQty(mUOM.itemId, "Remaining")
 
-                var mFInal = remainQty.toInt() - mLowerQty
-                val contentValueVan = ContentValues()
-                contentValueVan.put(KEY_REMAIN_QTY, mFInal)
-                db.update(
-                    TABLE_VAN_STOCK, contentValueVan,
-                    "$KEY_ITEM_ID = ?", arrayOf<String>(mUOM.itemId)
-                )*/
+                   var mFInal = remainQty.toInt() - mLowerQty
+                   val contentValueVan = ContentValues()
+                   contentValueVan.put(KEY_REMAIN_QTY, mFInal)
+                   db.update(
+                       TABLE_VAN_STOCK, contentValueVan,
+                       "$KEY_ITEM_ID = ?", arrayOf<String>(mUOM.itemId)
+                   )*/
             }
         }
 
@@ -4719,6 +5678,7 @@ class DatabaseHandler(var context: Context) :
         contentValue.put(KEY_IS_EXCHANGE, mOrder.isExchange)
         contentValue.put(KEY_PAYMENT_MODE, mOrder.paymentMode)
         contentValue.put(KEY_TRIP_ID, mOrder.trip_id)
+        contentValue.put(KEY_DISCOUNT_TYPE, mOrder.discount_type)
         contentValue.put(KEY_IS_POSTED, "0")
         contentValue.put(DATA_MARK_POST, "N")
         contentValue.put(KEY_INVOICE_DRAFT, mOrder.invoiceType)
@@ -4748,10 +5708,10 @@ class DatabaseHandler(var context: Context) :
                 } else {
                     try {
                         mLowerQty = mUOM.uomQty.toInt() * mUOM.uomUPC.toInt()
-                    }catch (e:Exception){
+                    } catch (e: Exception) {
                         var mUPC =
                             getItemUOMUPC(mUOM.itemId.toString(), mUOM.uomId.toString())
-                        System.out.println("mUPC--> "+mUPC)
+                        System.out.println("mUPC--> " + mUPC)
                         mLowerQty = mUOM.uomQty.toInt() * mUPC.toInt()
 
                     }
@@ -4791,6 +5751,7 @@ class DatabaseHandler(var context: Context) :
         contentValue.put(KEY_TRIP_ID, mOrder.trip_id)
         contentValue.put(KEY_IS_POSTED, "0")
         contentValue.put(DATA_MARK_POST, "Y")
+        contentValue.put(KEY_DISCOUNT_TYPE, mOrder.discount_type)
         contentValue.put(KEY_INVOICE_DRAFT, mOrder.invoiceType)
         db.insert(TABLE_INVOICE_HEADER, null, contentValue)
 
@@ -4830,6 +5791,9 @@ class DatabaseHandler(var context: Context) :
         contentValue.put(KEY_TRIP_ID, mOrder.trip_id)
         contentValue.put(KEY_IS_POSTED, "0")
         contentValue.put(DATA_MARK_POST, "N")
+        contentValue.put(KEY_DISCOUNT_TYPE, mOrder.discount_type)
+        contentValue.put(KEY_LATITUDE, mOrder.latitude)
+        contentValue.put(KEY_LONGITUDE, mOrder.longitude)
         db.insert(TABLE_INVOICE_DIRECT_HEADER, null, contentValue)
 
         for (mItemData in mItemList) {
@@ -4851,16 +5815,16 @@ class DatabaseHandler(var context: Context) :
 
                 //Update VanSTock
                 var mLowerQty = 0
-                System.out.println("check--> "+mUOM.uomQty+","+mUOM.uomUPC)
+                System.out.println("check--> " + mUOM.uomQty + "," + mUOM.uomUPC)
                 if (mUOM.uomId == getItemLowerUOM(mUOM.itemId.toString())) {
                     mLowerQty += mUOM.uomQty.toInt()
                 } else {
                     try {
                         mLowerQty = mUOM.uomQty.toInt() * mUOM.uomUPC.toInt()
-                    }catch (e:Exception){
+                    } catch (e: Exception) {
                         var mUPC =
                             getItemUOMUPC(mUOM.itemId.toString(), mUOM.uomId.toString())
-                        System.out.println("mUPC--> "+mUPC)
+                        System.out.println("mUPC--> " + mUPC)
                         mLowerQty = mUOM.uomQty.toInt() * mUPC.toInt()
 
                     }
@@ -5096,6 +6060,7 @@ class DatabaseHandler(var context: Context) :
         val db = this.writableDatabase
 
         val contentValue = ContentValues()
+        contentValue.put(KEY_ORDER_ID, "")
         contentValue.put(KEY_ORDER_NO, mOrder.orderNo)
         contentValue.put(KEY_DELIVERY_DATE, mOrder.deliveryDate)
         contentValue.put(KEY_DATE, mOrder.orderDate)
@@ -5108,6 +6073,9 @@ class DatabaseHandler(var context: Context) :
         contentValue.put(KEY_BASIC_AMT, mOrder.basicAmount)
         contentValue.put(KEY_LOAD_STATUS, mOrder.loadStatus)
         contentValue.put(KEY_TRIP_ID, mOrder.trip_id)
+
+        contentValue.put(KEY_LATITUDE, mOrder.latitude)
+        contentValue.put(KEY_LONGITUDE, mOrder.longitude)
         contentValue.put(KEY_IS_POSTED, "0")
         contentValue.put(DATA_MARK_POST, "N")
         db.insert(TABLE_ORDER_HEADER, null, contentValue)
@@ -5117,6 +6085,7 @@ class DatabaseHandler(var context: Context) :
 //            for (mUOM in mItemData.itemSelectUOM) {
             var mUOM = mItemData.itemSelectUOM[0]
             val contentValueUOM = ContentValues()
+            contentValueUOM.put(KEY_ORDER_ID, "")
             contentValueUOM.put(KEY_ORDER_NO, mOrder.orderNo)
             contentValueUOM.put(KEY_ITEM_ID, mUOM.itemId)
             contentValueUOM.put(KEY_UOM_ID, mUOM.uomId)
@@ -5175,6 +6144,104 @@ class DatabaseHandler(var context: Context) :
                 contentValueUOM.put(KEY_VAT, mUOM.vatAmt)
                 contentValueUOM.put(KEY_TOTAL, mUOM.totalAmt)
                 db.insert(TABLE_RETURN_ITEM, null, contentValueUOM)
+            }
+        }
+
+    }
+
+    fun insertReturnStockVan(mOrder: Order, mItemList: List<ItemData.Data>) {
+
+        val db = this.writableDatabase
+
+        val contentValue = ContentValues()
+        contentValue.put(KEY_ORDER_NO, mOrder.orderNo)
+        contentValue.put(KEY_DATE, mOrder.orderDate)
+        contentValue.put(KEY_CUSTOMER_ID, mOrder.customerId)
+        contentValue.put(KEY_GROSS, mOrder.gross)
+        contentValue.put(KEY_NET, mOrder.net)
+        contentValue.put(KEY_DISCOUNT, mOrder.discount)
+        contentValue.put(KEY_VAT, mOrder.vat)
+        contentValue.put(KEY_TOTAL, mOrder.total)
+        contentValue.put(KEY_RETURN_INVOICE_TYPE, mOrder.returnType)
+        contentValue.put(KEY_FDN_No, mOrder.invoiceType)
+        contentValue.put(KEY_INVOICE_ID, mOrder.invoiceId)
+        contentValue.put(KEY_IS_EXCHANGE, mOrder.isExchange)
+        contentValue.put(KEY_IMAGE1, mOrder.image1)
+        contentValue.put(KEY_IMAGE2, mOrder.image2)
+        contentValue.put(KEY_TRIP_ID, mOrder.trip_id)
+        contentValue.put(KEY_IS_POSTED, "0")
+        contentValue.put(DATA_MARK_POST, "N")
+        db.insert(TABLE_RETURN_HEADER, null, contentValue)
+
+        for (mItemData in mItemList) {
+
+            for (mUOM in mItemData.itemSelectUOM) {
+                val contentValueUOM = ContentValues()
+                contentValueUOM.put(KEY_ORDER_NO, mOrder.orderNo)
+                contentValueUOM.put(KEY_ITEM_ID, mUOM.itemId)
+                contentValueUOM.put(KEY_ITEM_CODE, mUOM.itemCode)
+                contentValueUOM.put(KEY_UOM_ID, mUOM.uomId)
+                contentValueUOM.put(KEY_QTY, mUOM.uomQty)
+                contentValueUOM.put(KEY_UOM_PRICE, mUOM.uomPrice)
+                contentValueUOM.put(KEY_GROSS, mUOM.grossPrice)
+                contentValueUOM.put(KEY_REASON_NANE, mUOM.reason)
+                contentValueUOM.put(KEY_RETURN_TYPE, mUOM.expiryDate)
+                contentValueUOM.put(KEY_NET, mUOM.netAmt)
+                contentValueUOM.put(KEY_VAT, mUOM.vatAmt)
+                contentValueUOM.put(KEY_TOTAL, mUOM.totalAmt)
+                db.insert(TABLE_RETURN_ITEM, null, contentValueUOM)
+
+                //Update VanSTock
+                var mLowerQty = 0
+                if (mUOM.expiryDate == "1") {
+                    if (checkVanStockItemExist(mUOM.itemId.toString())) {
+                        if (mUOM.uomId == getItemLowerUOM(mUOM.itemId.toString())) {
+                            mLowerQty += mUOM.uomQty.toInt()
+                        } else {
+                            try {
+                                mLowerQty = mUOM.uomQty.toInt() * mUOM.uomUPC.toInt()
+                            } catch (e: Exception) {
+                                var mUPC =
+                                    getItemUOMUPC(mUOM.itemId.toString(), mUOM.uomId.toString())
+                                System.out.println("mUPC--> " + mUPC)
+                                mLowerQty = mUOM.uomQty.toInt() * mUPC.toInt()
+
+                            }
+                        }
+                        var remainQty = getItemVanQty(mUOM.itemId, "Remaining")
+
+                        var mFInal = remainQty.toInt() + mLowerQty
+                        val contentValueVan = ContentValues()
+                        contentValueVan.put(KEY_REMAIN_QTY, mFInal)
+                        db.update(
+                            TABLE_VAN_STOCK, contentValueVan,
+                            "$KEY_ITEM_ID = ?", arrayOf<String>(mUOM.itemId)
+                        )
+                    } else {
+                        val contentValue = ContentValues()
+                        contentValue.put(KEY_ITEM_ID, mUOM.itemId)
+                        contentValue.put(KEY_DISPLAY_UOM, mUOM.uomId)
+                        contentValue.put(KEY_UOM_ID, getItemLowerUOM(mUOM.itemId.toString()))
+                        Log.e("itemuom", getItemLowerUOM(mUOM.itemId.toString()))
+                        if (mUOM.uomId == getItemLowerUOM(mUOM.itemId.toString())) {
+                            contentValue.put(KEY_QTY, mUOM.uomQty!!)
+                            contentValue.put(KEY_REMAIN_QTY, mUOM.uomQty!!)
+                        } else {
+                            var mUPC =
+                                getItemUOMUPC(mUOM.itemId.toString(), mUOM.uomId.toString())
+                            Log.e("itemuom2", mUPC)
+                            var mLoweQty = mUOM.uomQty!!.toInt() * mUPC.toInt()
+                            contentValue.put(KEY_QTY, mLoweQty)
+                            contentValue.put(KEY_REMAIN_QTY, mLoweQty)
+                        }
+                        contentValue.put(
+                            KEY_SAMPLE_MATERIAL_PERMISSION,
+                            "0"
+                        )
+
+                        db.insert(TABLE_VAN_STOCK, null, contentValue)
+                    }
+                }
             }
         }
 
@@ -5240,7 +6307,7 @@ class DatabaseHandler(var context: Context) :
                 contentValue.put(KEY_UNLOAD_NO, mUnloadNo)
                 contentValue.put(KEY_DATE, com.elitesoft.salessystem.utils.Utils.getCurrentDate())
                 contentValue.put(KEY_IMAGES, mImage)
-                contentValue.put(KEY_TRIP_ID,mTripId)
+                contentValue.put(KEY_TRIP_ID, mTripId)
                 contentValue.put(KEY_IS_POSTED, "0")
                 contentValue.put(DATA_MARK_POST, "N")
                 db.insert(TABLE_UNLOAD_HEADER, null, contentValue)
@@ -5400,7 +6467,8 @@ class DatabaseHandler(var context: Context) :
                         val contentValue = ContentValues()
                         contentValue.put(KEY_UNLOAD_NO, mUnloadNo)
                         contentValue.put(KEY_ITEM_ID, mUOM.itemId)
-                        contentValue.put(KEY_UOM_ID, mUOM.uomId)
+                        /* contentValue.put(KEY_UOM_ID, mUOM.uomId)*/
+                        contentValue.put(KEY_UOM_ID, "3")
                         var qty = getItemVanQty(mItemData.itemId.toString(), "Remaining")
 
                         if (qty == "0") {
@@ -5514,6 +6582,7 @@ class DatabaseHandler(var context: Context) :
 
                     val contentValueUOM = ContentValues()
                     contentValueUOM.put(KEY_LOAD_NO, mOrder.orderNo)
+                    contentValue.put(KEY_LOAD_ID, "")
                     contentValueUOM.put(KEY_ITEM_ID, mUOM.itemId)
                     contentValueUOM.put(KEY_UOM_ID, mUOM.uomId)
                     contentValueUOM.put(KEY_QTY, mUOM.uomQty)
@@ -5545,7 +6614,9 @@ class DatabaseHandler(var context: Context) :
         mobile_name: String,
         mobile_number: String,
         str_images: String,
-        trip_id:String
+        trip_id: String,
+        str_long: String,
+        str_lat: String
     ) {
         val db = this.writableDatabase
 
@@ -5565,9 +6636,12 @@ class DatabaseHandler(var context: Context) :
         contentValue.put(KEY_MOBILE_NAME, mobile_name)
         contentValue.put(KEY_IMAGES, str_images)
         contentValue.put(KEY_TRIP_ID, str_images)
-        contentValue.put(KEY_TRIP_ID,trip_id)
+        contentValue.put(KEY_TRIP_ID, trip_id)
         contentValue.put(KEY_IS_POSTED, "0")
         contentValue.put(DATA_MARK_POST, "M")
+
+        contentValue.put(KEY_LATITUDE, str_lat)
+        contentValue.put(KEY_LONGITUDE, str_long)
 
         db.insert(TABLE_COLLECTION, null, contentValue)
     }
@@ -6241,7 +7315,6 @@ class DatabaseHandler(var context: Context) :
         return mList
     }
 
-
     @SuppressLint("Range")
     fun getAllLoadRequestList(): ArrayList<Order> {
         var mList: ArrayList<Order> = ArrayList()
@@ -6258,6 +7331,7 @@ class DatabaseHandler(var context: Context) :
                 do {
 
                     var mOrder = Order()
+                    mOrder.stockId = cursor.getString(cursor.getColumnIndex(KEY_LOAD_ID))
                     mOrder.orderNo = cursor.getString(cursor.getColumnIndex(KEY_LOAD_NO))
                     mOrder.orderDate = cursor.getString(cursor.getColumnIndex(KEY_DATE))
                     mOrder.total = cursor.getString(cursor.getColumnIndex(ORDER_AMOUNT))
@@ -6313,6 +7387,58 @@ class DatabaseHandler(var context: Context) :
         }
 
         return mList
+    }
+
+    fun checkInvoiceItemExist(itemId: String): Boolean {
+        val db = this.writableDatabase
+        var userExist = false
+        val c = db.query(
+            TABLE_INVOICE_HEADER,
+            null,
+            "$KEY_INVOICE_NO =?",
+            arrayOf<String>(itemId),
+            null,
+            null,
+            null
+        )
+            ?: return userExist
+        while (c.moveToNext()) {
+            userExist = true
+        }
+        c.close()
+        return userExist
+    }
+
+    @SuppressLint("Range")
+    fun getBiggestInvoiceNumber(): String? {
+
+        val db = this.readableDatabase
+        var biggestLoadNo: String? = null
+        var biggestValue = 0L
+
+        val cursor = db.rawQuery(
+            "SELECT $KEY_INVOICE_NO FROM $TABLE_INVOICE_HEADER",
+            null
+        )
+
+        try {
+            if (cursor.moveToFirst()) {
+                do {
+                    val loadNo = cursor.getString(cursor.getColumnIndex(KEY_INVOICE_NO))
+                    val numberPart = loadNo.drop(2).toLong()
+
+                    if (numberPart > biggestValue) {
+                        biggestValue = numberPart
+                        biggestLoadNo = loadNo
+                    }
+                } while (cursor.moveToNext())
+            }
+        } finally {
+            cursor.close()
+            db.close()
+        }
+
+        return biggestLoadNo
     }
 
     @SuppressLint("Range")
@@ -7503,6 +8629,7 @@ class DatabaseHandler(var context: Context) :
                 do {
 
                     var mOrder = Order()
+                    mOrder.stockId = cursor.getString(cursor.getColumnIndex(KEY_ORDER_ID))
                     mOrder.orderNo = cursor.getString(cursor.getColumnIndex(KEY_ORDER_NO))
                     mOrder.total = cursor.getString(cursor.getColumnIndex(KEY_TOTAL))
                     mOrder.loadStatus = cursor.getString(cursor.getColumnIndex(KEY_LOAD_STATUS))
@@ -8417,6 +9544,7 @@ class DatabaseHandler(var context: Context) :
 
         return mList
     }
+
     @SuppressLint("Range")
     fun getAllShopCloseReason1(): ArrayList<Reason> {
         var mList: ArrayList<Reason> = ArrayList()
@@ -8825,42 +9953,44 @@ class DatabaseHandler(var context: Context) :
         try {
             if (cursor.moveToFirst()) {
                 do {
+                    var mQty = cursor.getString(cursor.getColumnIndex(KEY_REMAIN_QTY)).toDouble()
+                    if (mQty > 0) {
+                        var mItem =
+                            getItemDetailFromId(cursor.getString(cursor.getColumnIndex(KEY_ITEM_ID)))
 
-                    var mItem =
-                        getItemDetailFromId(cursor.getString(cursor.getColumnIndex(KEY_ITEM_ID)))
-
-                    val selectUomList: ArrayList<UomData> = ArrayList()
-                    selectUomList!!.add(
-                        UomData(
-                            cursor.getString(cursor.getColumnIndex(KEY_ITEM_ID)).toString(),
-                            if (mItem != null) mItem!!.itemCode else "0",
-                            if (mItem != null) mItem!!.itemName else "",
-                            cursor.getString(cursor.getColumnIndex(KEY_UOM_ID)),
-                            getItemUOMName(
-                                cursor.getString(cursor.getColumnIndex(KEY_ITEM_ID)),
-                                cursor.getString(cursor.getColumnIndex(KEY_UOM_ID))
-                            ),
-                            getItemUOMUPC(
-                                cursor.getString(cursor.getColumnIndex(KEY_ITEM_ID)),
-                                cursor.getString(cursor.getColumnIndex(KEY_UOM_ID))
-                            ),
-                            cursor.getString(cursor.getColumnIndex(KEY_QTY)),
-                            "",
-                            "",
-                            "",
-                            discountAmt = "0",
-                            "0",
-                            "0",
-                            "0",
-                            promotion_Id = "",
-                            discount_Id = "",
-                            ""
+                        val selectUomList: ArrayList<UomData> = ArrayList()
+                        selectUomList!!.add(
+                            UomData(
+                                cursor.getString(cursor.getColumnIndex(KEY_ITEM_ID)).toString(),
+                                if (mItem != null) mItem!!.itemCode else "0",
+                                if (mItem != null) mItem!!.itemName else "",
+                                cursor.getString(cursor.getColumnIndex(KEY_UOM_ID)),
+                                getItemUOMName(
+                                    cursor.getString(cursor.getColumnIndex(KEY_ITEM_ID)),
+                                    cursor.getString(cursor.getColumnIndex(KEY_UOM_ID))
+                                ),
+                                getItemUOMUPC(
+                                    cursor.getString(cursor.getColumnIndex(KEY_ITEM_ID)),
+                                    cursor.getString(cursor.getColumnIndex(KEY_UOM_ID))
+                                ),
+                                cursor.getString(cursor.getColumnIndex(KEY_REMAIN_QTY)),
+                                "",
+                                "",
+                                "",
+                                discountAmt = "0",
+                                "0",
+                                "0",
+                                "0",
+                                promotion_Id = "",
+                                discount_Id = "",
+                                ""
+                            )
                         )
-                    )
 
-                    mItem!!.itemSelectUOM = selectUomList
+                        mItem!!.itemSelectUOM = selectUomList
 
-                    mList.add(mItem!!)
+                        mList.add(mItem!!)
+                    }
 
                 } while (cursor.moveToNext())
             }
@@ -10214,8 +11344,41 @@ class DatabaseHandler(var context: Context) :
                                 cursor.getColumnIndex(
                                     KEY_STATUS
                                 )
+                            ) else "",
+                            if (cursor.getString(
+                                    cursor.getColumnIndex(
+                                        KEY_BEFORE_60K
+                                    )
+                                ) != null
+                            ) cursor.getString(
+                                cursor.getColumnIndex(
+                                    KEY_BEFORE_60K
+                                )
+                            ) else "",
+                            if (cursor.getString(
+                                    cursor.getColumnIndex(
+                                        KEY_ABOVE_60K
+                                    )
+                                ) != null
+                            ) cursor.getString(
+                                cursor.getColumnIndex(
+                                    KEY_ABOVE_60K
+                                )
+                            ) else "",
+                            if (cursor.getString(
+                                    cursor.getColumnIndex(
+                                        KEY_CATEGORY_SUB_ID
+                                    )
+                                ) != null
+                            ) cursor.getString(
+                                cursor.getColumnIndex(
+                                    KEY_CATEGORY_SUB_ID
+                                )
                             ) else ""
                         )
+
+
+
 
 
                         mList.add(mCustomer)
@@ -10562,6 +11725,18 @@ class DatabaseHandler(var context: Context) :
                             cursor.getColumnIndex(
                                 KEY_STATUS
                             )
+                        ) else "",
+                        "",
+                        "",
+                        if (cursor.getString(
+                                cursor.getColumnIndex(
+                                    KEY_CATEGORY_SUB_ID
+                                )
+                            ) != null
+                        ) cursor.getString(
+                            cursor.getColumnIndex(
+                                KEY_CATEGORY_SUB_ID
+                            )
                         ) else ""
                     )
 
@@ -10849,6 +12024,36 @@ class DatabaseHandler(var context: Context) :
                         ) cursor.getString(
                             cursor.getColumnIndex(
                                 KEY_STATUS
+                            )
+                        ) else "",
+                        if (cursor.getString(
+                                cursor.getColumnIndex(
+                                    KEY_BEFORE_60K
+                                )
+                            ) != null
+                        ) cursor.getString(
+                            cursor.getColumnIndex(
+                                KEY_BEFORE_60K
+                            )
+                        ) else "",
+                        if (cursor.getString(
+                                cursor.getColumnIndex(
+                                    KEY_ABOVE_60K
+                                )
+                            ) != null
+                        ) cursor.getString(
+                            cursor.getColumnIndex(
+                                KEY_ABOVE_60K
+                            )
+                        ) else "",
+                        if (cursor.getString(
+                                cursor.getColumnIndex(
+                                    KEY_CATEGORY_SUB_ID
+                                )
+                            ) != null
+                        ) cursor.getString(
+                            cursor.getColumnIndex(
+                                KEY_CATEGORY_SUB_ID
                             )
                         ) else ""
                     )
@@ -11158,6 +12363,36 @@ class DatabaseHandler(var context: Context) :
                         ) cursor.getString(
                             cursor.getColumnIndex(
                                 KEY_STATUS
+                            )
+                        ) else "",
+                        if (cursor.getString(
+                                cursor.getColumnIndex(
+                                    KEY_BEFORE_60K
+                                )
+                            ) != null
+                        ) cursor.getString(
+                            cursor.getColumnIndex(
+                                KEY_BEFORE_60K
+                            )
+                        ) else "",
+                        if (cursor.getString(
+                                cursor.getColumnIndex(
+                                    KEY_ABOVE_60K
+                                )
+                            ) != null
+                        ) cursor.getString(
+                            cursor.getColumnIndex(
+                                KEY_ABOVE_60K
+                            )
+                        ) else "",
+                        if (cursor.getString(
+                                cursor.getColumnIndex(
+                                    KEY_CATEGORY_SUB_ID
+                                )
+                            ) != null
+                        ) cursor.getString(
+                            cursor.getColumnIndex(
+                                KEY_CATEGORY_SUB_ID
                             )
                         ) else ""
                     )
@@ -11488,6 +12723,18 @@ class DatabaseHandler(var context: Context) :
                             cursor.getColumnIndex(
                                 KEY_STATUS
                             )
+                        ) else "",
+                        "",
+                        "",
+                        if (cursor.getString(
+                                cursor.getColumnIndex(
+                                    KEY_CATEGORY_SUB_ID
+                                )
+                            ) != null
+                        ) cursor.getString(
+                            cursor.getColumnIndex(
+                                KEY_CATEGORY_SUB_ID
+                            )
                         ) else ""
                     )
 
@@ -11753,6 +13000,36 @@ class DatabaseHandler(var context: Context) :
                             cursor.getColumnIndex(
                                 KEY_STATUS
                             )
+                        ) else "",
+                        if (cursor.getString(
+                                cursor.getColumnIndex(
+                                    KEY_BEFORE_60K
+                                )
+                            ) != null
+                        ) cursor.getString(
+                            cursor.getColumnIndex(
+                                KEY_BEFORE_60K
+                            )
+                        ) else "",
+                        if (cursor.getString(
+                                cursor.getColumnIndex(
+                                    KEY_ABOVE_60K
+                                )
+                            ) != null
+                        ) cursor.getString(
+                            cursor.getColumnIndex(
+                                KEY_ABOVE_60K
+                            )
+                        ) else "",
+                        if (cursor.getString(
+                                cursor.getColumnIndex(
+                                    KEY_CATEGORY_SUB_ID
+                                )
+                            ) != null
+                        ) cursor.getString(
+                            cursor.getColumnIndex(
+                                KEY_CATEGORY_SUB_ID
+                            )
                         ) else ""
                     )
 
@@ -11771,6 +13048,54 @@ class DatabaseHandler(var context: Context) :
 
     @SuppressLint("Range")
     fun getAllLoadItem(mLoadNo: String): ArrayList<Item> {
+        var mList: ArrayList<Item> = ArrayList()
+
+        val db = this.readableDatabase
+
+        var cursor = db.rawQuery(
+            ("SELECT * FROM " +
+                    TABLE_LOAD_REQUEST_ITEM + " WHERE " +
+                    KEY_LOAD_ID + "=?"), arrayOf<String>(mLoadNo)
+        )
+
+        try {
+            if (cursor.moveToFirst()) {
+                do {
+
+                    var mItem = Item()
+                    mItem.itemId = cursor.getString(cursor.getColumnIndex(KEY_ITEM_ID))
+                    mItem.itemCode =
+                        getItemCode(cursor.getString(cursor.getColumnIndex(KEY_ITEM_ID)))
+                    mItem.itemName =
+                        getItemName(cursor.getString(cursor.getColumnIndex(KEY_ITEM_ID)))
+                    mItem.itemUOMId = cursor.getString(cursor.getColumnIndex(KEY_UOM_ID))
+                    mItem.itemUOMName = getItemUOMName(
+                        cursor.getString(cursor.getColumnIndex(KEY_ITEM_ID)),
+                        cursor.getString(cursor.getColumnIndex(KEY_UOM_ID))
+                    )
+                    mItem.itemQty = cursor.getString(cursor.getColumnIndex(KEY_QTY))
+                    mItem.approveQty = cursor.getString(cursor.getColumnIndex(KEY_APPROVE_QTY))
+                    /* mItem.approveQty = cursor.getString(cursor.getColumnIndex(KEY_QTY))*/
+                    mItem.itemPrice = cursor.getString(cursor.getColumnIndex(KEY_UOM_PRICE))
+                    mItem.itemIsReSale = cursor.getString(cursor.getColumnIndex(KEY_TOTAL))
+                    //mItem.samplePermission = cursor.getString(cursor.getColumnIndex(KEY_SAMPLE_MATERIAL_PERMISSION))
+
+                    mList.add(mItem)
+
+                } while (cursor.moveToNext())
+            }
+        } finally {
+            try {
+                db.close()
+            } catch (ignore: Exception) {
+            }
+        }
+
+        return mList
+    }
+
+    @SuppressLint("Range")
+    fun getAllLoadItemPending(mLoadNo: String): ArrayList<Item> {
         var mList: ArrayList<Item> = ArrayList()
 
         val db = this.readableDatabase
@@ -12073,6 +13398,51 @@ class DatabaseHandler(var context: Context) :
             ("SELECT * FROM " +
                     TABLE_ORDER_ITEM + " WHERE " +
                     KEY_ORDER_NO + "=?"), arrayOf<String>(mLoadNo)
+        )
+
+        try {
+            if (cursor.moveToFirst()) {
+                do {
+
+                    var mItem = Item()
+                    mItem.itemId = cursor.getString(cursor.getColumnIndex(KEY_ITEM_ID))
+                    mItem.itemCode =
+                        getItemCode(cursor.getString(cursor.getColumnIndex(KEY_ITEM_ID)))
+                    mItem.itemName =
+                        getItemName(cursor.getString(cursor.getColumnIndex(KEY_ITEM_ID)))
+                    mItem.itemUOMId = cursor.getString(cursor.getColumnIndex(KEY_UOM_ID))
+                    mItem.itemUOMName = getItemUOMName(
+                        cursor.getString(cursor.getColumnIndex(KEY_ITEM_ID)),
+                        cursor.getString(cursor.getColumnIndex(KEY_UOM_ID))
+                    )
+                    mItem.itemQty = cursor.getString(cursor.getColumnIndex(KEY_QTY))
+                    mItem.itemPrice = cursor.getString(cursor.getColumnIndex(KEY_UOM_PRICE))
+                    mItem.total = cursor.getString(cursor.getColumnIndex(KEY_TOTAL))
+
+                    mList.add(mItem)
+
+                } while (cursor.moveToNext())
+            }
+        } finally {
+            try {
+                db.close()
+            } catch (ignore: Exception) {
+            }
+        }
+
+        return mList
+    }
+
+    @SuppressLint("Range")
+    fun getAllOrderItemById(mLoadNo: String): ArrayList<Item> {
+        var mList: ArrayList<Item> = ArrayList()
+
+        val db = this.readableDatabase
+
+        var cursor = db.rawQuery(
+            ("SELECT * FROM " +
+                    TABLE_ORDER_ITEM + " WHERE " +
+                    KEY_ORDER_ID + "=?"), arrayOf<String>(mLoadNo)
         )
 
         try {
@@ -12634,7 +14004,8 @@ class DatabaseHandler(var context: Context) :
     }
 
     @SuppressLint("Range")
-    fun getItemCode(mItemId: String): String {
+
+    fun getCustomerId(mItemId: String): String {
         var mList: String = ""
 
         val db = this.readableDatabase
@@ -12662,7 +14033,7 @@ class DatabaseHandler(var context: Context) :
     }
 
     @SuppressLint("Range")
-    fun getCustomerId(mItemId: String): String {
+    fun getItemCode(mItemId: String): String {
         var mList: String = ""
 
         val db = this.readableDatabase
@@ -14270,7 +15641,7 @@ class DatabaseHandler(var context: Context) :
         val db = this.writableDatabase
         return db.update(
             TABLE_LOAD_REQUEST_HEADER,
-            contentValues, "$KEY_LOAD_NO = ? ", arrayOf(orderNo)
+            contentValues, "$KEY_LOAD_ID = ? ", arrayOf(orderNo)
         )
     }
 
@@ -14279,6 +15650,7 @@ class DatabaseHandler(var context: Context) :
         val contentValues = ContentValues()
         if (status.equals("1", ignoreCase = true)) {
             contentValues.put(DATA_MARK_POST, "Y")
+            contentValues.put(KEY_LOAD_ID, "Y")
         } else {
             contentValues.put(DATA_MARK_POST, "E")
         }
@@ -14286,6 +15658,30 @@ class DatabaseHandler(var context: Context) :
         return db.update(
             TABLE_LOAD_REQUEST_HEADER,
             contentValues, "$KEY_LOAD_NO = ? ", arrayOf(orderNo)
+        )
+    }
+
+    fun updateLoadRequestIdPost(orderNo: Int, status: String): Int {
+        val contentValues = ContentValues()
+
+        contentValues.put(KEY_LOAD_ID, orderNo)
+
+        val db = this.writableDatabase
+        return db.update(
+            TABLE_LOAD_REQUEST_HEADER,
+            contentValues, "$KEY_LOAD_NO = ? ", arrayOf(status)
+        )
+    }
+
+    fun updateLoadRequestIdItemPost(orderNo: Int, status: String): Int {
+        val contentValues = ContentValues()
+
+        contentValues.put(KEY_LOAD_ID, orderNo)
+
+        val db = this.writableDatabase
+        return db.update(
+            TABLE_LOAD_REQUEST_ITEM,
+            contentValues, "$KEY_LOAD_NO = ? ", arrayOf(status)
         )
     }
 
@@ -14400,6 +15796,30 @@ class DatabaseHandler(var context: Context) :
         )
     }
 
+
+    //Update Order Post
+    fun updateOrderIDPost(orderNo: String, orderId: Int): Int {
+        val contentValues = ContentValues()
+
+        contentValues.put(KEY_ORDER_ID, orderId)
+        val db = this.writableDatabase
+        return db.update(
+            TABLE_ORDER_HEADER,
+            contentValues, "$KEY_ORDER_NO = ? ", arrayOf(orderNo)
+        )
+    }
+
+    fun updateOrderItemIDPost(orderNo: String, orderId: Int): Int {
+        val contentValues = ContentValues()
+
+        contentValues.put(KEY_ORDER_ID, orderId)
+        val db = this.writableDatabase
+        return db.update(
+            TABLE_ORDER_ITEM,
+            contentValues, "$KEY_ORDER_NO = ? ", arrayOf(orderNo)
+        )
+    }
+
     //Update Order Post
     fun updateOrdeStatus(orderNo: String, status: String): Int {
         val contentValues = ContentValues()
@@ -14407,7 +15827,7 @@ class DatabaseHandler(var context: Context) :
         val db = this.writableDatabase
         return db.update(
             TABLE_ORDER_HEADER,
-            contentValues, "$KEY_ORDER_NO = ? ", arrayOf(orderNo)
+            contentValues, "$KEY_ORDER_ID = ? ", arrayOf(orderNo)
         )
     }
 
@@ -14907,7 +16327,7 @@ class DatabaseHandler(var context: Context) :
             val cursor = db.rawQuery(
                 ("SELECT * FROM " +
                         TABLE_LOAD_REQUEST_HEADER + " WHERE " +
-                        KEY_LOAD_NO + "=?"), arrayOf<String>(trInvoiceId!!)
+                        KEY_LOAD_ID + "=?"), arrayOf<String>(trInvoiceId!!)
             )
             try {
                 if (cursor.moveToFirst()) {
@@ -14962,6 +16382,8 @@ class DatabaseHandler(var context: Context) :
                     mOrder.fdnQR = cursor.getString(cursor.getColumnIndex(KEY_FDN_QR))
                     mOrder.isExchange = cursor.getString(cursor.getColumnIndex(KEY_IS_EXCHANGE))
                     mOrder.trip_id = cursor.getString(cursor.getColumnIndex(KEY_TRIP_ID))
+                    mOrder.discount_type =
+                        cursor.getString(cursor.getColumnIndex(KEY_DISCOUNT_TYPE))
 
                 }
             } finally {
@@ -15005,6 +16427,8 @@ class DatabaseHandler(var context: Context) :
                     mOrder.fdnQR = cursor.getString(cursor.getColumnIndex(KEY_FDN_QR))
                     mOrder.isExchange = cursor.getString(cursor.getColumnIndex(KEY_IS_EXCHANGE))
                     mOrder.trip_id = cursor.getString(cursor.getColumnIndex(KEY_TRIP_ID))
+                    mOrder.discount_type =
+                        cursor.getString(cursor.getColumnIndex(KEY_DISCOUNT_TYPE))
 
                 }
             } finally {
@@ -15059,6 +16483,11 @@ class DatabaseHandler(var context: Context) :
                     mOrder.mobileNumber = cursor.getString(cursor.getColumnIndex(KEY_MOBILE_NUMBER))
                     mOrder.mobileName = cursor.getString(cursor.getColumnIndex(KEY_MOBILE_NAME))
                     mOrder.trip_id = cursor.getString(cursor.getColumnIndex(KEY_TRIP_ID))
+                    mOrder.discount_type =
+                        cursor.getString(cursor.getColumnIndex(KEY_DISCOUNT_TYPE))
+                    mOrder.latitude = cursor.getString(cursor.getColumnIndex(KEY_LATITUDE))
+                    mOrder.longitude = cursor.getString(cursor.getColumnIndex(KEY_LONGITUDE))
+
 
                 }
             } finally {
@@ -15112,6 +16541,10 @@ class DatabaseHandler(var context: Context) :
                     mOrder.mobileNumber = cursor.getString(cursor.getColumnIndex(KEY_MOBILE_NUMBER))
                     mOrder.mobileName = cursor.getString(cursor.getColumnIndex(KEY_MOBILE_NAME))
                     mOrder.trip_id = cursor.getString(cursor.getColumnIndex(KEY_TRIP_ID))
+                    mOrder.discount_type =
+                        cursor.getString(cursor.getColumnIndex(KEY_DISCOUNT_TYPE))
+                    mOrder.latitude = cursor.getString(cursor.getColumnIndex(KEY_LATITUDE))
+                    mOrder.longitude = cursor.getString(cursor.getColumnIndex(KEY_LONGITUDE))
 
 
                 }
@@ -15395,6 +16828,85 @@ class DatabaseHandler(var context: Context) :
     }
 
     @SuppressLint("Range")
+    fun getCategoryCustomerIdList(): ArrayList<DiscountNewData.Results.Ranges> {
+        var list = ArrayList<DiscountNewData.Results.Ranges>()
+        val db = this.readableDatabase
+        try {
+
+            val cursor = db.rawQuery(
+                ("SELECT * FROM " +
+                        TABLE_DISCOUNT_RANGE_CATEGORY), null
+            )
+
+            try {
+                if (cursor.moveToFirst()) {
+                    do {
+
+                        var mOrder = DiscountNewData.Results.Ranges()
+                        mOrder!!.discount_type =
+                            cursor.getString(cursor.getColumnIndex(KEY_DISCOUNT_TYPE))
+
+                        mOrder!!.lower_limit =
+                            cursor.getString(cursor.getColumnIndex(KEY_LOWER_RANGE)).toLong()
+                        mOrder!!.upper_limit =
+                            cursor.getString(cursor.getColumnIndex(KEY_UPPER_RANGE)).toLong()
+                        mOrder!!.discount_value =
+                            cursor.getString(cursor.getColumnIndex(KEY_DISCOUNT_VALUE)).toDouble()
+                        list.add(mOrder)
+                    } while (cursor.moveToNext())
+
+                }
+            } finally {
+                try {
+                    db.close()
+                } catch (ignore: Exception) {
+                }
+            }
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
+        return list
+    }
+
+    @SuppressLint("Range")
+    fun getAllDiscountCustomerIds(): ArrayList<String> {
+        val list = ArrayList<String>()
+        val db = this.readableDatabase
+
+        val cursor = db.rawQuery(
+            "SELECT $KEY_CUSTOMER_ID FROM $TABLE_DISCOUNT_CUSTOMER",
+            null
+        )
+
+        try {
+            if (cursor.moveToFirst()) {
+                do {
+                    list.add(cursor.getString(cursor.getColumnIndex(KEY_CUSTOMER_ID)))
+                } while (cursor.moveToNext())
+            }
+        } finally {
+            cursor.close()
+        }
+
+        return list
+    }
+
+    fun isDiscountCustomerExists(customerId: Int): Boolean {
+        val db = this.readableDatabase
+
+        val cursor = db.rawQuery(
+            "SELECT 1 FROM $TABLE_DISCOUNT_CUSTOMER WHERE $KEY_CUSTOMER_ID = ? LIMIT 1",
+            arrayOf(customerId.toString())
+        )
+
+        val exists = cursor.moveToFirst()
+        cursor.close()
+
+        return exists
+    }
+
+
+    @SuppressLint("Range")
     fun getPostOrderDetail(): Order {
         var mOrder = Order()
         val db = this.readableDatabase
@@ -15421,6 +16933,8 @@ class DatabaseHandler(var context: Context) :
                     mOrder.basicAmount = cursor.getString(cursor.getColumnIndex(KEY_BASIC_AMT))
                     mOrder.comment = cursor.getString(cursor.getColumnIndex(KEY_REMARK))
                     mOrder.trip_id = cursor.getString(cursor.getColumnIndex(KEY_TRIP_ID))
+                    mOrder.latitude = cursor.getString(cursor.getColumnIndex(KEY_LATITUDE))
+                    mOrder.longitude = cursor.getString(cursor.getColumnIndex(KEY_LONGITUDE))
 
                 }
             } finally {
@@ -15462,6 +16976,8 @@ class DatabaseHandler(var context: Context) :
                     mOrder.basicAmount = cursor.getString(cursor.getColumnIndex(KEY_BASIC_AMT))
                     mOrder.comment = cursor.getString(cursor.getColumnIndex(KEY_REMARK))
                     mOrder.trip_id = cursor.getString(cursor.getColumnIndex(KEY_TRIP_ID))
+                    mOrder.latitude = cursor.getString(cursor.getColumnIndex(KEY_LATITUDE))
+                    mOrder.longitude = cursor.getString(cursor.getColumnIndex(KEY_LONGITUDE))
 
                 }
             } finally {
@@ -16003,6 +17519,14 @@ class DatabaseHandler(var context: Context) :
                             )
                         )
                     )
+
+                    jObj.addProperty(
+                        "estimated_revenue_stockholding", cursor.getString(
+                            cursor.getColumnIndex(
+                                KEY_ESTIMATED_SCALE
+                            )
+                        )
+                    )
                     jObj.addProperty(
                         "customer_name", cursor.getString(
                             cursor.getColumnIndex(
@@ -16200,6 +17724,13 @@ class DatabaseHandler(var context: Context) :
                         "customer_code", cursor.getString(
                             cursor.getColumnIndex(
                                 KEY_CUSTOMER_CODE
+                            )
+                        )
+                    )
+                    jObj.addProperty(
+                        "estimated_revenue_stockholding", cursor.getString(
+                            cursor.getColumnIndex(
+                                KEY_ESTIMATED_SCALE
                             )
                         )
                     )
@@ -16419,6 +17950,15 @@ class DatabaseHandler(var context: Context) :
                             )
                         )
                     )
+
+                    jObj.addProperty(
+                        "estimated_revenue_stockholding", cursor.getString(
+                            cursor.getColumnIndex(
+                                KEY_ESTIMATED_SCALE
+                            )
+                        )
+                    )
+
 
                     jObj.addProperty(
                         "customer_code", cursor.getString(
@@ -17327,6 +18867,14 @@ class DatabaseHandler(var context: Context) :
                             )
                         )
                     )
+
+                    jObj.addProperty(
+                        "estimated_revenue_stockholding", cursor.getString(
+                            cursor.getColumnIndex(
+                                KEY_ESTIMATED_SCALE
+                            )
+                        )
+                    )
                     jObj.addProperty(
                         "customer_name", cursor.getString(
                             cursor.getColumnIndex(
@@ -17523,14 +19071,19 @@ class DatabaseHandler(var context: Context) :
                             )
                         )
                     )
-
-                    jObj.addProperty(
-                        "comments", cursor.getString(
-                            cursor.getColumnIndex(
-                                KEY_COMMENT
+                    try {
+                        jObj.addProperty(
+                            "comments", cursor.getString(
+                                cursor.getColumnIndex(
+                                    KEY_COMMENT
+                                )
                             )
                         )
-                    )
+                    } catch (e: Exception) {
+                        jObj.addProperty(
+                            "comments", ""
+                        )
+                    }
 
                     jObj.addProperty(
                         "outlet_manager_con_no", cursor.getString(
@@ -17612,6 +19165,14 @@ class DatabaseHandler(var context: Context) :
                         "customer_category", cursor.getString(
                             cursor.getColumnIndex(
                                 KEY_CATEGORY_ID
+                            )
+                        )
+                    )
+
+                    jObj.addProperty(
+                        "estimated_revenue_stockholding", cursor.getString(
+                            cursor.getColumnIndex(
+                                KEY_ESTIMATED_SCALE
                             )
                         )
                     )
@@ -17902,8 +19463,9 @@ class DatabaseHandler(var context: Context) :
                     mOrder = Order()
                     //only one column
                     mOrder.orderNo = cursor.getString(cursor.getColumnIndex(KEY_UNLOAD_NO))
-                    mOrder.signature = cursor.getString(cursor.getColumnIndex(KEY_IMAGES))
                     mOrder.trip_id = cursor.getString(cursor.getColumnIndex(KEY_TRIP_ID))
+                    mOrder.signature = cursor.getString(cursor.getColumnIndex(KEY_IMAGES))
+
 
                 }
             } finally {
@@ -17946,6 +19508,8 @@ class DatabaseHandler(var context: Context) :
                     mOrder.mobileNumber = cursor.getString(cursor.getColumnIndex(KEY_MOBILE_NUMBER))
                     mOrder.image = cursor.getString(cursor.getColumnIndex(KEY_IMAGES))
                     mOrder.tripId = cursor.getString(cursor.getColumnIndex(KEY_TRIP_ID))
+                    mOrder.latitude = cursor.getString(cursor.getColumnIndex(KEY_LATITUDE))
+                    mOrder.longitude = cursor.getString(cursor.getColumnIndex(KEY_LONGITUDE))
 
                 }
             } finally {
@@ -17988,6 +19552,8 @@ class DatabaseHandler(var context: Context) :
                     mOrder.mobileNumber = cursor.getString(cursor.getColumnIndex(KEY_MOBILE_NUMBER))
                     mOrder.image = cursor.getString(cursor.getColumnIndex(KEY_IMAGES))
                     mOrder.tripId = cursor.getString(cursor.getColumnIndex(KEY_TRIP_ID))
+                    mOrder.latitude = cursor.getString(cursor.getColumnIndex(KEY_LATITUDE))
+                    mOrder.longitude = cursor.getString(cursor.getColumnIndex(KEY_LONGITUDE))
 
                 }
             } finally {
@@ -20676,6 +22242,7 @@ class DatabaseHandler(var context: Context) :
         return list
     }
 
+
     private fun checkUnloadExist(idd: String): Boolean {
         val db = this.writableDatabase
         var userExist = false
@@ -20847,7 +22414,7 @@ class DatabaseHandler(var context: Context) :
         var userExist = false
         val c = db.query(
             TABLE_LOAD_REQUEST_HEADER, null,
-            "$KEY_LOAD_NO = ?", arrayOf<String>(itemId), null, null, null
+            "$KEY_LOAD_ID = ?", arrayOf<String>(itemId), null, null, null
         )
             ?: return userExist
         while (c.moveToNext()) {
@@ -20873,6 +22440,39 @@ class DatabaseHandler(var context: Context) :
     }
 
     @SuppressLint("Range")
+    fun getBiggestLoadNumber(): String? {
+
+        val db = this.readableDatabase
+        var biggestLoadNo: String? = null
+        var biggestValue = 0L
+
+        val cursor = db.rawQuery(
+            "SELECT $KEY_LOAD_NO FROM $TABLE_LOAD_REQUEST_HEADER",
+            null
+        )
+
+        try {
+            if (cursor.moveToFirst()) {
+                do {
+                    val loadNo = cursor.getString(cursor.getColumnIndex(KEY_LOAD_NO))
+                    val numberPart = loadNo.drop(2).toLong()
+
+                    if (numberPart > biggestValue) {
+                        biggestValue = numberPart
+                        biggestLoadNo = loadNo
+                    }
+                } while (cursor.moveToNext())
+            }
+        } finally {
+            cursor.close()
+            db.close()
+        }
+
+        return biggestLoadNo
+    }
+
+
+    @SuppressLint("Range")
     fun getLoadStatus(mLoadNo: String): String {
         var mOrder = ""
         val db = this.readableDatabase
@@ -20880,7 +22480,7 @@ class DatabaseHandler(var context: Context) :
             val cursor = db.rawQuery(
                 ("SELECT * FROM " +
                         TABLE_LOAD_REQUEST_HEADER + " WHERE " +
-                        KEY_LOAD_NO + "=?"), arrayOf<String>(mLoadNo)
+                        KEY_LOAD_ID + "=?"), arrayOf<String>(mLoadNo)
             )
             try {
                 if (cursor.moveToFirst()) {
@@ -20923,7 +22523,7 @@ class DatabaseHandler(var context: Context) :
         val c = db.query(
             TABLE_LOAD_REQUEST_ITEM,
             null,
-            "$KEY_LOAD_NO =? AND $KEY_ITEM_ID =? AND $KEY_UOM_ID =?",
+            "$KEY_LOAD_ID =? AND $KEY_ITEM_ID =? AND $KEY_UOM_ID =?",
             arrayOf<String>(mLoadNo, itemId, uomId),
             null,
             null,
@@ -21400,6 +23000,12 @@ class DatabaseHandler(var context: Context) :
     fun clearDatabase() {
         val db = this.writableDatabase
 
+        db.execSQL("delete from $TABLE_EDS_INFO")
+        db.execSQL("delete from $TABLE_DISCOUNT_MATERIALS")
+        db.execSQL("delete from $TABLE_DISCOUNT_CUSTOMER")
+        db.execSQL("delete from $TABLE_DISCOUNT_ITEM_CATEGORY")
+        db.execSQL("delete from $TABLE_DISCOUNT_RANGE_CATEGORY")
+
         db.execSQL("delete from $TABLE_PENDING_CUSTOMER")
         db.execSQL("delete from $TABLE_EDS_CUTOMER")
         db.execSQL("delete from $TABLE_ITEM")
@@ -21427,6 +23033,21 @@ class DatabaseHandler(var context: Context) :
         db.execSQL("delete from $TABLE_RETURN_ITEM")
         db.execSQL("delete from $TABLE_OUTSTANDING_INVOICE")
         db.execSQL("delete from $TABLE_OUTSTANDING_INVOICE_HEADER")
+        db.execSQL("delete from $TABLE_ORDER_COUNTER")
+        db.execSQL("delete from $TABLE_INVOICE_COUNTER")
+        db.execSQL("delete from $TABLE_STOCK_COUNTER")
+        db.execSQL("delete from $TABLE_RETURN_COUNTER")
+        db.execSQL("delete from $TABLE_EXCHANGE_COUNTER")
+        db.execSQL("delete from $TABLE_COLLECTION_COUNTER")
+        db.execSQL("delete from $TABLE_UNLOAD_COUNTER")
+        db.execSQL("delete from $TABLE_EXPENSE_COUNTER")
+        db.execSQL("delete from $TABLE_CUSTOMER_COUNTER")
+        db.execSQL("delete from $TABLE_COMPLAIN_COUNTER")
+
+
+
+
+
 
         db.execSQL("delete from $TABLE_COLLECTION")
         db.execSQL("delete from $TABLE_UNLOAD_HEADER")

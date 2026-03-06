@@ -569,7 +569,7 @@ class SyncData : IntentService(TAG) {
             jObj.addProperty("reason", mComplain.reason)
             jObj.addProperty("trip_id", mPreferenceManager!!.getString(Constants.TRIPID))
             jObj.addProperty("predifined_reason_id", mComplain.reasonId)
-            System.out.println("Close-->"+jObj.toString())
+            System.out.println("Close-->" + jObj.toString())
 
         } catch (e: JsonIOException) {
             e.printStackTrace()
@@ -700,6 +700,7 @@ class SyncData : IntentService(TAG) {
             jObj.addProperty("invoice_number", mOrder.orderNo)
             jObj.addProperty("route_id", mPreferenceManager!!.getString(Constants.ROUTEID))
             jObj.addProperty("trip_id", mOrder.trip_id)
+            jObj.addProperty("discount_type", mOrder.discount_type)
             jObj.addProperty("salesman", mPreferenceManager!!.getUserId())
             jObj.addProperty("warehouse", mPreferenceManager!!.getString(Constants.WAREHOUSE_ID))
             jObj.addProperty("customer_name", mOrder.customerId.toString())
@@ -756,8 +757,11 @@ class SyncData : IntentService(TAG) {
 
         try {
             jObj.addProperty("invoice_number", mOrder.orderNo)
+            jObj.addProperty("latitude", mOrder.latitude)
+            jObj.addProperty("longitude", mOrder.longitude)
             jObj.addProperty("route_id", mPreferenceManager!!.getString(Constants.ROUTEID))
             jObj.addProperty("trip_id", mOrder.trip_id)
+            jObj.addProperty("discount_type", mOrder.discount_type)
             jObj.addProperty("salesman", mPreferenceManager!!.getUserId())
             jObj.addProperty("warehouse", mPreferenceManager!!.getString(Constants.WAREHOUSE_ID))
             jObj.addProperty("customer_name", mOrder.customerId.toString())
@@ -881,6 +885,8 @@ class SyncData : IntentService(TAG) {
 
         try {
             jObj.addProperty("order_number", mOrder.orderNo)
+            jObj.addProperty("latitude", mOrder.latitude)
+            jObj.addProperty("longitude", mOrder.longitude)
             jObj.addProperty("route_id", mPreferenceManager!!.getString(Constants.ROUTEID))
             jObj.addProperty("trip_id", mOrder.trip_id)
             jObj.addProperty("salesman_id", mPreferenceManager!!.getUserId())
@@ -927,7 +933,7 @@ class SyncData : IntentService(TAG) {
 
         try {
             jObj.addProperty("unload_code", mOrder.orderNo)
-            jObj.addProperty("unload_sing", mOrder.signature)
+
             jObj.addProperty("route_id", mPreferenceManager!!.getString(Constants.ROUTEID))
             jObj.addProperty("trip_id", mOrder.trip_id)
             jObj.addProperty("salesman_id", mPreferenceManager!!.getUserId())
@@ -936,6 +942,7 @@ class SyncData : IntentService(TAG) {
             jObj.add("stock_variance", jsonVarArray)
             jObj.add("return_stock", jsonBadArray)
             jObj.add("stock_damages", jsonDamageArray)
+            jObj.addProperty("unload_sing", mOrder.signature)
         } catch (e: JsonIOException) {
             e.printStackTrace()
         }
@@ -1589,6 +1596,8 @@ class SyncData : IntentService(TAG) {
 
         try {
             jObj.addProperty("collection_number", mOrder.collectionNo)
+            jObj.addProperty("latitude", mOrder.latitude)
+            jObj.addProperty("longitude", mOrder.longitude)
             jObj.addProperty("route_id", mPreferenceManager!!.getString(Constants.ROUTEID))
             jObj.addProperty("trip_id", mOrder.tripId)
             jObj.addProperty("salesman_id", mPreferenceManager!!.getUserId())
@@ -1653,13 +1662,29 @@ class SyncData : IntentService(TAG) {
                     if (response.isSuccessful) {
 
                         if (response.body() != null) {
+                            System.out.println("load->" + response.body().toString())
                             if (response.body()!!["API_Status"].asInt == 1) {
+                                try{
                                 db!!.updateOrderTransaction(
                                     jObj["load_number"].asString, "1", ""
                                 )
                                 db!!.updateLoadRequestPost(
                                     jObj["load_number"].asString, "1"
                                 )
+                                db!!.updateLoadRequestIdPost(
+                                    response.body()!!["load_id"].asInt, jObj["load_number"].asString
+                                )
+                                db!!.updateLoadRequestIdItemPost(
+                                    response.body()!!["load_id"].asInt, jObj["load_number"].asString
+                                )
+                                    }catch (e:Exception){
+                                    db!!.updateLoadRequestIdPost(
+                                        response.body()!!["load_id"].asInt, jObj["load_number"].asString
+                                    )
+                                    db!!.updateLoadRequestIdItemPost(
+                                        response.body()!!["load_id"].asInt, jObj["load_number"].asString
+                                    )
+                                    }
                             } else {
                                 // Fail to Post
                                 Utils.logSyncData(
@@ -1950,7 +1975,12 @@ class SyncData : IntentService(TAG) {
                             "API Fail"
                         )
                     } catch (e: Exception) {
-
+                        db!!.updateInvoicePost(jObj["invoice_number"].asString, "2")
+                        db!!.updateInvoiceTransaction(
+                            jObj["invoice_number"].asString,
+                            "2",
+                            "API Fail"
+                        )
                     }
                     Constants.isInvoiceRequestSync = false
                 }
@@ -1995,18 +2025,19 @@ class SyncData : IntentService(TAG) {
                                         this@SyncData,
                                         "Direct Invoice Request Failed: " + jObj.toString()
                                     )
-                                    db!!.updateDirectInvoicePost(
-                                        jObj["invoice_number"].asString,
-                                        "2"
-                                    )
-                                    db!!.updateInvoiceTransaction(
-                                        jObj["invoice_number"].asString,
-                                        "2",
-                                        response.body()!!["Message"].asString
-                                    )
                                 } catch (e: Exception) {
 
                                 }
+                                db!!.updateDirectInvoicePost(
+                                    jObj["invoice_number"].asString,
+                                    "2"
+                                )
+                                db!!.updateInvoiceTransaction(
+                                    jObj["invoice_number"].asString,
+                                    "2",
+                                    response.body()!!["Message"].asString
+                                )
+
 
                             }
                         }
@@ -2018,26 +2049,26 @@ class SyncData : IntentService(TAG) {
                                 "Direct Invoice Request Failed: " + jObj.toString()
                             )
 
-                            if (response.errorBody() != null) {
-                                db!!.updateDirectInvoicePost(jObj["invoice_number"].asString, "2")
-                                db!!.updateInvoiceTransaction(
-                                    jObj["invoice_number"].asString,
-                                    "2",
-                                    "API Error while validating"
-                                )
-                            } else {
-                                // Fail to Post
-                                db!!.updateDirectInvoicePost(jObj["invoice_number"].asString, "2")
-                                db!!.updateInvoiceTransaction(
-                                    jObj["invoice_number"].asString,
-                                    "2",
-                                    "Error while validating"
-                                )
-                            }
+
                         } catch (e: Exception) {
 
                         }
-
+                        if (response.errorBody() != null) {
+                            db!!.updateDirectInvoicePost(jObj["invoice_number"].asString, "2")
+                            db!!.updateInvoiceTransaction(
+                                jObj["invoice_number"].asString,
+                                "2",
+                                "API Error while validating"
+                            )
+                        } else {
+                            // Fail to Post
+                            db!!.updateDirectInvoicePost(jObj["invoice_number"].asString, "2")
+                            db!!.updateInvoiceTransaction(
+                                jObj["invoice_number"].asString,
+                                "2",
+                                "Error while validating"
+                            )
+                        }
 
                     }
                     Constants.isDirectInvoiceRequestSync = false
@@ -2059,6 +2090,12 @@ class SyncData : IntentService(TAG) {
                         )
                     } catch (e: Exception) {
                         e.toString()
+                        db!!.updateDirectInvoicePost(jObj["invoice_number"].asString, "2")
+                        db!!.updateInvoiceTransaction(
+                            jObj["invoice_number"].asString,
+                            "2",
+                            "API Fail"
+                        )
                     }
                     Constants.isDirectInvoiceRequestSync = false
                 }
@@ -2152,7 +2189,12 @@ class SyncData : IntentService(TAG) {
                             "API Fail"
                         )
                     } catch (e: Exception) {
-
+                        db!!.updateSamplePost(jObj["invoice_number"].asString, "2")
+                        db!!.updateInvoiceTransaction(
+                            jObj["invoice_number"].asString,
+                            "2",
+                            "API Fail"
+                        )
                     }
                     Constants.isSampleRequestSync = false
                 }
@@ -2240,15 +2282,16 @@ class SyncData : IntentService(TAG) {
                             this@SyncData,
                             "Exchange Request Failed: " + jObj.toString()
                         )
-                        db!!.updateExchangePost(jObj["exchange_number"].asString, "2")
-                        db!!.updateExchangeTransaction(
-                            jObj["exchange_number"].asString,
-                            "2",
-                            "API Fail"
-                        )
                     } catch (e: Exception) {
 
                     }
+                    db!!.updateExchangePost(jObj["exchange_number"].asString, "2")
+                    db!!.updateExchangeTransaction(
+                        jObj["exchange_number"].asString,
+                        "2",
+                        "API Fail"
+                    )
+
                     Constants.isExchangeRequestSync = false
                 }
             })
@@ -2275,6 +2318,15 @@ class SyncData : IntentService(TAG) {
                                 )
                                 db!!.updateOrderPost(
                                     jObj["order_number"].asString, "1"
+                                )
+
+                                db!!.updateOrderIDPost(
+                                    jObj["order_number"].asString,
+                                    response.body()!!["order_id"].asInt
+                                )
+                                db!!.updateOrderItemIDPost(
+                                    jObj["order_number"].asString,
+                                    response.body()!!["order_id"].asInt
                                 )
                             } else {
                                 // Fail to Post
@@ -2423,15 +2475,16 @@ class SyncData : IntentService(TAG) {
                             this@SyncData,
                             "Return Request Failed: " + jObj.toString()
                         )
-                        db!!.updateReturnPost(jObj["return_number"].asString, "2")
-                        db!!.updateOrderTransaction(
-                            jObj["return_number"].asString,
-                            "2",
-                            "API Fail"
-                        )
                     } catch (e: Exception) {
 
                     }
+                    db!!.updateReturnPost(jObj["return_number"].asString, "2")
+                    db!!.updateOrderTransaction(
+                        jObj["return_number"].asString,
+                        "2",
+                        "API Fail"
+                    )
+
                     Constants.isReturnRequestSync = false
                 }
             })
@@ -2606,14 +2659,15 @@ class SyncData : IntentService(TAG) {
                             this@SyncData,
                             "Expense Request Failed: " + jObj.toString()
                         )
-                        db!!.updateExpensePost(jObj["expense_no"].asString, "2")
-                        db!!.updateExpenseTransaction(
-                            jObj["expense_no"].asString,
-                            "2",
-                            "API Fail"
-                        )
                     } catch (e: Exception) {
                     }
+                    db!!.updateExpensePost(jObj["expense_no"].asString, "2")
+                    db!!.updateExpenseTransaction(
+                        jObj["expense_no"].asString,
+                        "2",
+                        "API Fail"
+                    )
+
                     Constants.isExpenseSync = false
                 }
             })
@@ -3900,6 +3954,12 @@ class SyncData : IntentService(TAG) {
         val email: RequestBody =
             RequestBody.create(MediaType.parse("text/plain"), jObj.get("email").asString)
 
+        val estimated_revenue_stockholding: RequestBody =
+            RequestBody.create(
+                MediaType.parse("text/plain"),
+                jObj.get("estimated_revenue_stockholding").asString
+            )
+
         val estimated_stock_holding_ugx: RequestBody =
             RequestBody.create(
                 MediaType.parse("text/plain"),
@@ -3986,6 +4046,7 @@ class SyncData : IntentService(TAG) {
                 comments,
                 outlet_manager_con_no,
                 EDS_customer_from,
+                estimated_revenue_stockholding,
                 parts
             )
 
@@ -4332,7 +4393,10 @@ class SyncData : IntentService(TAG) {
         val erp_customer: RequestBody =
             RequestBody.create(MediaType.parse("text/plain"), jObj.get("efris_category").asString)
         val route_id: RequestBody =
-            RequestBody.create(MediaType.parse("text/plain"), jObj.get("route_id").asString)
+            RequestBody.create(
+                MediaType.parse("text/plain"),
+                jObj.get("route_id").asString
+            )
         val trip_id: RequestBody =
             RequestBody.create(MediaType.parse("text/plain"), jObj.get("trip_id").asString)
         val warehouse: RequestBody =
@@ -4344,6 +4408,26 @@ class SyncData : IntentService(TAG) {
 
         val email: RequestBody =
             RequestBody.create(MediaType.parse("text/plain"), jObj.get("email").asString)
+
+      /*  val estimated_stock_holding_scale: RequestBody =
+            RequestBody.create(
+                MediaType.parse("text/plain"),
+                jObj.get("estimated_revenue_stockholding").asString
+            )*/
+        val estimatedStockHolding = if (
+            jObj.has("estimated_revenue_stockholding") &&
+            !jObj.get("estimated_revenue_stockholding").isJsonNull
+        ) {
+            jObj.get("estimated_revenue_stockholding").asString
+        } else {
+            ""
+        }
+
+        val estimated_stock_holding_scale: RequestBody =
+            RequestBody.create(
+                MediaType.parse("text/plain"),
+                estimatedStockHolding
+            )
 
         val estimated_stock_holding_ugx: RequestBody =
             RequestBody.create(
@@ -4369,8 +4453,12 @@ class SyncData : IntentService(TAG) {
             )
         val language: RequestBody =
             RequestBody.create(MediaType.parse("text/plain"), jObj.get("language").asString)
-        val comments: RequestBody =
-            RequestBody.create(MediaType.parse("text/plain"), jObj.get("comments").asString)
+        /* val comments: RequestBody =
+             RequestBody.create(MediaType.parse("text/plain"), jObj.get("comments").asString)
+       */
+        val commentText = jObj.get("comments")?.takeIf { !it.isJsonNull }?.asString ?: ""
+        val comments = RequestBody.create(MediaType.parse("text/plain"), commentText)
+
         val outlet_manager_con_no: RequestBody =
             RequestBody.create(
                 MediaType.parse("text/plain"),
@@ -4379,13 +4467,29 @@ class SyncData : IntentService(TAG) {
 
         val customer_id: RequestBody =
             RequestBody.create(MediaType.parse("text/plain"), jObj.get("customer_id").asString)
+        /* val EDS_customer_from: RequestBody =
+             RequestBody.create(
+                 MediaType.parse("text/plain"),
+                 jObj.get("EDS_customer_from").asString
+             )*/
+        val edsCustomerFromText = jObj.get("EDS_customer_from")
+            ?.takeIf { !it.isJsonNull }
+            ?.asString
+            ?: ""   // fallback value
+
         val EDS_customer_from: RequestBody =
-            RequestBody.create(
-                MediaType.parse("text/plain"),
-                jObj.get("EDS_customer_from").asString
-            )
+            RequestBody.create(MediaType.parse("text/plain"), edsCustomerFromText)
+
+        /*   val status: RequestBody =
+               RequestBody.create(MediaType.parse("text/plain"), jObj.get("status").asString)*/
+        val statusText = jObj.get("status")
+            ?.takeIf { !it.isJsonNull }
+            ?.asString
+            ?: ""   // fallback value (empty string if null)
+
         val status: RequestBody =
-            RequestBody.create(MediaType.parse("text/plain"), jObj.get("status").asString)
+            RequestBody.create(MediaType.parse("text/plain"), statusText)
+
         var parts: MultipartBody.Part? = null
 
         // add dynamic amount
@@ -4435,6 +4539,7 @@ class SyncData : IntentService(TAG) {
                 customer_id,
                 EDS_customer_from,
                 status,
+                estimated_stock_holding_scale,
                 parts
             )
 
@@ -5129,11 +5234,24 @@ class SyncData : IntentService(TAG) {
         map["deposit_type"] =
             RequestBody.create(MediaType.parse("text/plain"), jObj.get("deposit_type").asString)
 
-        map["latitude"] = RequestBody.create(MediaType.parse("text/plain"), AppConstants.Longitude)
-        map["longitude"] = RequestBody.create(MediaType.parse("text/plain"), AppConstants.Longitude)
+        map["latitude"] =
+            RequestBody.create(MediaType.parse("text/plain"), jObj.get("latitude").asString)
+        map["longitude"] =
+            RequestBody.create(MediaType.parse("text/plain"), jObj.get("longitude").asString)
+        map["latitude"] =
+            RequestBody.create(MediaType.parse("text/plain"), jObj.get("latitude").asString)
 
+        System.out.println("map" + map.toString())
 
-        println(map.toString())
+        for ((key, requestBody) in map) {
+            try {
+                val buffer = okio.Buffer()
+                requestBody.writeTo(buffer)
+                Log.e("REQUEST_PARAM", "$key = ${buffer.readUtf8()}")
+            } catch (e: Exception) {
+                Log.e("REQUEST_PARAM", "$key = unable to read")
+            }
+        }
 
         ApiClient.getClient(this).postSaveDeposit(
             map,
@@ -5376,18 +5494,19 @@ class SyncData : IntentService(TAG) {
                                         this@SyncData,
                                         "Collection Request Failed: " + jObj.toString()
                                     )
-                                    db!!.updateCollectionPost(
-                                        jObj["collection_number"].asString,
-                                        "2"
-                                    )
-                                    db!!.updateCollectionTransaction(
-                                        jObj["collection_number"].asString,
-                                        "2",
-                                        response.body()!!["Message"].asString
-                                    )
+
                                 } catch (e: Exception) {
 
                                 }
+                                db!!.updateCollectionPost(
+                                    jObj["collection_number"].asString,
+                                    "2"
+                                )
+                                db!!.updateCollectionTransaction(
+                                    jObj["collection_number"].asString,
+                                    "2",
+                                    response.body()!!["Message"].asString
+                                )
                             }
                         }
                     } else {
@@ -5398,24 +5517,26 @@ class SyncData : IntentService(TAG) {
                                 "Collection Request Failed: " + jObj.toString()
                             )
 
-                            if (response.errorBody() != null) {
-                                db!!.updateCollectionPost(jObj["collection_number"].asString, "2")
-                                db!!.updateCollectionTransaction(
-                                    jObj["collection_number"].asString,
-                                    "2",
-                                    "API Error while validating"
-                                )
-                            } else {
-                                // Fail to Post
-                                db!!.updateCollectionPost(jObj["collection_number"].asString, "2")
-                                db!!.updateCollectionTransaction(
-                                    jObj["collection_number"].asString,
-                                    "2",
-                                    "Error while validating"
-                                )
-                            }
+
                         } catch (e: Exception) {
 
+                        }
+
+                        if (response.errorBody() != null) {
+                            db!!.updateCollectionPost(jObj["collection_number"].asString, "2")
+                            db!!.updateCollectionTransaction(
+                                jObj["collection_number"].asString,
+                                "2",
+                                "API Error while validating"
+                            )
+                        } else {
+                            // Fail to Post
+                            db!!.updateCollectionPost(jObj["collection_number"].asString, "2")
+                            db!!.updateCollectionTransaction(
+                                jObj["collection_number"].asString,
+                                "2",
+                                "Error while validating"
+                            )
                         }
 
                     }
@@ -5430,15 +5551,17 @@ class SyncData : IntentService(TAG) {
                             this@SyncData,
                             "Collection Request Failed: " + jObj.toString()
                         )
-                        db!!.updateCollectionPost(jObj["collection_number"].asString, "2")
-                        db!!.updateCollectionTransaction(
-                            jObj["collection_number"].asString,
-                            "2",
-                            "API Fail"
-                        )
+
                     } catch (e: Exception) {
 
                     }
+
+                    db!!.updateCollectionPost(jObj["collection_number"].asString, "2")
+                    db!!.updateCollectionTransaction(
+                        jObj["collection_number"].asString,
+                        "2",
+                        "API Fail"
+                    )
                     Constants.isCollectionRequestSync = false
                     sendBroadcast(intent)
                 }
@@ -5474,18 +5597,19 @@ class SyncData : IntentService(TAG) {
                                         this@SyncData,
                                         "Collection Request Failed: " + jObj.toString()
                                     )
-                                    db!!.updateCollectionPost(
-                                        jObj["collection_number"].asString,
-                                        "2"
-                                    )
-                                    db!!.updateCollectionTransaction(
-                                        jObj["collection_number"].asString,
-                                        "2",
-                                        response.body()!!["Message"].asString
-                                    )
                                 } catch (e: Exception) {
 
                                 }
+                                db!!.updateCollectionPost(
+                                    jObj["collection_number"].asString,
+                                    "2"
+                                )
+                                db!!.updateCollectionTransaction(
+                                    jObj["collection_number"].asString,
+                                    "2",
+                                    response.body()!!["Message"].asString
+                                )
+
                             }
                         }
                     } else {
@@ -5495,24 +5619,26 @@ class SyncData : IntentService(TAG) {
                                 this@SyncData,
                                 "Collection Request Failed: " + jObj.toString()
                             )
-                            if (response.errorBody() != null) {
-                                db!!.updateCollectionPost(jObj["collection_number"].asString, "2")
-                                db!!.updateCollectionTransaction(
-                                    jObj["collection_number"].asString,
-                                    "2",
-                                    "API Error while validating"
-                                )
-                            } else {
-                                // Fail to Post
-                                db!!.updateCollectionPost(jObj["collection_number"].asString, "2")
-                                db!!.updateCollectionTransaction(
-                                    jObj["collection_number"].asString,
-                                    "2",
-                                    "Error while validating"
-                                )
-                            }
+
                         } catch (e: Exception) {
 
+                        }
+
+                        if (response.errorBody() != null) {
+                            db!!.updateCollectionPost(jObj["collection_number"].asString, "2")
+                            db!!.updateCollectionTransaction(
+                                jObj["collection_number"].asString,
+                                "2",
+                                "API Error while validating"
+                            )
+                        } else {
+                            // Fail to Post
+                            db!!.updateCollectionPost(jObj["collection_number"].asString, "2")
+                            db!!.updateCollectionTransaction(
+                                jObj["collection_number"].asString,
+                                "2",
+                                "Error while validating"
+                            )
                         }
 
                     }
@@ -5523,21 +5649,20 @@ class SyncData : IntentService(TAG) {
                 override fun onFailure(call: Call<JsonObject>, error: Throwable) {
                     // Fail to Post
                     try {
-
-
                         Utils.logSyncData(
                             this@SyncData,
                             "Collection Request Failed: " + jObj.toString()
                         )
-                        db!!.updateCollectionPost(jObj["collection_number"].asString, "2")
-                        db!!.updateCollectionTransaction(
-                            jObj["collection_number"].asString,
-                            "2",
-                            "API Fail"
-                        )
+
                     } catch (e: Exception) {
 
                     }
+                    db!!.updateCollectionPost(jObj["collection_number"].asString, "2")
+                    db!!.updateCollectionTransaction(
+                        jObj["collection_number"].asString,
+                        "2",
+                        "API Fail"
+                    )
                     Constants.isCollectionRequestSync = false
                     sendBroadcast(intent)
                 }

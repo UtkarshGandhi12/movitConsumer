@@ -4,6 +4,7 @@ import android.Manifest
 import android.content.DialogInterface
 import android.content.Intent
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.os.Environment
 import android.provider.MediaStore
@@ -17,14 +18,10 @@ import androidx.core.content.FileProvider
 import com.elitesoft.salessystem.BuildConfig
 import com.elitesoft.salessystem.common.BaseActivity
 import com.elitesoft.salessystem.common.Constants
-import com.elitesoft.salessystem.common.MyApplication
-import com.elitesoft.salessystem.databinding.ActivityAddCustomerBinding
 import com.elitesoft.salessystem.databinding.ActivityAddEdsCustomerBinding
 import com.elitesoft.salessystem.model.*
-import com.elitesoft.salessystem.restAPI.ApiClient
 import com.elitesoft.salessystem.utils.FileCompressor
 import com.elitesoft.salessystem.utils.Utils
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.gson.Gson
 import com.google.mlkit.vision.barcode.common.Barcode
 import com.google.mlkit.vision.codescanner.GmsBarcodeScanner
@@ -35,9 +32,6 @@ import com.karumi.dexter.MultiplePermissionsReport
 import com.karumi.dexter.PermissionToken
 import com.karumi.dexter.listener.PermissionRequest
 import com.karumi.dexter.listener.multi.MultiplePermissionsListener
-import retrofit2.Call
-import retrofit2.Callback
-import retrofit2.Response
 import java.io.File
 import java.io.IOException
 import java.text.SimpleDateFormat
@@ -92,6 +86,7 @@ class EditEdsCustomerActivity : BaseActivity() {
     var arrSubCategory = arrayOfNulls<String>(0)
     var mSubCategoryId = ""
     private lateinit var scanner: GmsBarcodeScanner
+    var arrEstimatedScale = arrayOfNulls<String>(0)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -133,8 +128,9 @@ class EditEdsCustomerActivity : BaseActivity() {
         getEFrISData()
         getCustStatusData()
         getWarehouse()
+        getEstimatedScale()
 
-        binding.layAttend.visibility=View.GONE
+        binding.layAttend.visibility = View.GONE
         binding.lytTrip.visibility = View.GONE
         binding.btnBeginTrip.visibility = View.GONE
         if (mPreferenceManager!!.getUserInfo()!!.data.salesman_type_id.equals("29")) {
@@ -163,6 +159,10 @@ class EditEdsCustomerActivity : BaseActivity() {
             mWarehouseId = mPreferenceManager!!.getString(Constants.EDS_WAREHOUSE_ID).toString()
             binding.layname.visibility = View.GONE
             binding.layedtCustName.visibility = View.GONE
+            binding.lytEstimatedQue.visibility = View.GONE
+            binding.layVExque.visibility=View.GONE
+            binding.layedscode1.visibility=View.VISIBLE
+            binding.layedscode12.visibility=View.VISIBLE
             getEdsTredData(mRouteId)
         } else {
             binding.layCustNo.visibility = View.GONE
@@ -187,6 +187,10 @@ class EditEdsCustomerActivity : BaseActivity() {
             binding.layedtCustcode.visibility = View.GONE
             binding.layname.visibility = View.VISIBLE
             binding.layedtCustName.visibility = View.VISIBLE
+            binding.lytEstimatedQue.visibility = View.GONE
+            binding.layVExque.visibility=View.GONE
+            binding.layedscode1.visibility=View.GONE
+            binding.layedscode12.visibility=View.GONE
 
             binding.lbloutletname.text = "Outlet Name"
             binding.lblownername.text = "Owner Name"
@@ -195,9 +199,9 @@ class EditEdsCustomerActivity : BaseActivity() {
 
             binding.edtOutlet.setText(customerObj!!.customerName.toString())
             binding.edtOwnerPh.setText(customerObj!!.phone.toString())
-            mWarehouseId= mPreferenceManager!!.getString(Constants.WAREHOUSE_ID).toString()
+            mWarehouseId = mPreferenceManager!!.getString(Constants.WAREHOUSE_ID).toString()
             mTredingId = customerObj!!.trading_center_id
-            System.out.println("cc-->"+customerObj!!.trading_name)
+            System.out.println("cc-->" + customerObj!!.trading_name)
             for (i in 0 until arrTredingData.size) {
                 if (customerObj!!.trading_center_id.equals(arrTredingData.get(i).id.toString())) {
                     binding.txtTreding.text =
@@ -205,6 +209,46 @@ class EditEdsCustomerActivity : BaseActivity() {
                     mTredingId = customerObj!!.trading_center_id
                 }
             }
+        }
+
+        binding.lytEstimatedQue.setOnClickListener {
+            builder = AlertDialog.Builder(this@EditEdsCustomerActivity)
+            builder!!.setTitle("Select Estimated Revenue and Stockholding Scale")
+            builder!!.setItems(arrEstimatedScale,
+                DialogInterface.OnClickListener { dialog, which ->
+                    binding.txtEstimatedque.text = arrEstimatedScale[which]
+                })
+
+            // create and show the alert dialog
+            val dialog = builder!!.create()
+            dialog.show()
+        }
+
+
+        binding.layEdtstock.setOnClickListener {
+            builder = AlertDialog.Builder(this@EditEdsCustomerActivity)
+            builder!!.setTitle("Select Estimated Stock Holding UGX")
+            builder!!.setItems(arrEstimatedScale,
+                DialogInterface.OnClickListener { dialog, which ->
+                    binding.edtStockHolding.text = arrEstimatedScale[which]
+                })
+
+            // create and show the alert dialog
+            val dialog = builder!!.create()
+            dialog.show()
+        }
+
+        binding.layEdtRevnue.setOnClickListener {
+            builder = AlertDialog.Builder(this@EditEdsCustomerActivity)
+            builder!!.setTitle("Select Estimated Monthly Revenue")
+            builder!!.setItems(arrEstimatedScale,
+                DialogInterface.OnClickListener { dialog, which ->
+                    binding.edtStockRevenue.text = arrEstimatedScale[which]
+                })
+
+            // create and show the alert dialog
+            val dialog = builder!!.create()
+            dialog.show()
         }
 
 
@@ -233,10 +277,10 @@ class EditEdsCustomerActivity : BaseActivity() {
         binding.edtCustNumber.text = mCustomerNo
         binding.txtLanguage.text = customerObj!!.language_name
         binding.txtStatus.text = customerObj!!.cus_status
-        meStatus=customerObj!!.cus_status
+        meStatus = customerObj!!.cus_status
 
 
-        System.out.println("name-->"+customerObj!!.outlet_manager_name!!.toString())
+        System.out.println("name-->" + customerObj!!.outlet_manager_name!!.toString())
 
         val options = GmsBarcodeScannerOptions.Builder()
             .setBarcodeFormats(Barcode.FORMAT_QR_CODE)
@@ -253,6 +297,13 @@ class EditEdsCustomerActivity : BaseActivity() {
             selectImage()
         }
 
+        if (binding.txtEFType.text.toString().trim() == "B2B") {
+            meftype = "1"
+        }   else if (binding.txtEFType.text.toString().trim() == "B2C") {
+            meftype = "2"
+        } else {
+            meftype = "3"
+        }
 
         binding.lytPaymentTerm.setOnClickListener {
             builder = AlertDialog.Builder(this@EditEdsCustomerActivity)
@@ -400,6 +451,13 @@ class EditEdsCustomerActivity : BaseActivity() {
             }
         }
 
+        for (i in 0 until arrSubCategoryData.size) {
+            if (customerObj!!.customer_sub_category.equals(arrSubCategoryData.get(i).sub_category_id.toString())) {
+                binding.txtSubCategory.text = arrSubCategoryData.get(i).customer_sub_category_name
+                mSubCategoryId = customerObj!!.customer_category_id
+            }
+        }
+
 
         for (i in 0 until arrLanguageData.size) {
             if (customerObj!!.language_id.equals(arrLanguageData.get(i).id.toString())) {
@@ -431,16 +489,16 @@ class EditEdsCustomerActivity : BaseActivity() {
 
         if (customerObj!!.efris_category == "1") {
             binding.txtEFType.text = arrEfris[0]
-            meftype = arrEfris[0]!!
+            meftype ="1"
         } else if (customerObj!!.efris_category == "2") {
             binding.txtEFType.text = arrEfris[1]
-            meftype = arrEfris[1]!!
+            meftype = "2"
         } else if (customerObj!!.efris_category == "3") {
             binding.txtEFType.text = arrEfris[2]
-            meftype = arrEfris[2]!!
+            meftype = "3"
         } else {
             binding.txtEFType.text = arrEfris[0]
-            meftype = arrEfris[0]!!
+            meftype = "1"
         }
 
         binding.lytWarehouse.setOnClickListener {
@@ -509,6 +567,10 @@ class EditEdsCustomerActivity : BaseActivity() {
 
         binding.btnAdd.setOnClickListener {
 
+            if(binding.edtStockHolding.text.toString()=="Estimated Stock Holding UGX"){
+                binding.edtStockHolding.text=""
+            }
+
             if (isValid()) {
 
                 /* db!!.edsRouteEditCustomer(
@@ -545,7 +607,7 @@ class EditEdsCustomerActivity : BaseActivity() {
                 } else {
                     cust_name = binding.edtCustName.text.toString();
                 }
-                System.out.println("status--> "+meStatus)
+                System.out.println("status--> " + meStatus)
                 db!!.edsRouteEditCustomer(
                     customerObj!!.customerId.toString(),
                     mCustomerNo,
@@ -580,7 +642,8 @@ class EditEdsCustomerActivity : BaseActivity() {
                     meStatus,
                     binding.edtEdsComment.text.toString(),
                     binding.edtEdsCustCode.text.toString(),
-                    mWarehouseId
+                    mWarehouseId,
+                    binding.txtEstimatedque.text.toString()
 
                 )
 
@@ -643,6 +706,15 @@ class EditEdsCustomerActivity : BaseActivity() {
                 i++
             }
         }
+    }
+
+    private fun getEstimatedScale() {
+        arrEstimatedScale = arrayOfNulls<String>(5)
+        arrEstimatedScale[0] = "Below 100k"
+        arrEstimatedScale[1] = "Btn 200k- 500k"
+        arrEstimatedScale[2] = "Btn 500k- 2M"
+        arrEstimatedScale[3] = "Btn 2M- 5M"
+        arrEstimatedScale[4] = "Above 5M"
     }
 
     private fun getRoute(mWarehouse: String) {
@@ -759,9 +831,17 @@ class EditEdsCustomerActivity : BaseActivity() {
     }
 
     private fun isValid(): Boolean {
+        System.out.println("mobile-->"+customerCode)
+        var mobile_check = db!!.getMobileNumber(customerCode.toString())
+        System.out.println("mobile-->"+customerObj!!.phone)
 
-
-        if (binding.edtOutlet.text.toString().trim().isEmpty()) {
+       /* if(binding.edtMobile.text.toString()!=mobile_check){
+            var check= db!!.checkEDSMobileCheckUpdate(binding.edtMobile.text.toString())
+            if(db!!.checkEDSMobileCheckUpdate(binding.edtMobile.text.toString())){
+                showSnackBar(this, "Mobile Number Already Exists.")
+                return false
+            }
+        }else*/ if (binding.edtOutlet.text.toString().trim().isEmpty()) {
             showSnackBar(this, "Please Enter Outlet name!")
             return false
         } else if (binding.edtOwenr.text.toString().trim().isEmpty()) {
@@ -773,7 +853,17 @@ class EditEdsCustomerActivity : BaseActivity() {
         } else if (binding.edtMobile.text.toString().trim().isEmpty()) {
             showSnackBar(this, "Please Enter Mobile Number!")
             return false
-        } else if (mPaymentTermId.isEmpty()) {
+        } else if (binding.edtMobile.text.toString().trim().length != 10) {
+            if (mPreferenceManager!!.getUserInfo()!!.data.salesman_type_id.equals("29")) {
+                showSnackBar(this, "Please enter a valid 10-digit mobile number!")
+                return false
+            }else{
+                return true
+            }
+        }/* else if (db!!.checkEDSMobileCheck(binding.edtMobile.text.toString())) {
+            showSnackBar(this, "Mobile Number Already Exists.")
+            return false
+        }*/ else if (mPaymentTermId.isEmpty()) {
             showSnackBar(this, "Please Select Payment Term")
             return false
         } else if (mTredingId.isEmpty()) {
@@ -785,7 +875,14 @@ class EditEdsCustomerActivity : BaseActivity() {
         } else if (mCategoryId.isEmpty()) {
             showSnackBar(this, "Please Select Customer Category")
             return false
-        } /*else if (mPaymentTermId != "3") {
+        } else if (db!!.checkEDSCode(binding.edtEdsCustCode.text.toString())) {
+            showSnackBar(
+                this,
+                "EDS code already linked to another customer. Please scan a different QR code"
+            )
+            return false
+        }
+        /*else if (mPaymentTermId != "3") {
             if (binding.edtLimit.text.toString().trim().isEmpty()) {
                 showSnackBar(this, "Please Enter credit Limit")
                 return false
@@ -925,6 +1022,51 @@ class EditEdsCustomerActivity : BaseActivity() {
      * On permanent denial opens settings dialog
      */
     private fun requestStoragePermission(isCamera: Boolean) {
+
+        val permissions = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            mutableListOf(
+                Manifest.permission.CAMERA,
+                Manifest.permission.READ_MEDIA_IMAGES
+            )
+        } else {
+            mutableListOf(
+                Manifest.permission.CAMERA,
+                Manifest.permission.READ_EXTERNAL_STORAGE,
+                Manifest.permission.WRITE_EXTERNAL_STORAGE
+            )
+        }
+
+        Dexter.withActivity(this)
+            .withPermissions(permissions)
+            .withListener(object : MultiplePermissionsListener {
+
+                override fun onPermissionsChecked(report: MultiplePermissionsReport) {
+                    if (report.areAllPermissionsGranted()) {
+                        if (isCamera) {
+                            dispatchTakePictureIntent()
+                        } else {
+                            dispatchGalleryIntent()
+                        }
+                    }
+
+                    if (report.isAnyPermissionPermanentlyDenied) {
+                        showSettingsDialog()
+                    }
+                }
+
+                override fun onPermissionRationaleShouldBeShown(
+                    permissions: List<PermissionRequest>,
+                    token: PermissionToken
+                ) {
+                    token.continuePermissionRequest()
+                }
+            })
+            .withErrorListener {
+                Toast.makeText(this, "Permission error", Toast.LENGTH_SHORT).show()
+            }
+            .check()
+    }
+    private fun requestStoragePermission1(isCamera: Boolean) {
         Dexter.withActivity(this)
             .withPermissions(
                 Manifest.permission.READ_EXTERNAL_STORAGE,
@@ -993,9 +1135,17 @@ class EditEdsCustomerActivity : BaseActivity() {
         scanner.startScan()
             .addOnSuccessListener { barcode ->
                 val rawValue = barcode.rawValue
-                binding.edtEdsCustCode.setText(rawValue.toString())
-                binding.edtEdsCustCode.isFocusable=false
-                binding.edtEdsCustCode.isClickable=false
+                if (db!!.checkEDSCode(rawValue.toString())) {
+                    Utils.displayAlert(
+                        this@EditEdsCustomerActivity,
+                        "EDS code already linked to another customer. Please scan a different QR code"
+                    )
+
+                } else {
+                    binding.edtEdsCustCode.setText(rawValue.toString())
+                    binding.edtEdsCustCode.isFocusable = false
+                    binding.edtEdsCustCode.isClickable = false
+                }
 
             }
             .addOnCanceledListener {

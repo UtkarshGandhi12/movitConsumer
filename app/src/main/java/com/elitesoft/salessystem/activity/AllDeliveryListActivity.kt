@@ -30,7 +30,6 @@ import androidx.appcompat.widget.SearchView
 import androidx.core.content.FileProvider
 import androidx.core.view.MenuItemCompat
 import androidx.recyclerview.widget.LinearLayoutManager
-import com.elitesoft.salessystem.BuildConfig
 import com.elitesoft.salessystem.R
 import com.elitesoft.salessystem.adapter.DeliveryAdapter
 import com.elitesoft.salessystem.common.AppConstants
@@ -52,6 +51,7 @@ import com.google.android.gms.maps.model.LatLng
 import com.google.gson.Gson
 import com.google.gson.JsonIOException
 import com.google.gson.JsonObject
+import com.karumi.dexter.BuildConfig
 import com.karumi.dexter.Dexter
 import com.karumi.dexter.MultiplePermissionsReport
 import com.karumi.dexter.PermissionToken

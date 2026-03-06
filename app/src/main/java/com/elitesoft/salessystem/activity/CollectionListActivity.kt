@@ -15,6 +15,7 @@ import androidx.appcompat.app.AlertDialog
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.elitesoft.salessystem.R
 import com.elitesoft.salessystem.adapter.CommonAdapter
+import com.elitesoft.salessystem.common.AppConstants
 import com.elitesoft.salessystem.common.BaseActivity
 import com.elitesoft.salessystem.common.Constants
 import com.elitesoft.salessystem.common.MyApplication
@@ -26,6 +27,7 @@ import com.elitesoft.salessystem.model.CustomerData
 import com.elitesoft.salessystem.model.Transaction
 import com.elitesoft.salessystem.printer.PrintLog
 import com.elitesoft.salessystem.printer.TanzaniaPrintLog
+import com.elitesoft.salessystem.utils.PrinterHelper
 import com.elitesoft.salessystem.utils.Utils
 import com.github.gcacace.signaturepad.views.SignaturePad
 import com.google.gson.Gson
@@ -172,7 +174,7 @@ class CollectionListActivity : BaseActivity() {
 
         paidAmt = binding.edtAmount.text.toString()
 
-        if (collectionNo.isEmpty())
+      /*  if (collectionNo.isEmpty())
             Log.e(
                 "collectionno",
                 mPreferenceManager!!.getString(Constants.COLLECTION_FROM_LAST).toString()
@@ -181,7 +183,9 @@ class CollectionListActivity : BaseActivity() {
             Utils.getLastIndex(
                 mPreferenceManager!!.getString(Constants.COLLECTION_FROM_LAST).toString(),
                 "collection"
-            )
+            )*/
+
+        collectionNo=db!!.generateCollectionNumber()
 
 
         if (collectionType == "2") {
@@ -219,7 +223,9 @@ class CollectionListActivity : BaseActivity() {
             mobile_name,
             mobile_number,
             str_image_bit,
-            mPreferenceManager!!.getString(Constants.TRIPID).toString()
+            mPreferenceManager!!.getString(Constants.TRIPID).toString(),
+            AppConstants.Longitude,
+            AppConstants.Latitude
         )
 
         var data: JSONObject? = null
@@ -295,7 +301,12 @@ class CollectionListActivity : BaseActivity() {
                             this@CollectionListActivity
                         )
                         printObject.execute("", jsonArray)
-                    }else{
+                    }else if (printer_configue == "ssevdv") {
+                        val printObject = PrinterHelper(
+                            this@CollectionListActivity, this@CollectionListActivity
+                        )
+                        printObject.execute("", jsonArray)
+                    } else{
                         val printObject = TanzaniaPrintLog(
                             this@CollectionListActivity,
                             this@CollectionListActivity

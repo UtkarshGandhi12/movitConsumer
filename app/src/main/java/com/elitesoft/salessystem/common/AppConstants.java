@@ -17,6 +17,7 @@ public class AppConstants {
     public static final String STARTDATE = "startDate";
     public static final String IS_ENDDAY = "isEndDay";
 
+    public static  String CUSTOMER_WISE_DISCOUNT = "customr_wise_discount";
     public static  String APP_NEW_VERSION = "app_new_version";
 
 }

@@ -228,6 +228,8 @@ class SalesActivity : BaseActivity(), OnItemClickListener {
                     Gson().toJson(brandItemList!![itemBrandPosition].itemSelectUOM)
                 )
                 this.putExtra("cust_cat_id",customerCatId)
+                this.putExtra("cust_below",mCustomer!!.discount_below_60k)
+                this.putExtra("cust_above",mCustomer!!.discount_above_60k)
                 this.putExtra("type", "Sale")
             },
             intentCode

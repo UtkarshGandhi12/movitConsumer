@@ -223,7 +223,7 @@ class MechandiserDashboardActivity : BaseActivity(), OnItemClickListener {
         var drawable =
             menu!!.findItem(R.id.action_logout).icon
 
-        drawable = DrawableCompat.wrap(drawable)
+        drawable = DrawableCompat.wrap(drawable!!)
         DrawableCompat.setTint(drawable, color)
         menu!!.findItem(R.id.action_logout).icon = drawable
         return super.onCreateOptionsMenu(menu)

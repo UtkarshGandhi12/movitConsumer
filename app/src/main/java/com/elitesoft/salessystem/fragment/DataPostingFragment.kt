@@ -43,7 +43,6 @@ import com.elitesoft.salessystem.model.Transaction
 import com.elitesoft.salessystem.printer.PrintLog
 import com.elitesoft.salessystem.printer.TanzaniaPrintLog
 import com.elitesoft.salessystem.restAPI.ApiClient
-import com.elitesoft.salessystem.sync.BackgroundSync
 import com.elitesoft.salessystem.sync.SyncData
 import com.elitesoft.salessystem.utils.PrinterHelper
 import com.elitesoft.salessystem.utils.Utils
@@ -98,7 +97,7 @@ class DataPostingFragment : Fragment() {
     var fdn_code: String = ""
     var fdn_QR: String = ""
     var discountAmt_send: Double = 0.0
-    var printer_configue:String=""
+    var printer_configue: String = ""
 
     @RequiresApi(Build.VERSION_CODES.O)
     override fun onCreateView(
@@ -142,21 +141,14 @@ class DataPostingFragment : Fragment() {
         }
 
         binding.btnSync.setOnClickListener {
-
-           /* if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                requireContext().startForegroundService(Intent(context, BackgroundSync::class.java))
-            } else {
-                requireContext().startService(Intent(context, BackgroundSync::class.java))
-            }*/
             getCustomerList()
             for (i in 0 until arrData.size) {
                 Log.e("datapost", arrData[i].tr_is_posted + " " + arrData[i].tr_isCheck)
                 val item = arrData[i]
-                if (item.tr_isCheck == "true"||item.tr_isCheck == "false") {
+                if (item.tr_isCheck == "true" || item.tr_isCheck == "false") {
                     if ((item.tr_is_posted == "Fail" || item.tr_is_posted == "No"
                                 || item.tr_is_posted == "")
                     ) {
-
                         when (item.tr_type) {
                             Constants.TRANSACTION_TYPES.LoadConfirmation_TR -> db!!.markForLoadConnfirmPost(
                                 item.tr_invoice_id!!
@@ -173,6 +165,7 @@ class DataPostingFragment : Fragment() {
                             Constants.TRANSACTION_TYPES.TT_DIRECT_INVOICE_REQUEST -> db!!.markForDirectInvoicePost(
                                 item.tr_invoice_id!!
                             )
+
                             Constants.TRANSACTION_TYPES.TT_CASH_DEPOSIT -> db!!.markForCashDepositPost(
                                 item.tr_order_id!!
                             )
@@ -529,7 +522,7 @@ class DataPostingFragment : Fragment() {
 
                     (holder.binding).layShareJson.setOnClickListener {
 
-                        System.out.println("pp->"+item.tr_invoice_id)
+                        System.out.println("pp->" + item.tr_invoice_id)
                         val jObj = getDirectInvoiceForPost(item.tr_invoice_id!!)
                         Log.d("responseBodyss", "Body: ${jObj}")
                         //renderPdf(jObj.toString())
@@ -682,11 +675,10 @@ class DataPostingFragment : Fragment() {
                     (holder.binding).tvTransaction.setText(item.tr_order_id)
 
                     (holder.binding).layShareJson.setOnClickListener {
+
                         val jObj = getUnloadForPost(item.tr_order_id!!)
                         Log.d("responseBodyss", "Body: ${jObj}")
-                        // renderPdf(jObj.toString())
                         val jsonFile = writeJsonToFile(context, jObj.toString(), item.tr_order_id!!)
-                        // Share the file via WhatsApp
                         jsonFile?.let {
                             shareFile(context, it)
                         }
@@ -813,7 +805,7 @@ class DataPostingFragment : Fragment() {
             if (item.tr_is_posted.equals("Yes")) {
                 (holder.binding).ivSync.setImageResource(R.drawable.ic_icon_verified_sel)
                 (holder.binding).ivInfo.visibility = View.GONE
-                (holder.binding).layShareJson.visibility = View.GONE
+                (holder.binding).layShareJson.visibility = View.VISIBLE
             } else if (item.tr_is_posted.equals("Fail")) {
                 (holder.binding).ivSync.setImageResource(R.drawable.ic_action_sync)
                 (holder.binding).ivInfo.visibility = View.VISIBLE
@@ -840,13 +832,13 @@ class DataPostingFragment : Fragment() {
 
                     var jsonString = item.tr_printData
                     jsonString = Utils.decodeString(jsonString!!.replace("%".toRegex(), "123ABC"))
-                    try{
+                    try {
                         val jsonObject = JSONObject(jsonString.replace("123ABC".toRegex(), "%"))
                         jsonArray = jsonObject.getJSONArray("data")
-                    }catch (e:Exception){
+                    } catch (e: Exception) {
                         /*val jsonObject = JSONObject(jsonString)
                         jsonArray = jsonObject.getJSONArray("data")*/
-                        System.out.println("p->"+e.toString())
+                        System.out.println("p->" + e.toString())
                     }
 
 
@@ -858,16 +850,22 @@ class DataPostingFragment : Fragment() {
 
                             if (selection.equals("yes", ignoreCase = true)) {
                                 if (printer_configue == "movit") {
-                                  /*  val printObject = PrintLog(
-                                        requireContext(),
-                                        activity!!
-                                    )*/
+                                    /*  val printObject = PrintLog(
+                                          requireContext(),
+                                          activity!!
+                                      )*/
                                     val printObject = TanzaniaPrintLog(
                                         requireContext(),
                                         activity!!
                                     )
                                     printObject.execute("", jsonArray)
-                                }else{
+                                } else if (printer_configue == "ssevdv") {
+                                    val printObject = PrinterHelper(
+                                        requireContext(),
+                                        activity!!
+                                    )
+                                    printObject.execute("", jsonArray)
+                                } else {
                                     val printObject = TanzaniaPrintLog(
                                         requireContext(),
                                         activity!!
@@ -885,11 +883,11 @@ class DataPostingFragment : Fragment() {
             }
 
             holder.binding.ivSync.setOnClickListener {
-            /*    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                    context.startForegroundService(Intent(context, BackgroundSync::class.java))
-                } else {
-                    context.startService(Intent(context, BackgroundSync::class.java))
-                }*/
+                /*    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                        context.startForegroundService(Intent(context, BackgroundSync::class.java))
+                    } else {
+                        context.startService(Intent(context, BackgroundSync::class.java))
+                    }*/
                 shoProgressDialog()
 
                 Handler().postDelayed({
@@ -995,7 +993,7 @@ class DataPostingFragment : Fragment() {
         try {
             var mAdapter = TransactionAdapter(requireContext(), arrData)
             binding.rvList.adapter = mAdapter
-        }catch (e:Exception){
+        } catch (e: Exception) {
 
         }
     }
@@ -1033,13 +1031,19 @@ class DataPostingFragment : Fragment() {
         netAmt = 0.0
         vatAmt = 0.0
         totalAmt = 0.0
+        var mVat = 0.0
 
         Log.e("itemlist", Gson().toJson(allItem))
         for (i in 0 until allItem!!.size) {
+            var vat_check = db!!.getItemVATId(allItem[i].itemId.toString())
 
-            var mVat =
-                (allItem[i]!!.itemQty!!.toFloat() * allItem[i]!!.itemPrice!!.toDouble()) - ((allItem[i]!!.itemQty!!.toFloat() * allItem[i]!!.itemPrice!!.toDouble()) / 1.18).toDouble()
-            vatAmt = vatAmt.plus(mVat)
+            if (vat_check != "0") {
+                mVat =
+                    (allItem[i]!!.itemQty!!.toFloat() * allItem[i]!!.itemPrice!!.toDouble()) - ((allItem[i]!!.itemQty!!.toFloat() * allItem[i]!!.itemPrice!!.toDouble()) / 1.18).toDouble()
+                vatAmt = vatAmt.plus(mVat)
+            } else {
+                vatAmt = vatAmt.plus(0.0)
+            }
             basisAmount =
                 basisAmount.plus((allItem[i]!!.itemQty!!.toFloat() * allItem[i]!!.itemPrice!!.toDouble()) / 1.18)
             var mNetAmt =
@@ -1217,8 +1221,11 @@ class DataPostingFragment : Fragment() {
 
         try {
             jObj.addProperty("invoice_number", mOrder.orderNo)
+            jObj.addProperty("latitude", mOrder.latitude)
+            jObj.addProperty("longitude", mOrder.longitude)
             jObj.addProperty("route_id", mPreferenceManager!!.getString(Constants.ROUTEID))
             jObj.addProperty("trip_id", mOrder.trip_id)
+            jObj.addProperty("discount_type", mOrder.discount_type)
             jObj.addProperty("salesman", mPreferenceManager!!.getUserId())
             jObj.addProperty("warehouse", mPreferenceManager!!.getString(Constants.WAREHOUSE_ID))
             jObj.addProperty("customer_name", mOrder.customerId.toString())
@@ -1338,6 +1345,8 @@ class DataPostingFragment : Fragment() {
 
         try {
             jObj.addProperty("order_number", mOrder.orderNo)
+            jObj.addProperty("latitude", mOrder.latitude)
+            jObj.addProperty("longitude", mOrder.longitude)
             jObj.addProperty("route_id", mPreferenceManager!!.getString(Constants.ROUTEID))
             jObj.addProperty("trip_id", mOrder.trip_id)
             jObj.addProperty("salesman_id", mPreferenceManager!!.getUserId())
@@ -1429,8 +1438,10 @@ class DataPostingFragment : Fragment() {
 
         try {
             jObj.addProperty("collection_number", mOrder.collectionNo)
+            jObj.addProperty("latitude", mOrder.latitude)
+            jObj.addProperty("longitude", mOrder.longitude)
             jObj.addProperty("route_id", mPreferenceManager!!.getString(Constants.ROUTEID))
-            jObj.addProperty("trip_id",mOrder.tripId)
+            jObj.addProperty("trip_id", mOrder.tripId)
             jObj.addProperty("salesman_id", mPreferenceManager!!.getUserId())
             jObj.addProperty("salesman", mPreferenceManager!!.getUserId())
             jObj.addProperty("warehouse_id", mPreferenceManager!!.getString(Constants.WAREHOUSE_ID))
@@ -1487,6 +1498,7 @@ class DataPostingFragment : Fragment() {
         try {
             jObj.addProperty("invoice_number", mOrder.orderNo)
             jObj.addProperty("route_id", mPreferenceManager!!.getString(Constants.ROUTEID))
+            jObj.addProperty("discount_type", mOrder.discount_type)
             jObj.addProperty("trip_id", mOrder.trip_id)
             jObj.addProperty("salesman", mPreferenceManager!!.getUserId())
             jObj.addProperty("warehouse", mPreferenceManager!!.getString(Constants.WAREHOUSE_ID))
@@ -1541,17 +1553,19 @@ class DataPostingFragment : Fragment() {
     //Unload
 
     private fun getUnloadForPost(trOrderId: String): JsonObject? {
+        System.out.println("unload->" + trOrderId)
 
         val mOrder: Order = db!!.getPostUnloadDetailSync(trOrderId!!)
 
         val jObj = JsonObject()
 
-        val jsonItemArray = db!!.getPostUnloadItem(mOrder.orderNo!!, "2")
-        val jsonVarArray = db!!.getPostUnloadItem(mOrder.orderNo!!, "1")
-        val jsonBadArray = db!!.getPostUnloadItem(mOrder.orderNo!!, "3")
-        val jsonDamageArray = db!!.getPostDamageUnloadItem(mOrder.orderNo!!, "4")
-
         try {
+
+            val jsonItemArray = db!!.getPostUnloadItem(trOrderId, "2")
+            val jsonVarArray = db!!.getPostUnloadItem(trOrderId, "1")
+            val jsonBadArray = db!!.getPostUnloadItem(trOrderId, "3")
+            val jsonDamageArray = db!!.getPostDamageUnloadItem(trOrderId, "4")
+
             jObj.addProperty("unload_code", mOrder.orderNo)
             jObj.addProperty("unload_sing", mOrder.signature)
             jObj.addProperty("route_id", mPreferenceManager!!.getString(Constants.ROUTEID))
@@ -1759,7 +1773,7 @@ class DataPostingFragment : Fragment() {
 
         try {
             jObj = db!!.getPostCashDepositSync(trOrderId)
-          //  jObj.addProperty("trip_id", mPreferenceManager!!.getString(Constants.TRIPID))
+            //  jObj.addProperty("trip_id", mPreferenceManager!!.getString(Constants.TRIPID))
             jObj.addProperty("route_id", mPreferenceManager!!.getString(Constants.ROUTEID))
             jObj.addProperty("region_id", mPreferenceManager!!.getString(Constants.REGIONID))
             jObj.addProperty(
@@ -1779,7 +1793,10 @@ class DataPostingFragment : Fragment() {
                     "0"
                 )
             }
-            jObj.addProperty("currency_id",  mPreferenceManager!!.getUserInfo()!!.data.currency_id.toString())
+            jObj.addProperty(
+                "currency_id",
+                mPreferenceManager!!.getUserInfo()!!.data.currency_id.toString()
+            )
 
         } catch (e: JsonIOException) {
             e.printStackTrace()

@@ -92,5 +92,11 @@ data class CustomerData(
         var outlet_manager_name: String,
         @SerializedName("status")
         var cus_status:String,
+        @SerializedName("discount_below_60k")
+        var discount_below_60k:String,
+        @SerializedName("discount_above_60k")
+        var discount_above_60k:String,
+        @SerializedName("customer_sub_category")
+        var customer_sub_category:String
     )
 }

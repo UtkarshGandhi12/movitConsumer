@@ -8,6 +8,7 @@ import android.location.Location
 import android.location.LocationListener
 import android.location.LocationManager
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.os.Environment
 import android.provider.MediaStore
@@ -176,7 +177,10 @@ class AddCustomerActivity : BaseActivity() {
         val distributor_id: RequestBody =
             RequestBody.create(MediaType.parse("text/plain"), jObj.get("distributor_id").asString)
         val sub_cat_id: RequestBody =
-            RequestBody.create(MediaType.parse("text/plain"), jObj.get("customer_sub_category").asString)
+            RequestBody.create(
+                MediaType.parse("text/plain"),
+                jObj.get("customer_sub_category").asString
+            )
         val language: RequestBody =
             RequestBody.create(MediaType.parse("text/plain"), jObj.get("language").asString)
         val email: RequestBody =
@@ -463,12 +467,13 @@ class AddCustomerActivity : BaseActivity() {
         getEFrISData()
 
         try {
-            mCustomerNo =
+           /* mCustomerNo =
                 Utils.getLastIndex(
                     mPreferenceManager!!.getString(Constants.CUSTOMER_FROM_LAST).toString(),
                     "customer"
-                )
-        }catch (e:Exception){
+                )*/
+            mCustomerNo=db!!.generateCustomerNumber()
+        } catch (e: Exception) {
 
         }
 
@@ -544,7 +549,8 @@ class AddCustomerActivity : BaseActivity() {
                 // create and show the alert dialog
                 val dialog = builder!!.create()
                 dialog.show()
-            }catch (e:java.lang.Exception){}
+            } catch (e: java.lang.Exception) {
+            }
         }
 
         binding.lytSubCategory.setOnClickListener {
@@ -564,7 +570,8 @@ class AddCustomerActivity : BaseActivity() {
                 // create and show the alert dialog
                 val dialog = builder!!.create()
                 dialog.show()
-            }catch (e:java.lang.Exception){}
+            } catch (e: java.lang.Exception) {
+            }
         }
 
         binding.btnAdd.setOnClickListener {
@@ -626,9 +633,9 @@ class AddCustomerActivity : BaseActivity() {
                     )
                 )
                 finish()
-/*
-                val jObj = getCustomerForPost()
-                callCustomerWithImageAPI(jObj!!)*/
+                /*
+                                val jObj = getCustomerForPost()
+                                callCustomerWithImageAPI(jObj!!)*/
                 //callCustomerAPI(jObj!!)
 
             }
@@ -661,7 +668,8 @@ class AddCustomerActivity : BaseActivity() {
 
                 val dialog = builder!!.create()
                 dialog.show()
-            }catch (e:java.lang.Exception){}
+            } catch (e: java.lang.Exception) {
+            }
         }
 
         binding.lytTreding.setOnClickListener {
@@ -680,7 +688,8 @@ class AddCustomerActivity : BaseActivity() {
 
                 val dialog = builder!!.create()
                 dialog.show()
-            }catch (e:Exception){}
+            } catch (e: Exception) {
+            }
         }
 
 
@@ -769,7 +778,8 @@ class AddCustomerActivity : BaseActivity() {
                     i++
                 }
             }
-        }catch (e:Exception){}
+        } catch (e: Exception) {
+        }
     }
 
 
@@ -786,7 +796,8 @@ class AddCustomerActivity : BaseActivity() {
                     i++
                 }
             }
-        }catch (e:Exception){}
+        } catch (e: Exception) {
+        }
     }
 
     private fun getSubCategoryData(mCategoryId: String) {
@@ -829,7 +840,10 @@ class AddCustomerActivity : BaseActivity() {
         } else if (mCategoryId.isEmpty()) {
             showSnackBar(this, "Please Select Customer Category")
             return false
-        } /*else if (mPaymentTermId != "3") {
+        } else if (binding.txtEFType.text.toString().trim().isEmpty()) {
+            showSnackBar(this, "Please Select EFRIS Customer Type")
+            return false
+        }/*else if (mPaymentTermId != "3") {
             if (binding.edtLimit.text.toString().trim().isEmpty()) {
                 showSnackBar(this, "Please Enter credit Limit")
                 return false
@@ -968,6 +982,51 @@ class AddCustomerActivity : BaseActivity() {
      * On permanent denial opens settings dialog
      */
     private fun requestStoragePermission(isCamera: Boolean) {
+
+        val permissions = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            mutableListOf(
+                Manifest.permission.CAMERA,
+                Manifest.permission.READ_MEDIA_IMAGES
+            )
+        } else {
+            mutableListOf(
+                Manifest.permission.CAMERA,
+                Manifest.permission.READ_EXTERNAL_STORAGE,
+                Manifest.permission.WRITE_EXTERNAL_STORAGE
+            )
+        }
+
+        Dexter.withActivity(this)
+            .withPermissions(permissions)
+            .withListener(object : MultiplePermissionsListener {
+
+                override fun onPermissionsChecked(report: MultiplePermissionsReport) {
+                    if (report.areAllPermissionsGranted()) {
+                        if (isCamera) {
+                            dispatchTakePictureIntent()
+                        } else {
+                            dispatchGalleryIntent()
+                        }
+                    }
+
+                    if (report.isAnyPermissionPermanentlyDenied) {
+                        showSettingsDialog()
+                    }
+                }
+
+                override fun onPermissionRationaleShouldBeShown(
+                    permissions: List<PermissionRequest>,
+                    token: PermissionToken
+                ) {
+                    token.continuePermissionRequest()
+                }
+            })
+            .withErrorListener {
+                Toast.makeText(this, "Permission error", Toast.LENGTH_SHORT).show()
+            }
+            .check()
+    }
+    private fun requestStoragePermission1(isCamera: Boolean) {
         Dexter.withActivity(this)
             .withPermissions(
                 Manifest.permission.READ_EXTERNAL_STORAGE,
