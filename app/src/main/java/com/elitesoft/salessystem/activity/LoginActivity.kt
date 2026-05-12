@@ -33,7 +33,7 @@ import java.io.FileInputStream
 import java.io.InputStreamReader
 
 
-class LoginActivity : BaseActivity(), View.OnClickListener {
+class    LoginActivity : BaseActivity(), View.OnClickListener {
 
     lateinit var binding: ActivityLoginBinding
 

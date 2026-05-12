@@ -347,13 +347,8 @@
         <activity
             android:name=".activity.SplashActivity"
             android:exported="true"
-            android:screenOrientation="portrait">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
+            android:screenOrientation="portrait"/>
 
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-        </activity>
         <activity
             android:name=".common.BaseActivity"
             android:exported="false" />
@@ -409,6 +404,26 @@
         <activity
             android:name=".directorRole.RouteExpenses.RouteExpensesActivity"
             android:exported="false" />
+        <!--        Consumer app-->
+
+        <activity
+            android:name=".consumer.ConsumerDashboardActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".consumer.ConsumerHomeActivity"
+            android:exported="false" />
+        <activity
+            android:name=".consumer.ConsumerLandingActivity"
+            android:exported="true" >
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+
         <activity
             android:name=".utils.QrScannerActivity"
             android:exported="false"
