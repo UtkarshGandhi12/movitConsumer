@@ -408,13 +408,6 @@
 
         <activity
             android:name=".consumer.ConsumerDashboardActivity"
-            android:exported="false" />
-
-        <activity
-            android:name=".consumer.ConsumerHomeActivity"
-            android:exported="false" />
-        <activity
-            android:name=".consumer.ConsumerLandingActivity"
             android:exported="true" >
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -422,6 +415,14 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <activity
+            android:name=".consumer.ConsumerHomeActivity"
+            android:exported="false" />
+        <activity
+            android:name=".consumer.ConsumerLandingActivity"
+            android:exported="false" />
+
 
 
         <activity

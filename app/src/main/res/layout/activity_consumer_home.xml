@@ -2,15 +2,16 @@
 <layout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto">
 
-    <LinearLayout
+    <RelativeLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="#F2F2F2"
-        android:orientation="vertical">
+        android:background="#F2F2F2">
 
-        <ScrollView
+        <androidx.core.widget.NestedScrollView
             android:layout_width="match_parent"
-            android:layout_height="match_parent">
+            android:layout_height="match_parent"
+            android:layout_above="@+id/navigation"
+            android:fillViewport="true">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -18,16 +19,12 @@
                 android:orientation="vertical"
                 android:padding="16dp">
 
-                <!-- MAIN CONTAINER -->
-
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="@android:color/white"
                     android:orientation="vertical"
                     android:padding="18dp">
-
-                    <!-- LOGO -->
 
                     <ImageView
                         android:id="@+id/ivLogo"
@@ -39,12 +36,12 @@
                         android:adjustViewBounds="true"
                         android:contentDescription="Movit Logo" />
 
-                    <!-- GRID -->
-
                     <androidx.recyclerview.widget.RecyclerView
                         android:id="@+id/rvMenu"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:paddingBottom="20dp"
+                        android:clipToPadding="false"
                         android:nestedScrollingEnabled="false"
                         app:layoutManager="androidx.recyclerview.widget.GridLayoutManager"
                         app:spanCount="2" />
@@ -53,8 +50,17 @@
 
             </LinearLayout>
 
-        </ScrollView>
+        </androidx.core.widget.NestedScrollView>
 
-    </LinearLayout>
+        <com.google.android.material.bottomnavigation.BottomNavigationView
+            android:id="@+id/navigation"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:layout_alignParentBottom="true"
+            android:background="@android:color/white"
+            app:labelVisibilityMode="labeled"
+            app:menu="@menu/consumer_bottom_nav" />
+
+    </RelativeLayout>
 
 </layout>

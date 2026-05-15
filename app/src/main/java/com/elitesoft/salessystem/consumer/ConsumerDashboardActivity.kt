@@ -1,7 +1,9 @@
 package com.elitesoft.salessystem.consumer
 
+import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
+import com.elitesoft.salessystem.R
 import com.elitesoft.salessystem.databinding.ActivityConsumerDashboardBinding
 import com.elitesoft.salessystem.common.BaseActivity
 import com.github.mikephil.charting.components.XAxis
@@ -17,13 +19,8 @@ class  ConsumerDashboardActivity : BaseActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        binding = ActivityConsumerDashboardBinding.inflate(
-            layoutInflater,
-            baseBinding.frameContainer,
-            true
-        )
-
-        setToolbarTitle("Consumer Dashboard")
+        binding = ActivityConsumerDashboardBinding.inflate(layoutInflater)
+        setContentView(binding.root)
 
         setDummyData()
         setBarChart()
@@ -41,6 +38,23 @@ class  ConsumerDashboardActivity : BaseActivity() {
 
         binding.txtStock.text = "Stock Spacity:"
         binding.txtOutstanding.text = "Total outstanding:"
+        binding.navigation.selectedItemId = R.id.nav_consumer_dashboard
+
+        binding.navigation.setOnNavigationItemSelectedListener { menu ->
+            when (menu.itemId) {
+                R.id.nav_consumer_dashboard -> {
+                    true
+                }
+                R.id.nav_consumer_transaction -> {
+                    val intent =
+                        Intent(this@ConsumerDashboardActivity, ConsumerHomeActivity::class.java)
+                    startActivity(intent)
+                    overridePendingTransition(0, 0)
+                    true
+                }
+                else -> false
+            }
+        }
     }
 
     private fun setBarChart() {
